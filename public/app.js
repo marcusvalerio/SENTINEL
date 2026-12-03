@@ -230,11 +230,11 @@ let EU = null; // usuário logado
 let EQUIPE = []; // lista leve (id, nome, cargo, setores)
 const pode = (area) => !!EU && (area === 'todos' || !area || EU.papel === 'admin' || !!EU.permissoes?.[area]);
 
-async function mostrarAcesso() {
+async function mostrarAcesso(estado) {
   fecharTempoReal();
   $('#app').classList.add('hidden'); $('#acesso').classList.remove('hidden');
   fetch('/api/marca').then((r) => r.json()).then(aplicarMarca).catch(() => {});
-  const est = await fetch('/api/auth/estado').then((r) => r.json()).catch(() => ({ configurado: true }));
+  const est = estado?.configurado !== undefined ? estado : await fetch('/api/auth/estado').then((r) => r.json()).catch(() => ({ configurado: true }));
   const f = $('#acesso-form');
   if (!est.configurado) {
     f.innerHTML = `<div class="marca marca-login"></div><h1>Vamos montar o estúdio</h1><p>Primeiro acesso: crie a conta de quem administra o Piatã. Depois você convida a equipe.</p>
@@ -425,7 +425,7 @@ async function iniciar() {
 }
 async function boot() {
   pintarBotaoTema();
-  try { EU = await api('/eu', { silencioso: true }); iniciar(); }
-  catch { mostrarAcesso(); }
+  const s = await fetch('/api/auth/sessao').then((r) => r.json()).catch(() => ({}));
+  if (s.usuario) { EU = s.usuario; iniciar(); } else mostrarAcesso(s);
 }
 document.addEventListener('DOMContentLoaded', boot);

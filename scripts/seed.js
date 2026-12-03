@@ -1,0 +1,216 @@
+// Popula um DATA_DIR vazio com dados de exemplo de uma agência (6 meses).
+// Uso: DATA_DIR=/tmp/piata npm run seed
+process.env.TZ ||= 'America/Sao_Paulo';
+const { openDb, tx, setConfig } = await import('../src/db.js');
+const { criarSetor, criarUsuario, SETORES_PADRAO } = await import('../src/routes/equipe.js');
+const { criarProjeto } = await import('../src/routes/projetos.js');
+const { gerarFaturas } = await import('../src/cobranca.js');
+const { gerarRecorrencias, somarMes } = await import('../src/financeiro.js');
+const { hoje, addDias } = await import('../src/util.js');
+const { criarChat } = await import('../src/routes/chat.js');
+
+const db = openDb();
+if (db.prepare('SELECT COUNT(*) n FROM usuarios').get().n) { console.error('Este DATA_DIR já tem usuários — use uma pasta vazia.'); process.exit(1); }
+
+const H = hoje(); const MES = H.slice(0, 7);
+const dia = (m, d) => `${m}-${String(Math.min(d, 28)).padStart(2, '0')}`;
+const ins = (sql, ...p) => Number(db.prepare(sql).run(...p).lastInsertRowid);
+const SENHA = 'piata2026';
+
+tx(db, () => {
+  setConfig(db, 'agencia_nome', 'Estúdio Piatã');
+  setConfig(db, 'pagamento', 'Pix (CNPJ): 12.345.678/0001-90 — Estúdio Piatã Comunicação Ltda.');
+  setConfig(db, 'caixa_inicial', '38000');
+  const S = Object.fromEntries(SETORES_PADRAO.map((n) => [n, criarSetor(db, n)]));
+  const U = {
+    marina: criarUsuario(db, { nome: 'Marina Albuquerque', email: 'marina@estudiopiata.com.br', senha: SENHA, papel: 'admin', cargo: 'Sócia e diretora de criação', setores: [S.Design, S.Comercial] }),
+    rafael: criarUsuario(db, { nome: 'Rafael Tavares', email: 'rafael@estudiopiata.com.br', senha: SENHA, papel: 'financeiro', cargo: 'Administrativo e financeiro', setores: [S.Financeiro] }),
+    livia: criarUsuario(db, { nome: 'Lívia Ramos', email: 'livia@estudiopiata.com.br', senha: SENHA, papel: 'membro', cargo: 'Designer', setores: [S.Design] }),
+    caio: criarUsuario(db, { nome: 'Caio Mendes', email: 'caio@estudiopiata.com.br', senha: SENHA, papel: 'membro', cargo: 'Social media', setores: [S.Social, S.Marketing] }),
+    bia: criarUsuario(db, { nome: 'Beatriz Nunes', email: 'beatriz@estudiopiata.com.br', senha: SENHA, papel: 'membro', cargo: 'Atendimento e comercial', setores: [S.Comercial, S.Marketing] }),
+  };
+  const geral = ins(`INSERT INTO canais (tipo, nome, descricao, todos, criado_por) VALUES ('grupo','geral','Avisos e conversa de todo o estúdio',1,?)`, U.marina);
+
+  // ---------- Serviços ----------
+  const P = {
+    redes: ins(`INSERT INTO planos (nome, valor, ciclo, descricao) VALUES ('Gestão de redes sociais', 3200, 'mensal', '12 posts, 8 stories/semana, relatório mensal')`),
+    trafego: ins(`INSERT INTO planos (nome, valor, ciclo, descricao) VALUES ('Tráfego pago', 1800, 'mensal', 'Meta e Google Ads, sem verba de mídia')`),
+    fee: ins(`INSERT INTO planos (nome, valor, ciclo, descricao) VALUES ('Fee de design', 4500, 'mensal', 'Até 40 h/mês de design sob demanda')`),
+    site: ins(`INSERT INTO planos (nome, valor, ciclo, descricao) VALUES ('Manutenção de site', 650, 'mensal', 'Hospedagem, atualizações e suporte')`),
+    ident: ins(`INSERT INTO planos (nome, valor, ciclo, descricao) VALUES ('Identidade visual', 9800, 'mensal', 'Projeto pontual — usado em propostas')`),
+  };
+
+  // ---------- Clientes e contratos (6 meses de histórico) ----------
+  const clientes = [
+    ['Café Aurora', 'Marina Lopes', '11987654321', 'Alimentação', [[P.redes, 3200, 10], [P.trafego, 1800, 10]]],
+    ['Clínica Vértice', 'Dr. Paulo Arantes', '11976543210', 'Saúde', [[P.redes, 3600, 5]]],
+    ['Ateliê Jacarandá', 'Sofia Mello', '21998877665', 'Moda', [[P.fee, 4500, 15]]],
+    ['Construtora Baobá', 'Henrique Sá', '31991234567', 'Construção', [[P.trafego, 2400, 20], [P.site, 650, 20]]],
+    ['Escola Ipê', 'Carla Nogueira', '11955554444', 'Educação', [[P.redes, 2800, 12]]],
+    ['Pousada Maré Alta', 'João Pedro Lins', '81988776655', 'Turismo', [[P.redes, 2600, 8], [P.site, 650, 8]]],
+    ['Grupo Ondas Surf', 'Tiago Okamoto', '13991112222', 'Esporte', [[P.fee, 4500, 25], [P.trafego, 1800, 25]]],
+  ];
+  const C = {};
+  clientes.forEach(([nome, contato, telf, seg, contratos], ci) => {
+    const cid = ins(`INSERT INTO clientes (nome, contato, telefone, segmento, email, documento) VALUES (?,?,?,?,?,?)`, nome, contato, '55' + telf, seg,
+      'financeiro@' + nome.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '') + '.com.br', `${10 + ci}.${200 + ci * 7}.${300 + ci}/0001-${10 + ci}`);
+    C[nome] = cid;
+    for (const [pid, valor, d] of contratos) {
+      const inicio = dia(somarMes(MES, -6), d);
+      const aid = ins(`INSERT INTO assinaturas (cliente_id, plano_id, valor, dia_vencimento, proximo_vencimento, inicio) VALUES (?,?,?,?,?,?)`, cid, pid, valor, d, dia(MES, d), inicio);
+      for (let k = -6; k <= -1; k++) {
+        const m = somarMes(MES, k); const venc = dia(m, d);
+        // Pousada atrasou o mês passado; Construtora pagou com atraso
+        const atrasada = nome === 'Pousada Maré Alta' && k === -1;
+        const pago = atrasada ? null : addDias(venc, nome === 'Construtora Baobá' ? 6 : (ci % 3));
+        const desc = db.prepare('SELECT nome FROM planos WHERE id=?').get(pid).nome;
+        db.prepare(`INSERT INTO faturas (assinatura_id, cliente_id, descricao, valor, vencimento, status, pago_em) VALUES (?,?,?,?,?,?,?)`)
+          .run(aid, cid, desc, valor, venc, pago && pago <= H ? 'paga' : 'pendente', pago && pago <= H ? pago : null);
+      }
+    }
+  });
+  // projeto pontual pago no mês passado
+  ins(`INSERT INTO faturas (cliente_id, descricao, valor, vencimento, status, pago_em) VALUES (?,?,?,?, 'paga', ?)`, C['Escola Ipê'], 'Campanha de matrículas — key visual', 6800, dia(somarMes(MES, -2), 18), dia(somarMes(MES, -2), 19));
+  // faturas do mês corrente já vencidas e pagas (o que venceu antes de hoje)
+
+  // ---------- Fornecedores e despesas ----------
+  const F = {
+    adobe: ins(`INSERT INTO fornecedores (nome, tipo, pix) VALUES ('Adobe Creative Cloud','ferramenta',NULL)`),
+    figma: ins(`INSERT INTO fornecedores (nome, tipo) VALUES ('Figma','ferramenta')`),
+    google: ins(`INSERT INTO fornecedores (nome, tipo) VALUES ('Google Workspace','ferramenta')`),
+    cowork: ins(`INSERT INTO fornecedores (nome, tipo, contato, telefone, pix) VALUES ('Coworking Vila Flor','fornecedor','Renata','11933332222','financeiro@vilaflor.com.br')`),
+    grafica: ins(`INSERT INTO fornecedores (nome, tipo, contato, pix) VALUES ('Gráfica Tipo Certo','fornecedor','Seu Antônio','12.111.222/0001-33')`),
+    motion: ins(`INSERT INTO fornecedores (nome, tipo, contato, pix) VALUES ('André Kato — motion','freela','André Kato','andre.kato@email.com')`),
+    foto: ins(`INSERT INTO fornecedores (nome, tipo, contato, pix) VALUES ('Nina Fotografia','freela','Nina Duarte','(11) 98111-2233')`),
+    receita: ins(`INSERT INTO fornecedores (nome, tipo) VALUES ('Receita Federal — Simples Nacional','governo')`),
+    contador: ins(`INSERT INTO fornecedores (nome, tipo, contato) VALUES ('Contábil Horizonte','fornecedor','Fabiana')`),
+  };
+  const serie = (descricao, forn, cat, valor, d) => {
+    const id = ins(`INSERT INTO contas_pagar (descricao, fornecedor_id, categoria, valor, vencimento, recorrente, status, pago_em) VALUES (?,?,?,?,?,1,'paga',?)`, descricao, forn, cat, valor, dia(somarMes(MES, -6), d), dia(somarMes(MES, -6), d));
+    db.prepare('UPDATE contas_pagar SET serie_id=id WHERE id=?').run(id);
+  };
+  serie('Adobe Creative Cloud — 3 licenças', F.adobe, 'ferramentas', 870, 6);
+  serie('Figma Professional', F.figma, 'ferramentas', 240, 9);
+  serie('Google Workspace', F.google, 'ferramentas', 210, 12);
+  serie('Coworking — 4 posições', F.cowork, 'aluguel', 3600, 5);
+  serie('Contabilidade', F.contador, 'fornecedores', 890, 10);
+  serie('Pró-labore sócias', null, 'pessoal', 6500, 5);
+  serie('Salários e benefícios', null, 'pessoal', 5200, 5);
+});
+gerarRecorrencias(db, H);
+tx(db, () => {
+  // recorrências passadas: marcar como pagas no vencimento
+  db.prepare(`UPDATE contas_pagar SET status='paga', pago_em=vencimento WHERE recorrente=1 AND vencimento < ? AND status='pendente'`).run(H);
+  const MESx = H.slice(0, 7);
+  const F = Object.fromEntries(db.prepare('SELECT id, nome FROM fornecedores').all().map((f) => [f.nome.split(' ')[0].toLowerCase(), f.id]));
+  for (let k = -6; k <= -1; k++) {
+    const m = somarMes(MESx, k);
+    const receita = db.prepare(`SELECT COALESCE(SUM(valor),0) v FROM faturas WHERE status='paga' AND substr(pago_em,1,7)=?`).get(m).v;
+    db.prepare(`INSERT INTO contas_pagar (descricao, fornecedor_id, categoria, valor, vencimento, status, pago_em) VALUES (?,?,?,?,?,'paga',?)`).run(`DAS Simples Nacional — ${m.slice(5)}/${m.slice(0, 4)}`, F.receita, 'impostos', Math.round(receita * 0.06), dia(somarMes(m, 1), 20), dia(somarMes(m, 1), 20) <= H ? dia(somarMes(m, 1), 20) : null);
+    if (k % 2 === 0) db.prepare(`INSERT INTO contas_pagar (descricao, fornecedor_id, categoria, valor, vencimento, status, pago_em) VALUES (?,?,?,?,?,'paga',?)`).run('Animações para reels', F['andré'], 'freelas', 1800 + k * -100, dia(m, 22), dia(m, 22));
+    if (k === -3 || k === -1) db.prepare(`INSERT INTO contas_pagar (descricao, fornecedor_id, categoria, valor, vencimento, status, pago_em) VALUES (?,?,?,?,?,'paga',?)`).run('Ensaio de produto', F.nina, 'freelas', 2400, dia(m, 14), dia(m, 14));
+  }
+  db.prepare(`UPDATE contas_pagar SET status='pendente', pago_em=NULL WHERE pago_em IS NULL AND status='paga'`).run();
+  db.prepare(`INSERT INTO contas_pagar (descricao, fornecedor_id, categoria, valor, vencimento) VALUES ('Impressão de cardápios — Café Aurora', ?, 'fornecedores', 1350, ?)`).run(F['gráfica'], addDias(H, 3));
+  db.prepare(`INSERT INTO contas_pagar (descricao, fornecedor_id, categoria, valor, vencimento) VALUES ('Ensaio fotográfico Ateliê Jacarandá', ?, 'freelas', 2800, ?)`).run(F.nina, addDias(H, -2));
+  db.prepare(`INSERT INTO contas_pagar (descricao, categoria, valor, vencimento) VALUES ('Impulsionamento do portfólio', 'marketing', 600, ?)`).run(addDias(H, 9));
+});
+gerarFaturas(db, H);
+// faturas deste mês que já venceram: a maioria foi paga
+db.prepare(`UPDATE faturas SET status='paga', pago_em=vencimento WHERE status='pendente' AND vencimento < ? AND vencimento >= ? AND cliente_id NOT IN (SELECT id FROM clientes WHERE nome IN ('Pousada Maré Alta','Clínica Vértice'))`).run(H, H.slice(0, 7) + '-01');
+
+// ---------- Projetos e cartões ----------
+const U = Object.fromEntries(db.prepare('SELECT id, email FROM usuarios').all().map((u) => [u.email.split('@')[0], u.id]));
+const S = Object.fromEntries(db.prepare('SELECT id, slug FROM setores').all().map((s) => [s.slug, s.id]));
+const C = Object.fromEntries(db.prepare('SELECT id, nome FROM clientes').all().map((c) => [c.nome, c.id]));
+tx(db, () => {
+  const proj = (nome, cliente, setor, resp, prazo, cartoes) => {
+    const pid = criarProjeto(db, { nome, cliente_id: C[cliente], setor_id: S[setor], responsavel_id: U[resp], prazo, descricao: `Projeto ${nome} para ${cliente}.` }, U.marina);
+    const cols = db.prepare('SELECT id FROM colunas WHERE projeto_id=? ORDER BY ordem').all(pid).map((c) => c.id);
+    cartoes.forEach(([titulo, col, resps, prazoC, etq, chk, desc], i) => {
+      const kid = ins('INSERT INTO cartoes (projeto_id, coluna_id, titulo, descricao, prazo, etiquetas, ordem, criado_por) VALUES (?,?,?,?,?,?,?,?)', pid, cols[col], titulo, desc || null, prazoC, etq, i + 1, U.marina);
+      for (const r of resps) db.prepare('INSERT INTO cartao_responsaveis (cartao_id, usuario_id) VALUES (?,?)').run(kid, U[r]);
+      (chk || []).forEach(([t, f], j) => db.prepare('INSERT INTO checklist (cartao_id, texto, feito, ordem) VALUES (?,?,?,?)').run(kid, t, f ? 1 : 0, j));
+    });
+    return pid;
+  };
+  const d = (n) => addDias(H, n);
+  const p1 = proj('Campanha de verão', 'Café Aurora', 'social', 'caio', d(12), [
+    ['Briefing com a Marina (cliente)', 4, ['caio'], d(-10), 'reunião', [['Pauta enviada', 1], ['Ata no drive', 1]]],
+    ['Moodboard tropical', 2, ['livia'], d(1), 'design', [['Referências de paleta', 1], ['Texturas', 1], ['Tipografia', 0]], 'Ver referências no drive: https://drive.exemplo.com/aurora-verao'],
+    ['Calendário editorial de janeiro', 1, ['caio'], d(3), 'social', [['Datas comemorativas', 1], ['Pilares de conteúdo', 0]]],
+    ['Roteiro dos 4 reels', 1, ['caio', 'livia'], d(5), 'vídeo'],
+    ['Key visual da campanha', 1, ['livia'], d(-1), 'design,urgente', [['3 rotas', 1], ['Rota escolhida refinada', 0]]],
+    ['Cardápio de verão (impressão)', 3, ['livia'], d(2), 'impresso'],
+    ['Captação de fotos dos drinks', 0, ['beatriz'], d(8), 'produção'],
+    ['Aprovar verba de mídia', 0, ['marina'], d(4), 'tráfego'],
+  ]);
+  proj('Rebranding', 'Ateliê Jacarandá', 'design', 'livia', d(25), [
+    ['Pesquisa de marca e entrevistas', 4, ['marina'], d(-20), 'estratégia'],
+    ['Plataforma de marca', 4, ['marina'], d(-8), 'estratégia'],
+    ['Logotipo — 3 rotas', 2, ['livia', 'marina'], d(0), 'design', [['Rota orgânica', 1], ['Rota tipográfica', 1], ['Rota monograma', 1]]],
+    ['Paleta e tipografia', 1, ['livia'], d(6), 'design'],
+    ['Aplicações: etiqueta e sacola', 0, ['livia'], d(14), 'design'],
+    ['Manual da marca', 0, ['livia'], d(22), 'design'],
+  ]);
+  proj('Site institucional', 'Construtora Baobá', 'marketing', 'marina', d(40), [
+    ['Arquitetura de informação', 1, ['marina'], d(4), 'web'],
+    ['Textos das páginas', 0, ['beatriz', 'caio'], d(10), 'conteúdo'],
+    ['Layout home (desktop + mobile)', 0, ['livia'], d(15), 'web,design'],
+  ]);
+  proj('Lançamento matrículas 2027', 'Escola Ipê', 'social', 'caio', d(-3), [
+    ['Posts de contagem regressiva', 3, ['caio'], d(-4), 'social'],
+    ['Relatório de resultados', 1, ['caio', 'beatriz'], d(2), 'relatório'],
+  ]);
+  ins(`INSERT INTO comentarios (cartao_id, usuario_id, texto, criado_em) VALUES ((SELECT id FROM cartoes WHERE titulo='Key visual da campanha'), ?, 'Cliente pediu para testar o laranja mais quente na rota 2.', datetime('now','localtime','-3 hours'))`, U.marina);
+  ins(`INSERT INTO comentarios (cartao_id, usuario_id, texto, criado_em) VALUES ((SELECT id FROM cartoes WHERE titulo='Key visual da campanha'), ?, 'Feito, subi as duas versões no Figma.', datetime('now','localtime','-1 hours'))`, U.livia);
+
+  // ---------- Comercial ----------
+  const lead = (nome, contato, tel, seg, origem, etapa, valor, resp, obs) => ins(`INSERT INTO leads (nome, contato, telefone, segmento, origem, etapa, valor_estimado, responsavel_id, observacoes, ordem) VALUES (?,?,?,?,?,?,?,?,?,?)`,
+    nome, contato, tel, seg, origem, etapa, valor, U[resp], obs ?? null, Math.random());
+  const l1 = lead('Bistrô Lume', 'Rafa Mota', '11988887777', 'Gastronomia', 'Indicação do Café Aurora', 'negociacao', 5000, 'beatriz', 'Quer começar em janeiro, com identidade nova.');
+  const l2 = lead('Studio Pilates Raiz', 'Ana Beatriz', '11977776666', 'Bem-estar', 'Instagram', 'proposta', 3200, 'beatriz');
+  lead('Ótica Horizonte', 'Marcos Paiva', '11966665555', 'Varejo', 'Site', 'contato', 2500, 'beatriz');
+  lead('Vinícola Serra Azul', 'Helena Bruck', '54999998888', 'Bebidas', 'Evento ABEMD', 'novo', 8000, 'marina');
+  lead('Pet Shop Quintal', 'Diego Rocha', '11955553333', 'Pet', 'Indicação', 'novo', 1800, 'beatriz');
+  lead('Advocacia Prado & Lima', 'Dra. Cecília Prado', '11944442222', 'Jurídico', 'LinkedIn', 'contato', 2200, 'marina');
+  lead('Hamburgueria Brasa', 'Téo', '11933331111', 'Gastronomia', 'Instagram', 'perdido', 2800, 'beatriz');
+  db.prepare(`UPDATE leads SET motivo_perda='Fechou com freelancer mais barato' WHERE nome='Hamburgueria Brasa'`).run();
+  const pr = ins(`INSERT INTO propostas (lead_id, titulo, validade, status, observacoes, criado_por) VALUES (?,?,?,?,?,?)`, l1, 'Identidade + redes sociais', d(10), 'enviada', 'Início das entregas em até 10 dias após o aceite.', U.beatriz);
+  db.prepare(`INSERT INTO proposta_itens (proposta_id, plano_id, descricao, quantidade, valor_unit, recorrente) VALUES (?,?,?,?,?,1),(?,?,?,?,?,1),(?,?,?,?,?,0)`)
+    .run(pr, db.prepare(`SELECT id FROM planos WHERE nome='Gestão de redes sociais'`).get().id, 'Gestão de redes sociais', 1, 3200, pr, db.prepare(`SELECT id FROM planos WHERE nome='Tráfego pago'`).get().id, 'Tráfego pago', 1, 1800, pr, null, 'Identidade visual completa', 1, 9800);
+  const pr2 = ins(`INSERT INTO propostas (lead_id, titulo, validade, status, criado_por) VALUES (?,?,?,?,?)`, l2, 'Redes sociais — plano essencial', d(5), 'rascunho', U.beatriz);
+  db.prepare(`INSERT INTO proposta_itens (proposta_id, descricao, quantidade, valor_unit, recorrente) VALUES (?, 'Gestão de redes sociais (8 posts)', 1, 2400, 1),(?, 'Sessão de fotos do espaço', 1, 1500, 0)`).run(pr2, pr2);
+});
+
+// ---------- Chat ----------
+const chat = criarChat(db);
+const canal = (nome) => db.prepare(`SELECT id FROM canais WHERE nome=?`).get(nome).id;
+const falar = (cid, quem, texto, minutosAtras) => {
+  const { msg } = chat.enviar(cid, U[quem], texto);
+  db.prepare(`UPDATE chat_mensagens SET criado_em=datetime('now','localtime',?) WHERE id=?`).run(`-${minutosAtras} minutes`, msg.id);
+};
+const geral = canal('geral');
+falar(geral, 'marina', 'Bom dia, time! Lembrando: sexta tem revisão de portfólio às 16h.', 60 * 26);
+falar(geral, 'rafael', 'Pessoal, notas de reembolso até dia 25, por favor.', 60 * 25);
+falar(geral, 'caio', 'Anotado! @rafael mando hoje as do Uber da captação.', 60 * 24);
+falar(geral, 'beatriz', 'Bistrô Lume respondeu a proposta, estão animados. Reunião quinta.', 90);
+falar(geral, 'marina', 'Boa, @beatriz! Me inclui no convite.', 80);
+const design = canal('design');
+falar(design, 'livia', 'Subi as 3 rotas do Jacarandá no Figma: https://figma.com/file/jacaranda-rotas', 240);
+falar(design, 'marina', 'A rota 2 está linda. Vamos refinar o monograma?', 200);
+falar(design, 'livia', 'Bora. Faço até amanhã cedo.', 190);
+falar(canal('social'), 'caio', 'Calendário de janeiro do Café Aurora quase fechado. @livia preciso do KV até quarta.', 50);
+const dm = chat.abrirDm(U.marina, U.livia);
+falar(dm, 'marina', 'Lívia, consegue revisar o cardápio de verão antes de ir pra gráfica?', 35);
+falar(dm, 'livia', 'Consigo sim, olho depois do almoço.', 30);
+// Marina leu tudo menos as últimas
+for (const c of chat.canaisDo(U.marina)) chat.marcarLida(c.id, U.marina, 0);
+
+console.log(`Dados de exemplo criados em ${process.env.DATA_DIR || './data'}.
+Usuários (senha: ${SENHA}):
+  marina@estudiopiata.com.br  — admin
+  rafael@estudiopiata.com.br  — financeiro
+  livia@estudiopiata.com.br   — membro (Design)
+  caio@estudiopiata.com.br    — membro (Social, Marketing)
+  beatriz@estudiopiata.com.br — membro (Comercial, Marketing)`);

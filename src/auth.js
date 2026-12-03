@@ -95,6 +95,12 @@ export function autenticar(db, apiKey) {
   };
 }
 
+/** Usuário da sessão (ou null), sem efeitos colaterais. */
+export function sessaoDe(db, token) {
+  const s = token && db.prepare(`SELECT usuario_id FROM sessoes s JOIN usuarios u ON u.id=s.usuario_id WHERE s.token_hash=? AND s.expira_em > ? AND u.ativo=1`).get(sha(token), new Date().toISOString());
+  return s ? carregarUsuario(db, s.usuario_id) : null;
+}
+
 // ---------- Limite simples de tentativas de login ----------
 const tentativas = new Map();
 export function limiteLogin(chave) {

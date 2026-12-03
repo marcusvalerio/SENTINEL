@@ -1,5 +1,5 @@
 import express from 'express';
-import { hashSenha, conferirSenha, criarSessao, encerrarSessao, gravarCookie, carregarUsuario, exigir, PAPEIS, limiteLogin, zerarLimite, autenticar } from '../auth.js';
+import { hashSenha, conferirSenha, criarSessao, encerrarSessao, gravarCookie, carregarUsuario, exigir, PAPEIS, limiteLogin, zerarLimite, autenticar, sessaoDe } from '../auth.js';
 import { tx } from '../db.js';
 import { h, txt, email, opcao, id, slug, ErroEntrada } from '../valida.js';
 
@@ -37,6 +37,11 @@ export function rotasAcesso(db) {
   const temUsuarios = () => db.prepare('SELECT COUNT(*) n FROM usuarios').get().n > 0;
 
   r.get('/estado', (req, res) => res.json({ configurado: temUsuarios() }));
+  /** Sessão atual sem 401 (o front usa no boot para não gerar erro no console). */
+  r.get('/sessao', (req, res) => {
+    const tok = String(req.headers.cookie || '').match(/piata_sessao=([^;]+)/);
+    res.json({ usuario: tok ? sessaoDe(db, decodeURIComponent(tok[1])) : null, configurado: temUsuarios() });
+  });
 
   /** Primeiro acesso: cria o admin + setores padrão. Só funciona com o banco sem usuários. */
   r.post('/setup', h((req, res) => {

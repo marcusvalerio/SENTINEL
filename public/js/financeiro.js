@@ -79,27 +79,32 @@ function filtroContas(v) { views._cpst = v; render(true); }
 /** Barras agrupadas (entradas × saídas) + linha de saldo. Projeção com contorno tracejado. */
 function graficoFluxo(meses) {
   const estreito = innerWidth < 761;
-  const W = estreito ? 360 : 760, H = 280, topo = 24, base = H - 34, larg = estreito ? 12 : 22, gap = 3;
+  const W = estreito ? 360 : 760, H = 300, topo = 24, base = H - 34, larg = estreito ? 12 : 22, gap = 3;
   const vals = meses.flatMap((m) => [m.entradas + m.a_receber, m.saidas + m.a_pagar]);
   const saldos = meses.map((m) => m.saldo);
-  const max = Math.max(1, ...vals, ...saldos) * 1.1; const min = Math.min(0, ...saldos) * 1.1;
-  const y = (v) => base - ((v - min) / (max - min)) * (base - topo);
+  // barras na faixa de baixo (escala dos fluxos); saldo na faixa de cima (escala própria)
+  const meio = topo + (base - topo) * 0.42;
+  const max = Math.max(1, ...vals) * 1.05;
+  const y = (v) => base - (Math.max(0, v) / max) * (base - meio - 12);
+  const sMin = Math.min(...saldos), sMax = Math.max(...saldos), sAmp = sMax - sMin || 1;
+  const ys = (v) => meio - 8 - ((v - sMin) / sAmp) * (meio - 8 - topo - 14);
   const passo = W / meses.length;
   const barras = meses.map((m, i) => {
     const cx = i * passo + passo / 2; const proj = m.tipo !== 'realizado';
     const ent = m.entradas + m.a_receber, sai = m.saidas + m.a_pagar;
-    const b = (v, x, cls) => `<rect class="barra ${cls} ${proj ? 'proj' : ''}" style="--i:${i}" x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${larg}" height="${Math.max(0.5, y(0) - y(v)).toFixed(1)}" rx="1.5"/>`;
+    const b = (v, x, cls) => `<rect class="barra ${cls} ${proj ? 'proj' : ''}" style="--i:${i}" x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${larg}" height="${Math.max(0.5, base - y(v)).toFixed(1)}" rx="1.5"/>`;
     return b(ent, cx - larg - gap / 2, 'ent') + b(sai, cx + gap / 2, 'sai') +
       `<text x="${cx}" y="${H - 12}" text-anchor="middle" class="${m.tipo === 'atual' ? 'atual' : ''}">${MESES[Number(m.mes.slice(5)) - 1]}${m.mes.endsWith('-01') ? ' ' + m.mes.slice(2, 4) : ''}</text>`;
   }).join('');
-  const pts = meses.map((m, i) => [i * passo + passo / 2, y(m.saldo)]);
+  const pts = meses.map((m, i) => [i * passo + passo / 2, ys(m.saldo)]);
   const iAtual = meses.findIndex((m) => m.tipo === 'atual');
   const linha = (a, b, cls) => `<polyline class="saldo ${cls}" points="${pts.slice(a, b).map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ')}"/>`;
-  const zero = min < 0 ? `<line class="zero" x1="0" x2="${W}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/>` : '';
+  const rot = (i, anc) => `<text class="v" x="${pts[i][0].toFixed(1)}" y="${(pts[i][1] - 10).toFixed(1)}" text-anchor="${anc}">${brlCurto(meses[i].saldo)}</text>`;
+  const zero = '';
   const desc = meses.map((m) => `${nomeMes(m.mes)}: entradas ${brl(m.entradas + m.a_receber)}, saídas ${brl(m.saidas + m.a_pagar)}, saldo ${brl(m.saldo)}`).join('; ');
   return `<figure class="fig-fluxo"><svg class="grafico fluxo" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fluxo de caixa. ${esc(desc)}">
-    ${iAtual >= 0 ? `<rect class="faixa-proj" x="${(iAtual * passo).toFixed(1)}" y="0" width="${(W - iAtual * passo).toFixed(1)}" height="${base}"/>` : ''}
-    ${zero}${barras}<line class="base" x1="0" x2="${W}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/>
+    ${iAtual >= 0 ? `<rect class="faixa-proj" x="${(iAtual * passo).toFixed(1)}" y="0" width="${(W - iAtual * passo).toFixed(1)}" height="${base}"/>` : ''}<text class="rot-faixa" x="4" y="${topo - 6}">Saldo acumulado</text><text class="rot-faixa" x="4" y="${(meio + 14).toFixed(1)}">Entradas × saídas</text>
+    ${barras}<line class="base" x1="0" x2="${W}" y1="${base}" y2="${base}"/><line class="guia" x1="0" x2="${W}" y1="${meio.toFixed(1)}" y2="${meio.toFixed(1)}"/>${rot(0, 'start')}${rot(iAtual, 'middle')}${rot(meses.length - 1, 'end')}
     ${linha(0, iAtual + 1, '')}${linha(iAtual, meses.length, 'proj')}
     ${pts.map((p, i) => `<circle class="ponto ${meses[i].tipo !== 'realizado' ? 'proj' : ''}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5"/>`).join('')}
   </svg><figcaption class="legenda"><span><i class="l-ent"></i>Entradas</span><span><i class="l-sai"></i>Saídas</span><span><i class="l-saldo"></i>Saldo acumulado</span><span><i class="l-proj"></i>Previsto</span></figcaption></figure>`;
