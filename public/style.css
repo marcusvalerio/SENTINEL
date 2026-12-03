@@ -35,18 +35,18 @@ aside {
   display: flex; flex-direction: column; gap: var(--e-8); position: sticky; top: 0; height: 100vh; background: var(--fundo);
 }
 aside > .marca { padding: 0 var(--e-2) }
-nav { display: flex; flex-direction: column; gap: 1px }
-nav .sep { height: 1px; background: var(--linha); margin: var(--e-3) var(--e-2) }
-nav a, #mais {
+#nav { display: flex; flex-direction: column; gap: 1px }
+#nav .sep { height: 1px; background: var(--linha); margin: var(--e-3) var(--e-2) }
+#nav a, #mais {
   display: flex; align-items: center; gap: 12px; min-height: var(--alvo); padding: 0 var(--e-2);
   border-radius: var(--r-md); color: var(--tinta-2); text-decoration: none; position: relative; font-weight: 500;
   transition: background-color var(--d-rapida) var(--ease-padrao), color var(--d-rapida) var(--ease-padrao);
 }
-nav a:hover { color: var(--tinta); background: var(--rebaixo) }
-nav a.on { color: var(--tinta); background: var(--superficie); box-shadow: 0 0 0 1px var(--linha) }
-nav a.on .ic { color: var(--acento-ui) }
-nav .cont { margin-left: auto; font-size: var(--t-xs); font-variant-numeric: lining-nums; background: var(--acento); color: var(--acento-tinta); min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: inline-grid; place-items: center; font-weight: 600 }
-nav .cont:empty { display: none }
+#nav a:hover { color: var(--tinta); background: var(--rebaixo) }
+#nav a.on { color: var(--tinta); background: var(--superficie); box-shadow: 0 0 0 1px var(--linha) }
+#nav a.on .ic { color: var(--acento-ui) }
+#nav .cont { margin-left: auto; font-size: var(--t-xs); font-variant-numeric: lining-nums; background: var(--acento); color: var(--acento-tinta); min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: inline-grid; place-items: center; font-weight: 600 }
+#nav .cont:empty { display: none }
 #mais { display: none }
 .rodape { margin-top: auto; display: flex; align-items: center; gap: var(--e-2); padding: var(--e-3) var(--e-2) 0; border-top: 1px solid var(--linha) }
 .wa-badge { display: flex; align-items: center; gap: 8px; font-size: var(--t-sm); color: var(--tinta-2); flex: 1; min-width: 0 }
@@ -83,7 +83,7 @@ button.pri:hover { background: color-mix(in oklab, var(--acento) 88%, black) }
 button.escuro { background: var(--tinta); color: var(--fundo); border-color: transparent }
 button.danger { color: var(--perigo) }
 button.danger:hover { border-color: var(--perigo) }
-button.danger.cheio { background: var(--perigo); color: #fff; border-color: transparent }
+button.danger.cheio { background: var(--perigo); color: var(--sobre-perigo); border-color: transparent }
 button.ghost { border-color: transparent; background: transparent; padding: 0 8px }
 button.ghost:hover { background: var(--rebaixo) }
 button.sm { min-height: 30px; padding: 0 10px; font-size: var(--t-sm) }
@@ -182,7 +182,7 @@ td a.lk:hover { text-decoration: underline }
 /* ---------- Filtros segmentados ---------- */
 .seg { min-width: 0; display: inline-flex; gap: 2px; padding: 2px; background: var(--rebaixo); border-radius: var(--r-md); overflow-x: auto; max-width: 100% }
 .seg button { border: 0; background: transparent; min-height: 30px; font-size: var(--t-sm); color: var(--tinta-2); border-radius: var(--r-sm) }
-.seg button.on { background: var(--superficie); color: var(--tinta); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--linha) }
+.seg button.on { background: var(--superficie); color: var(--tinta); box-shadow: 0 0 0 1px var(--linha) }
 .busca { position: relative; display: flex; align-items: center; flex: 1; max-width: 380px }
 .busca .ic { position: absolute; left: 10px; color: var(--tinta-3); width: 16px; height: 16px }
 .busca input { padding-left: 34px }
@@ -235,7 +235,7 @@ pre.codigo { font: 12.5px/1.6 var(--f-mono); background: var(--rebaixo); padding
 .wa { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--e-12); border-top: 1px solid var(--tinta); padding-top: var(--e-6) }
 .wa .estado { display: flex; gap: var(--e-4); align-items: center; margin-bottom: var(--e-4) }
 .wa ol { padding-left: 20px; margin: var(--e-4) 0 var(--e-6); line-height: 1.8 }
-.qr { aspect-ratio: 1; border: 1px solid var(--linha); border-radius: var(--r-lg); display: grid; place-items: center; align-content: center; gap: var(--e-3); text-align: center; background: #fff; color: #656a73; padding: var(--e-4) }
+.qr { aspect-ratio: 1; border: 1px solid var(--linha); border-radius: var(--r-lg); display: grid; place-items: center; align-content: center; gap: var(--e-3); text-align: center; background: var(--qr-fundo); color: var(--qr-tinta); padding: var(--e-4) }
 .qr img { width: 100%; height: auto; max-width: 280px }
 .qr .ic { width: 40px; height: 40px; stroke-width: 1.2 }
 .aviso { display: flex; gap: var(--e-3); margin-top: var(--e-8); padding-top: var(--e-4); border-top: 1px solid var(--linha); font-size: var(--t-sm); color: var(--tinta-3) }
@@ -313,15 +313,15 @@ dialog.conf p { margin: 0; color: var(--tinta-2) }
   input, select, textarea { font-size: 16px }
   #app { grid-template-columns: minmax(0, 1fr); padding-bottom: calc(64px + env(safe-area-inset-bottom)) }
   aside { position: fixed; inset: auto 0 0 0; height: auto; z-index: 46; padding: 0 4px env(safe-area-inset-bottom); border-right: 0; border-top: 1px solid var(--linha); background: color-mix(in oklab, var(--fundo) 94%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px) }
-  aside > .marca, .rodape, nav .sep { display: none }
-  nav { flex-direction: row; justify-content: space-around }
-  nav a, #mais { flex: 1; flex-direction: column; gap: 3px; min-height: 60px; justify-content: center; font-size: 11px; padding: 0; border-radius: 0; background: none !important; box-shadow: none !important; color: var(--tinta-3) }
+  aside > .marca, .rodape, #nav .sep { display: none }
+  #nav { flex-direction: row; justify-content: space-around }
+  #nav a, #mais { flex: 1; flex-direction: column; gap: 3px; min-height: 60px; justify-content: center; font-size: 11px; padding: 0; border-radius: 0; background: none !important; box-shadow: none !important; color: var(--tinta-3) }
   #mais { display: flex; border: 0; font-weight: 500 }
-  nav a.extra { display: none }
-  nav a .ic, #mais .ic { width: 22px; height: 22px }
-  nav a.on { color: var(--tinta) }
-  nav a.on::after { content: ""; position: absolute; top: -1px; left: 30%; right: 30%; height: 2px; background: var(--acento-ui) }
-  nav .cont { position: absolute; top: 6px; left: calc(50% + 6px); height: 16px; min-width: 16px; font-size: 10px; padding: 0 4px }
+  #nav a.extra { display: none }
+  #nav a .ic, #mais .ic { width: 22px; height: 22px }
+  #nav a.on { color: var(--tinta) }
+  #nav a.on::after { content: ""; position: absolute; top: -1px; left: 30%; right: 30%; height: 2px; background: var(--acento-ui) }
+  #nav .cont { position: absolute; top: 6px; left: calc(50% + 6px); height: 16px; min-width: 16px; font-size: 10px; padding: 0 4px }
   .topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); margin-bottom: var(--e-6) }
   main { padding: calc(var(--e-4) + env(safe-area-inset-top)) var(--e-4) var(--e-8) }
   .cab { margin-bottom: var(--e-6); align-items: flex-start }

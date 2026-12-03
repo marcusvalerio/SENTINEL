@@ -52,3 +52,20 @@
 /* Os valores reais de --linha etc. vêm da marca quando ela carrega depois destes padrões */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --veu: rgba(0, 0, 0, .6) } }
 [data-theme="dark"] { --veu: rgba(0, 0, 0, .6) }
+
+/* Papéis complementares (também trocáveis aqui) */
+:root {
+  --sobre-perigo: var(--superficie);
+  --qr-fundo: #ffffff; --qr-tinta: #58554e; /* QR Code precisa de fundo claro em qualquer tema */
+  --chat-minha: color-mix(in oklab, var(--acento-suave) 55%, transparent);
+  --mencao-fundo: var(--acento-suave);
+  --mencao-tinta: var(--acento-texto);
+  /* avatares: 5 tons da marca */
+  --av-0: var(--tinta); --av-0-t: var(--fundo);
+  --av-1: var(--acento); --av-1-t: var(--acento-tinta);
+  --av-2: var(--destaque); --av-2-t: var(--destaque-tinta);
+  --av-3: var(--rebaixo); --av-3-t: var(--tinta);
+  --av-4: var(--acento-suave); --av-4-t: var(--acento-texto);
+  /* gráficos */
+  --g-entrada: var(--acento-ui); --g-saida: var(--destaque); --g-saldo: var(--tinta); --g-neutro: var(--linha-forte);
+}

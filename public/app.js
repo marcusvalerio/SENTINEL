@@ -114,22 +114,12 @@ async function api(path, opts = {}) {
 }
 
 // ---------------- Marca (agência + identidade Piatã) e tema ----------------
-let MARCA = { nome: '', cor: '#2340F5', logo: '' };
-function tintaSobre(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? '#111214' : '#ffffff';
-}
+let MARCA = { nome: '', logo: '' };
 /** Logo: o da marca Piatã (brand/), com versão negativa no escuro; um logo enviado em "Agência" tem prioridade. */
 const marcaHtml = (m) => (m.logo ? `<img src="${esc(m.logo)}" alt="${esc(m.nome || 'Piatã')}">`
   : `<img class="logo-pos" src="/brand/piata-horizontal.svg" alt="${esc(m.nome || 'Estúdio Piatã')}"><img class="logo-neg" src="/brand/piata-horizontal-negativo.svg" alt="${esc(m.nome || 'Estúdio Piatã')}">`);
 function aplicarMarca(m) {
   MARCA = { ...MARCA, ...m };
-  const cor = /^#[0-9a-f]{6}$/i.test(MARCA.cor) ? MARCA.cor : null;
-  // a cor da agência só sobrepõe a marca Piatã se tiver sido configurada (tokens.css define o padrão)
-  if (cor && !document.documentElement.classList.contains('marca-fixa')) {
-    document.documentElement.style.setProperty('--acento', cor);
-    document.documentElement.style.setProperty('--acento-tinta', tintaSobre(cor));
-  }
   $$('.marca').forEach((el) => { el.innerHTML = marcaHtml(MARCA); });
 }
 const temaAtual = () => document.documentElement.dataset.tema || (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro');

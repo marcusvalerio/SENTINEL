@@ -122,13 +122,11 @@ Object.assign(views, {
   async config() {
     const c = await api('/config');
     views._cfg = c; views._logo = c.agencia_logo || '';
-    const cores = ['#2340F5', '#111214', '#E5484D', '#F76B15', '#0F8A5F', '#7A5AF8', '#D6409F', '#0090FF'];
-    const VARS = ['{contato}', '{empresa}', '{agencia}', '{plano}', '{valor}', '{vencimento}', '{dias_atraso}', '{pagamento}'];
+        const VARS = ['{contato}', '{empresa}', '{agencia}', '{plano}', '{valor}', '{vencimento}', '{dias_atraso}', '{pagamento}'];
     return cab('Agência e régua', 'Identidade da agência, rotina de envio e as mensagens de cobrança.', `<button class="pri" onclick="salvarConfig()">${ic('ok')}Salvar</button>`) + `
       <section class="bloco"><header><h2>Agência</h2><p>Aparece no menu, no login e nas mensagens em <code>{agencia}</code>.</p></header><div class="corpo">
         <label>Nome da agência<input id="c_nome" value="${esc(c.agencia_nome)}" maxlength="60"></label>
-        <div><label for="c_cor">Cor de acento</label><div class="cores" style="margin-top:6px">${cores.map((h) => `<button type="button" class="amostra" style="background:${h}" aria-label="Usar ${h}" aria-pressed="${h.toLowerCase() === String(c.agencia_cor).toLowerCase()}" onclick="escolherCor('${h}')"></button>`).join('')}
-          <input id="c_cor" type="color" value="${esc(c.agencia_cor)}" oninput="escolherCor(this.value)" aria-label="Outra cor"></div></div>
+        <p class="muted nota">Cores e tipografia vêm da identidade do Estúdio Piatã (pasta <code>brand/</code>), aplicada em todo o sistema.</p>
         <div><label for="c_logo">Logo <span class="opc">(opcional — PNG, JPG, SVG ou WebP)</span></label><div class="logo-campo" style="margin-top:6px"><div class="logo-prev" id="logo-prev">${c.agencia_logo ? `<img src="${esc(c.agencia_logo)}" alt="Logo atual">` : '<span class="muted" style="font-size:13px">Sem logo</span>'}</div>
           <input id="c_logo" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onchange="lerLogo(this)" style="max-width:280px">${c.agencia_logo ? `<button type="button" class="ghost danger" onclick="views._logo='';$('#logo-prev').innerHTML='<span class=muted>Sem logo</span>'">Remover</button>` : ''}</div></div>
       </div></section>
@@ -183,10 +181,6 @@ function inserirVar(v) {
   const [a, b] = [t.selectionStart ?? t.value.length, t.selectionEnd ?? t.value.length];
   t.value = t.value.slice(0, a) + v + t.value.slice(b); t.focus(); t.setSelectionRange(a + v.length, a + v.length);
 }
-function escolherCor(h) {
-  $('#c_cor').value = h; aplicarMarca({ cor: h });
-  document.querySelectorAll('.amostra').forEach((b) => b.setAttribute('aria-pressed', b.style.background && b.getAttribute('aria-label').endsWith(h)));
-}
 function lerLogo(inp) {
   const f = inp.files[0]; if (!f) return;
   if (f.size > 2e6) { inp.value = ''; return toast('Imagem muito grande (máx. 2 MB)'); }
@@ -206,9 +200,9 @@ function lerLogo(inp) {
 }
 async function salvarConfig() {
   const regua = [...document.querySelectorAll('.etapa')].map((el) => ({ gatilho: el.querySelector('.e_g').value.trim(), dias: Number(el.querySelector('.e_d').value), ativo: el.querySelector('.e_a').checked, texto: el.querySelector('.e_t').value }));
-  const corpo = { regua, horario_envio: $('#c_hora').value, dias_gerar_fatura: $('#c_dias').value, pagamento: $('#c_pag').value, agencia_nome: $('#c_nome').value.trim(), agencia_cor: $('#c_cor').value, agencia_logo: views._logo || '' };
+  const corpo = { regua, horario_envio: $('#c_hora').value, dias_gerar_fatura: $('#c_dias').value, pagamento: $('#c_pag').value, agencia_nome: $('#c_nome').value.trim(), agencia_logo: views._logo || '' };
   await api('/config', { method: 'PUT', body: corpo });
-  aplicarMarca({ nome: corpo.agencia_nome, cor: corpo.agencia_cor, logo: corpo.agencia_logo });
+  aplicarMarca({ nome: corpo.agencia_nome, logo: corpo.agencia_logo });
   toast('Configurações salvas');
 }
 

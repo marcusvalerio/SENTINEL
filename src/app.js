@@ -45,7 +45,7 @@ export function criarApp(db, { apiKey = process.env.API_KEY, wa = waNulo, hub = 
     if (fs.existsSync(f0)) return res.send(fs.readFileSync(f0, 'utf8').replaceAll('url("./', 'url("/brand/'));
     res.type('text/css').set('Cache-Control', 'no-cache');
     const f = BRAND + '/tokens.css';
-    res.send(fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '/* brand/tokens.css ainda não existe — usando os tokens padrão de public/tokens.css */\n');
+    res.send(fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '/* brand/tokens.css ainda não existe — usando os tokens padrão de public/theme.css */\n');
   });
   app.use('/brand', (req, res, next) => (fs.existsSync(BRAND) ? express.static(BRAND)(req, res, next) : res.status(404).end()));
   app.use(express.static(RAIZ + 'public'));
