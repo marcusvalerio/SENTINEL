@@ -1,8 +1,8 @@
 import express from 'express';
-import { tx } from './db.js';
-import { getConfig, setConfig } from './db.js';
-import { normalizarTelefone, primeiroVencimento, parseCSV, hoje, diffDias } from './util.js';
-import { gerarFaturas, pendentesDeEnvio, rodarCobranca, montarMensagem, registrarEnvio } from './cobranca.js';
+import { tx } from '../db.js';
+import { getConfig, setConfig } from '../db.js';
+import { normalizarTelefone, primeiroVencimento, parseCSV, hoje, diffDias } from '../util.js';
+import { gerarFaturas, pendentesDeEnvio, rodarCobranca, montarMensagem, registrarEnvio } from '../cobranca.js';
 
 /** Os 6 meses (YYYY-MM) terminando no mês de `ref`. */
 export function meses6(ref) {
@@ -21,6 +21,7 @@ export function criarApi(db, wa) {
   const erro = (res, status, msg) => res.status(status).json({ erro: msg });
   const num = (v) => (v === '' || v == null ? null : Number(String(v).replace(',', '.')));
 
+  // Carteira (clientes, serviços, contratos, faturas, régua de cobrança). Montado só para admin/financeiro.
   // ---------- Dashboard ----------
   r.get('/dashboard', (req, res) => {
     const h = hoje();
@@ -249,7 +250,7 @@ export function criarApi(db, wa) {
   });
 
   // ---------- Configurações ----------
-  const CHAVES = ['regua', 'pagamento', 'horario_envio', 'dias_gerar_fatura', 'agencia_nome', 'agencia_cor', 'agencia_logo'];
+  const CHAVES = ['regua', 'pagamento', 'horario_envio', 'dias_gerar_fatura', 'agencia_nome', 'agencia_cor', 'agencia_logo', 'caixa_inicial'];
   r.get('/config', (req, res) => res.json(Object.fromEntries(CHAVES.map((k) => [k, k === 'regua' ? JSON.parse(getConfig(db, k)) : getConfig(db, k)]))));
   r.put('/config', (req, res) => {
     const logo = req.body.agencia_logo;

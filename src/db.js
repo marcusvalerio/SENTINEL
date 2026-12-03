@@ -5,7 +5,12 @@ import path from 'node:path';
 export const DATA_DIR = process.env.DATA_DIR || './data';
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
-export function openDb(file = path.join(DATA_DIR, 'sentinel.db')) {
+/** Banco: piata.db (bancos antigos "sentinel.db" continuam sendo usados se existirem). */
+export function arquivoPadrao() {
+  const antigo = path.join(DATA_DIR, 'sentinel.db'); const novo = path.join(DATA_DIR, 'piata.db');
+  return fs.existsSync(antigo) && !fs.existsSync(novo) ? antigo : novo;
+}
+export function openDb(file = arquivoPadrao()) {
   const db = new DatabaseSync(file);
   db.exec(`
   PRAGMA foreign_keys = ON;
@@ -82,13 +87,15 @@ export function openDb(file = path.join(DATA_DIR, 'sentinel.db')) {
     pagamento: 'Pix: sua-chave-pix@exemplo.com',
     horario_envio: '09:00',
     dias_gerar_fatura: '5',
-    agencia_nome: 'Sua Agência',
+    agencia_nome: 'Estúdio Piatã',
+    caixa_inicial: '0',
     agencia_cor: '#2340F5',
     agencia_logo: '',
   };
   const ins = db.prepare('INSERT OR IGNORE INTO config (chave, valor) VALUES (?, ?)');
   for (const [k, v] of Object.entries(defaults)) ins.run(k, v);
   migrar(db);
+  db.exec(ESQUEMA_V2);
   return db;
 }
 
@@ -103,6 +110,177 @@ export function migrar(db) {
     for (const [col, tipo] of Object.entries(cols)) if (!tem.has(col)) db.exec(`ALTER TABLE ${tabela} ADD COLUMN ${col} ${tipo}`);
   }
 }
+
+/** Módulos do ERP (v2). Tudo CREATE IF NOT EXISTS — rodar de novo é seguro. */
+export const ESQUEMA_V2 = `
+  CREATE TABLE IF NOT EXISTS usuarios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    senha_hash TEXT NOT NULL,
+    papel TEXT NOT NULL DEFAULT 'membro' CHECK (papel IN ('admin','financeiro','membro')),
+    cargo TEXT,
+    ativo INTEGER NOT NULL DEFAULT 1,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+  CREATE TABLE IF NOT EXISTS setores (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE
+  );
+  CREATE TABLE IF NOT EXISTS usuario_setores (
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    setor_id INTEGER NOT NULL REFERENCES setores(id) ON DELETE CASCADE,
+    PRIMARY KEY (usuario_id, setor_id)
+  );
+  CREATE TABLE IF NOT EXISTS sessoes (
+    token_hash TEXT PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    expira_em TEXT NOT NULL,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+
+  CREATE TABLE IF NOT EXISTS fornecedores (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    tipo TEXT NOT NULL DEFAULT 'fornecedor', -- fornecedor|freela|ferramenta|governo
+    documento TEXT, contato TEXT, telefone TEXT, email TEXT, pix TEXT, observacoes TEXT,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+  CREATE TABLE IF NOT EXISTS contas_pagar (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    descricao TEXT NOT NULL,
+    fornecedor_id INTEGER REFERENCES fornecedores(id) ON DELETE SET NULL,
+    categoria TEXT NOT NULL DEFAULT 'outros',
+    valor REAL NOT NULL,
+    vencimento TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pendente', -- pendente|paga|cancelada
+    pago_em TEXT,
+    recorrente INTEGER NOT NULL DEFAULT 0,
+    serie_id INTEGER, -- 1ª conta da série recorrente
+    observacoes TEXT,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS ux_conta_serie ON contas_pagar(serie_id, vencimento) WHERE serie_id IS NOT NULL;
+
+  CREATE TABLE IF NOT EXISTS projetos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    cliente_id INTEGER REFERENCES clientes(id) ON DELETE SET NULL,
+    descricao TEXT,
+    status TEXT NOT NULL DEFAULT 'andamento', -- planejamento|andamento|pausado|concluido
+    prazo TEXT,
+    responsavel_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+    setor_id INTEGER REFERENCES setores(id) ON DELETE SET NULL,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+  CREATE TABLE IF NOT EXISTS colunas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    projeto_id INTEGER NOT NULL REFERENCES projetos(id) ON DELETE CASCADE,
+    nome TEXT NOT NULL,
+    ordem INTEGER NOT NULL DEFAULT 0,
+    concluida INTEGER NOT NULL DEFAULT 0 -- cartões aqui contam como entregues
+  );
+  CREATE TABLE IF NOT EXISTS cartoes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    projeto_id INTEGER NOT NULL REFERENCES projetos(id) ON DELETE CASCADE,
+    coluna_id INTEGER NOT NULL REFERENCES colunas(id) ON DELETE CASCADE,
+    titulo TEXT NOT NULL,
+    descricao TEXT,
+    prazo TEXT,
+    etiquetas TEXT,
+    ordem REAL NOT NULL DEFAULT 0,
+    criado_por INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+    atualizado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+  CREATE TABLE IF NOT EXISTS cartao_responsaveis (
+    cartao_id INTEGER NOT NULL REFERENCES cartoes(id) ON DELETE CASCADE,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    PRIMARY KEY (cartao_id, usuario_id)
+  );
+  CREATE TABLE IF NOT EXISTS checklist (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cartao_id INTEGER NOT NULL REFERENCES cartoes(id) ON DELETE CASCADE,
+    texto TEXT NOT NULL,
+    feito INTEGER NOT NULL DEFAULT 0,
+    ordem INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE TABLE IF NOT EXISTS comentarios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cartao_id INTEGER NOT NULL REFERENCES cartoes(id) ON DELETE CASCADE,
+    usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+    texto TEXT NOT NULL,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+
+  CREATE TABLE IF NOT EXISTS leads (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    contato TEXT, telefone TEXT, email TEXT, segmento TEXT, origem TEXT,
+    etapa TEXT NOT NULL DEFAULT 'novo', -- novo|contato|proposta|negociacao|ganho|perdido
+    valor_estimado REAL,
+    responsavel_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+    observacoes TEXT,
+    motivo_perda TEXT,
+    ordem REAL NOT NULL DEFAULT 0,
+    cliente_id INTEGER REFERENCES clientes(id) ON DELETE SET NULL,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+    atualizado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+  CREATE TABLE IF NOT EXISTS propostas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    lead_id INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+    titulo TEXT NOT NULL,
+    validade TEXT,
+    status TEXT NOT NULL DEFAULT 'rascunho', -- rascunho|enviada|ganha|perdida
+    observacoes TEXT,
+    criado_por INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+    convertida_em TEXT,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+  CREATE TABLE IF NOT EXISTS proposta_itens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    proposta_id INTEGER NOT NULL REFERENCES propostas(id) ON DELETE CASCADE,
+    plano_id INTEGER REFERENCES planos(id) ON DELETE SET NULL,
+    descricao TEXT NOT NULL,
+    quantidade REAL NOT NULL DEFAULT 1,
+    valor_unit REAL NOT NULL DEFAULT 0,
+    recorrente INTEGER NOT NULL DEFAULT 1
+  );
+
+  CREATE TABLE IF NOT EXISTS canais (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tipo TEXT NOT NULL, -- setor|grupo|dm
+    nome TEXT,
+    descricao TEXT,
+    setor_id INTEGER REFERENCES setores(id) ON DELETE CASCADE,
+    todos INTEGER NOT NULL DEFAULT 0, -- grupo aberto a toda a equipe
+    dm_chave TEXT UNIQUE, -- "menorId:maiorId"
+    criado_por INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+  CREATE TABLE IF NOT EXISTS canal_membros (
+    canal_id INTEGER NOT NULL REFERENCES canais(id) ON DELETE CASCADE,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    PRIMARY KEY (canal_id, usuario_id)
+  );
+  CREATE TABLE IF NOT EXISTS chat_mensagens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    canal_id INTEGER NOT NULL REFERENCES canais(id) ON DELETE CASCADE,
+    usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+    texto TEXT NOT NULL,
+    mencoes TEXT, -- ",3,7," ids mencionados
+    criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+  CREATE INDEX IF NOT EXISTS ix_chat_canal ON chat_mensagens(canal_id, id);
+  CREATE TABLE IF NOT EXISTS chat_leituras (
+    canal_id INTEGER NOT NULL REFERENCES canais(id) ON DELETE CASCADE,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    ultima_lida INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (canal_id, usuario_id)
+  );
+`;
 
 export function getConfig(db, chave) {
   return db.prepare('SELECT valor FROM config WHERE chave=?').get(chave)?.valor;

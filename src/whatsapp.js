@@ -18,7 +18,7 @@ export async function conectarWhatsApp() {
   try {
     const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
     const { version } = await fetchLatestBaileysVersion().catch(() => ({}));
-    sock = makeWASocket({ auth: state, version, logger: pino({ level: 'silent' }), browser: ['SENTINEL', 'Chrome', '1.0'] });
+    sock = makeWASocket({ auth: state, version, logger: pino({ level: 'silent' }), browser: ['Piatã', 'Chrome', '1.0'] });
     sock.ev.on('creds.update', saveCreds);
     sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
       if (qr) { estado.status = 'aguardando_qr'; estado.qr = await QRCode.toDataURL(qr); }

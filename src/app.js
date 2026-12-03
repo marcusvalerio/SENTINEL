@@ -1,0 +1,50 @@
+import express from 'express';
+import fs from 'node:fs';
+import { autenticar, exigir } from './auth.js';
+import { marca, criarApi } from './routes/carteira.js';
+import { rotasAcesso, rotasEquipe } from './routes/equipe.js';
+import { rotasFinanceiro } from './routes/financeiro.js';
+import { rotasProjetos } from './routes/projetos.js';
+import { rotasComercial } from './routes/comercial.js';
+import { rotasChat, Hub } from './routes/chat.js';
+import { rotasInicio } from './routes/inicio.js';
+
+const RAIZ = new URL('..', import.meta.url).pathname;
+const BRAND = RAIZ + 'brand';
+
+const waNulo = { status: () => ({ status: 'desconectado', qr: null, numero: null }), conectar: async () => {}, desconectar: async () => {}, enviar: async () => { throw new Error('WhatsApp não conectado'); } };
+
+/** Monta o app (usado pelo servidor e pelos testes). */
+export function criarApp(db, { apiKey = process.env.API_KEY, wa = waNulo, hub = new Hub() } = {}) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use((req, res, next) => { res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY' }); next(); });
+  app.use(express.json({ limit: '10mb' }));
+
+  // ---- Públicas ----
+  app.get('/api/marca', (req, res) => res.json(marca(db)));
+  app.use('/api/auth', rotasAcesso(db));
+
+  // ---- Autenticadas (cookie de sessão ou x-api-key) ----
+  app.use('/api', autenticar(db, apiKey));
+  app.use('/api', rotasEquipe(db));
+  app.use('/api', rotasInicio(db));
+  app.use('/api', rotasProjetos(db));
+  app.use('/api', rotasChat(db, hub));
+  app.use('/api', rotasComercial(db));
+  app.use('/api', rotasFinanceiro(db));
+  app.use('/api', exigir('financeiro'), criarApi(db, wa)); // carteira + régua: admin e financeiro
+  app.use('/api', (req, res) => res.status(404).json({ erro: 'Rota não encontrada' }));
+  app.use('/api', (err, req, res, next) => { console.error(err); res.status(err.status || 500).json({ erro: err.type === 'entity.parse.failed' ? 'JSON inválido' : 'Erro interno' }); });
+
+  // ---- Marca do Estúdio Piatã (pasta brand/, criada pela equipe de identidade) ----
+  // /brand.css sempre responde (vazio se brand/tokens.css ainda não existir) para não gerar 404 no console.
+  app.get('/brand.css', (req, res) => {
+    res.type('text/css').set('Cache-Control', 'no-cache');
+    const f = BRAND + '/tokens.css';
+    res.send(fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '/* brand/tokens.css ainda não existe — usando os tokens padrão de public/tokens.css */\n');
+  });
+  app.use('/brand', (req, res, next) => (fs.existsSync(BRAND) ? express.static(BRAND)(req, res, next) : res.status(404).end()));
+  app.use(express.static(RAIZ + 'public'));
+  return app;
+}

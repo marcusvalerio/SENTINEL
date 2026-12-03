@@ -1,13 +1,14 @@
 {
-  "name": "sentinel",
+  "name": "piata",
   "version": "1.0.0",
-  "description": "Gestão de clientes e assinaturas com cobrança automática via WhatsApp",
+  "description": "Piatã — ERP do Estúdio Piatã: comercial, projetos, financeiro, chat da equipe e cobrança no WhatsApp",
   "type": "module",
   "main": "src/server.js",
   "scripts": {
     "start": "node --no-warnings src/server.js",
     "dev": "node --no-warnings --watch src/server.js",
-    "test": "node --no-warnings --test test/*.test.js"
+    "test": "node --no-warnings --test test/*.test.js",
+    "seed": "node --no-warnings scripts/seed.js"
   },
   "engines": {
     "node": ">=22.5"

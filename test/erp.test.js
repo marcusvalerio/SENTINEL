@@ -1,0 +1,249 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+process.env.DATA_DIR = '/tmp/piata-test';
+const { openDb } = await import('../src/db.js');
+const { criarApp } = await import('../src/app.js');
+const { hashSenha, conferirSenha, pode } = await import('../src/auth.js');
+const { fluxoCaixa, gerarRecorrencias, resultadoMes, somarMes } = await import('../src/financeiro.js');
+const { converterProposta, textoProposta } = await import('../src/routes/comercial.js');
+const { criarChat, apelido } = await import('../src/routes/chat.js');
+const { hoje } = await import('../src/util.js');
+
+// ---------- cliente HTTP com cookie ----------
+let srv, base; const db = openDb(':memory:');
+before(async () => { srv = criarApp(db, { apiKey: 'chave-teste' }).listen(0); await new Promise((r) => srv.once('listening', r)); base = `http://127.0.0.1:${srv.address().port}`; });
+after(() => srv.close());
+function sessao() {
+  let cookie = '';
+  const f = async (metodo, path, body, extra = {}) => {
+    const r = await fetch(base + '/api' + path, { method: metodo, headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}), ...extra }, body: body ? JSON.stringify(body) : undefined });
+    const sc = r.headers.get('set-cookie'); if (sc) cookie = sc.split(';')[0];
+    return { status: r.status, json: await r.json().catch(() => null) };
+  };
+  f.cookie = () => cookie;
+  return f;
+}
+
+test('senha com scrypt', () => {
+  const h = hashSenha('segredo-forte');
+  assert.match(h, /^scrypt\$/);
+  assert.ok(conferirSenha('segredo-forte', h));
+  assert.ok(!conferirSenha('outra', h));
+  assert.ok(!conferirSenha('x', 'lixo'));
+});
+
+test('auth: configuração inicial, login, papéis e permissões no servidor', async () => {
+  const anon = sessao();
+  assert.equal((await anon('GET', '/auth/estado')).json.configurado, false);
+  assert.equal((await anon('GET', '/clientes')).status, 401, 'sem sessão não entra');
+
+  const admin = sessao();
+  const s = await admin('POST', '/auth/setup', { nome: 'Ana Piatã', email: 'ana@piata.com', senha: 'senha-admin-1' });
+  assert.equal(s.status, 201); assert.equal(s.json.papel, 'admin');
+  assert.equal((await anon('POST', '/auth/setup', { nome: 'X', email: 'x@x.com', senha: '12345678' })).status, 409, 'setup só uma vez');
+  assert.equal((await admin('GET', '/eu')).json.email, 'ana@piata.com');
+  assert.ok(admin.cookie().startsWith('piata_sessao='));
+
+  const setores = (await admin('GET', '/setores')).json;
+  assert.deepEqual(setores.map((x) => x.nome).sort(), ['Comercial', 'Design', 'Financeiro', 'Marketing', 'Social']);
+  const sid = (n) => setores.find((x) => x.nome === n).id;
+  const m = await admin('POST', '/usuarios', { nome: 'Bruno Design', email: 'bruno@piata.com', senha: 'senha-bruno', papel: 'membro', setores: [sid('Design')] });
+  assert.equal(m.status, 201);
+  await admin('POST', '/usuarios', { nome: 'Carla Fin', email: 'carla@piata.com', senha: 'senha-carla', papel: 'financeiro', setores: [sid('Financeiro')] });
+  assert.equal((await admin('POST', '/usuarios', { nome: 'Curta', email: 'c@piata.com', senha: '123' })).status, 400, 'senha curta');
+  assert.equal((await admin('POST', '/usuarios', { nome: 'Dup', email: 'BRUNO@piata.com', senha: '12345678' })).status, 409, 'e-mail único');
+
+  const bruno = sessao();
+  assert.equal((await bruno('POST', '/auth/login', { email: 'bruno@piata.com', senha: 'errada' })).status, 401);
+  const lg = await bruno('POST', '/auth/login', { email: 'Bruno@Piata.com', senha: 'senha-bruno' });
+  assert.equal(lg.status, 200); assert.deepEqual(lg.json.permissoes, { financeiro: false, comercial: false, admin: false });
+  // membro: sem financeiro, cobrança, contratos, comercial, gestão de equipe
+  for (const p of ['/dashboard', '/faturas', '/assinaturas', '/clientes', '/cobranca/previa', '/contas-pagar', '/financeiro/fluxo', '/leads', '/propostas', '/usuarios'])
+    assert.equal((await bruno('GET', p)).status, 403, 'membro bloqueado em ' + p);
+  assert.equal((await bruno('POST', '/faturas/1/pagar', {})).status, 403);
+  // mas vê projetos, chat, equipe e nomes de clientes
+  for (const p of ['/projetos', '/minhas-tarefas', '/chat/canais', '/equipe', '/clientes-nomes', '/inicio']) assert.equal((await bruno('GET', p)).status, 200, p);
+  assert.equal((await bruno('GET', '/inicio')).json.financeiro, undefined, 'início do membro sem caixa');
+
+  const carla = sessao();
+  await carla('POST', '/auth/login', { email: 'carla@piata.com', senha: 'senha-carla' });
+  assert.equal((await carla('GET', '/dashboard')).status, 200);
+  assert.equal((await carla('GET', '/contas-pagar')).status, 200);
+  assert.equal((await carla('GET', '/usuarios')).status, 403, 'financeiro não gerencia equipe');
+  assert.ok((await carla('GET', '/inicio')).json.financeiro);
+
+  // membro do setor Comercial acessa o funil
+  const u = (await admin('GET', '/usuarios')).json.find((x) => x.email === 'bruno@piata.com');
+  await admin('PUT', '/usuarios/' + u.id, { setores: [sid('Design'), sid('Comercial')] });
+  assert.equal((await bruno('GET', '/leads')).status, 200);
+  assert.equal((await bruno('GET', '/faturas')).status, 403);
+
+  // x-api-key continua funcionando para integrações
+  const integ = await fetch(base + '/api/clientes', { headers: { 'x-api-key': 'chave-teste' } });
+  assert.equal(integ.status, 200);
+  assert.equal((await fetch(base + '/api/clientes', { headers: { 'x-api-key': 'errada' } })).status, 401);
+  // CSRF: alteração com cookie exige JSON
+  const form = await fetch(base + '/api/faturas', { method: 'POST', headers: { cookie: carla.cookie(), 'content-type': 'application/x-www-form-urlencoded' }, body: 'a=1' });
+  assert.equal(form.status, 415);
+  // não pode remover o último admin; desativar derruba a sessão
+  const ana = (await admin('GET', '/eu')).json;
+  assert.equal((await admin('PUT', '/usuarios/' + ana.id, { papel: 'membro' })).status, 400);
+  await admin('PUT', '/usuarios/' + u.id, { ativo: false });
+  assert.equal((await bruno('GET', '/projetos')).status, 401);
+  // logout
+  await carla('POST', '/auth/logout', {});
+  assert.equal((await carla('GET', '/eu')).status, 401);
+  assert.equal(pode({ papel: 'membro', setores: [] }, 'financeiro'), false);
+});
+
+test('financeiro: recorrência, fluxo de caixa e resultado do mês', () => {
+  const d = openDb(':memory:');
+  const ref = '2026-12-15';
+  d.prepare(`UPDATE config SET valor='10000' WHERE chave='caixa_inicial'`).run();
+  d.prepare(`INSERT INTO clientes (nome, telefone) VALUES ('Café Aurora','5511999990000')`).run();
+  d.prepare(`INSERT INTO planos (nome, valor) VALUES ('Gestão de redes', 3000)`).run();
+  // recebido em out e nov; dezembro em aberto
+  d.prepare(`INSERT INTO faturas (cliente_id, descricao, valor, vencimento, status, pago_em) VALUES (1,'Fee',3000,'2026-10-10','paga','2026-10-11'),(1,'Fee',3000,'2026-11-10','paga','2026-11-12'),(1,'Fee',3000,'2026-12-10','pendente',NULL)`).run();
+  // contrato ativo: projeta jan e fev
+  d.prepare(`INSERT INTO assinaturas (cliente_id, plano_id, valor, dia_vencimento, proximo_vencimento) VALUES (1,1,3000,10,'2027-01-10')`).run();
+  // despesas: uma paga em nov; ferramenta recorrente desde out
+  d.prepare(`INSERT INTO contas_pagar (descricao, categoria, valor, vencimento, status, pago_em) VALUES ('Freela motion','freelas',1200,'2026-11-20','paga','2026-11-20')`).run();
+  const id = d.prepare(`INSERT INTO contas_pagar (descricao, categoria, valor, vencimento, recorrente, status, pago_em) VALUES ('Adobe CC','ferramentas',300,'2026-10-05',1,'paga','2026-10-05')`).run().lastInsertRowid;
+  d.prepare('UPDATE contas_pagar SET serie_id=id WHERE id=?').run(id);
+
+  assert.equal(gerarRecorrencias(d, ref), 3, 'gera nov, dez e jan');
+  assert.equal(gerarRecorrencias(d, ref), 0, 'idempotente');
+  assert.equal(somarMes('2026-12', 1), '2027-01');
+
+  const f = fluxoCaixa(d, { ref, passados: 3, futuros: 3 });
+  assert.deepEqual(f.meses.map((m) => m.mes), ['2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03']);
+  const [out, nov, dez, jan, fev] = f.meses;
+  assert.equal(out.tipo, 'realizado'); assert.equal(out.entradas, 3000); assert.equal(out.saidas, 300);
+  assert.equal(out.saldo, 10000 + 3000 - 300);
+  assert.equal(nov.saidas, 1200); assert.equal(nov.a_pagar, 0, 'mês passado não tem previsto');
+  assert.equal(dez.tipo, 'atual'); assert.equal(dez.a_receber, 3000);
+  assert.equal(dez.a_pagar, 600, 'Adobe de nov (vencida) + dez');
+  assert.equal(jan.a_receber, 3000, 'contrato projetado'); assert.equal(jan.a_pagar, 300, 'recorrência gerada');
+  assert.equal(fev.a_pagar, 300, 'recorrência projetada além do gerado');
+  assert.equal(fev.saldo, jan.saldo + 3000 - 300);
+  assert.equal(f.saldo_hoje, 10000 + 6000 - 300 - 1200);
+
+  const r = resultadoMes(d, '2026-11');
+  assert.equal(r.receita, 3000); assert.equal(r.despesas, 1200); assert.equal(r.lucro, 1800);
+  assert.equal(r.categorias[0].nome, 'Freelas'); assert.equal(Math.round(r.margem * 100), 60);
+});
+
+test('comercial: proposta ganha vira cliente + contratos + fatura + projeto', () => {
+  const d = openDb(':memory:');
+  d.prepare(`INSERT INTO planos (nome, valor) VALUES ('Gestão de redes', 3200)`).run();
+  const lead = d.prepare(`INSERT INTO leads (nome, contato, telefone, email, segmento, etapa) VALUES ('Bistrô Lume','Rafa Mota','11 98888-7777','rafa@lume.com','Gastronomia','negociacao')`).run().lastInsertRowid;
+  const p = d.prepare(`INSERT INTO propostas (lead_id, titulo, validade) VALUES (?, 'Redes + identidade', '2026-12-31')`).run(lead).lastInsertRowid;
+  d.prepare(`INSERT INTO proposta_itens (proposta_id, plano_id, descricao, quantidade, valor_unit, recorrente) VALUES (?,1,'Gestão de redes',1,3200,1),(?,NULL,'Tráfego pago',1,1500,1),(?,NULL,'Identidade visual',1,9000,0)`).run(p, p, p);
+
+  const texto = textoProposta(d, d.prepare('SELECT * FROM propostas WHERE id=?').get(p), d.prepare('SELECT * FROM leads WHERE id=?').get(lead),
+    d.prepare('SELECT *, quantidade*valor_unit total FROM proposta_itens WHERE proposta_id=?').all(p));
+  assert.match(texto, /Olá, Rafa!/); assert.match(texto, /Total mensal: \*R\$\s4\.700,00\*/); assert.match(texto, /Identidade visual — R\$\s9\.000,00/);
+
+  const r = converterProposta(d, p, { dia_vencimento: 15, criar_projeto: true });
+  const cli = d.prepare('SELECT * FROM clientes WHERE id=?').get(r.cliente_id);
+  assert.equal(cli.nome, 'Bistrô Lume'); assert.equal(cli.telefone, '5511988887777'); assert.equal(cli.contato, 'Rafa Mota');
+  assert.equal(r.contratos.length, 2); assert.equal(r.faturas.length, 1);
+  const subs = d.prepare('SELECT a.*, p.nome plano FROM assinaturas a JOIN planos p ON p.id=a.plano_id ORDER BY a.id').all();
+  assert.deepEqual(subs.map((s) => [s.plano, s.valor, s.dia_vencimento]), [['Gestão de redes', 3200, 15], ['Tráfego pago', 1500, 15]]);
+  assert.ok(d.prepare(`SELECT 1 FROM faturas WHERE descricao='Identidade visual' AND valor=9000`).get());
+  assert.equal(d.prepare('SELECT etapa FROM leads WHERE id=?').get(lead).etapa, 'ganho');
+  assert.equal(d.prepare('SELECT status FROM propostas WHERE id=?').get(p).status, 'ganha');
+  const proj = d.prepare('SELECT * FROM projetos WHERE id=?').get(r.projeto_id);
+  assert.equal(proj.cliente_id, r.cliente_id);
+  assert.deepEqual(d.prepare('SELECT nome FROM colunas WHERE projeto_id=? ORDER BY ordem').all(proj.id).map((c) => c.nome), ['Briefing', 'Criação', 'Revisão', 'Aprovação do cliente', 'Entregue']);
+  assert.throws(() => converterProposta(d, p, {}), /já foi convertida/);
+  // sem telefone não converte (e nada é gravado)
+  const l2 = d.prepare(`INSERT INTO leads (nome) VALUES ('Sem Fone')`).run().lastInsertRowid;
+  const p2 = d.prepare(`INSERT INTO propostas (lead_id, titulo) VALUES (?, 'X')`).run(l2).lastInsertRowid;
+  d.prepare(`INSERT INTO proposta_itens (proposta_id, descricao, valor_unit) VALUES (?,'Post',100)`).run(p2);
+  const antes = d.prepare('SELECT COUNT(*) n FROM clientes').get().n;
+  assert.throws(() => converterProposta(d, p2, {}), /WhatsApp/);
+  assert.equal(d.prepare('SELECT COUNT(*) n FROM clientes').get().n, antes);
+});
+
+test('chat: canais por setor, DMs, menções, não lidas e tempo real (SSE)', async () => {
+  // usa o servidor HTTP do primeiro teste (Ana admin, Carla financeiro; Bruno foi desativado)
+  const ana = sessao(); await ana('POST', '/auth/login', { email: 'ana@piata.com', senha: 'senha-admin-1' });
+  const setores = (await ana('GET', '/setores')).json;
+  const social = setores.find((s) => s.nome === 'Social').id; const design = setores.find((s) => s.nome === 'Design').id;
+  await ana('POST', '/usuarios', { nome: 'Dani Social', email: 'dani@piata.com', senha: 'senha-dani', setores: [social] });
+  await ana('POST', '/usuarios', { nome: 'Edu Design', email: 'edu@piata.com', senha: 'senha-edu', setores: [design] });
+  const dani = sessao(); await dani('POST', '/auth/login', { email: 'dani@piata.com', senha: 'senha-dani' });
+  const edu = sessao(); await edu('POST', '/auth/login', { email: 'edu@piata.com', senha: 'senha-edu' });
+
+  const canaisDani = (await dani('GET', '/chat/canais')).json;
+  const cSocial = canaisDani.find((c) => c.nome === 'social');
+  assert.ok(cSocial, 'vê o canal do próprio setor'); assert.ok(canaisDani.find((c) => c.nome === 'geral'));
+  assert.ok(!canaisDani.find((c) => c.nome === 'design'), 'não vê canal de outro setor');
+  assert.equal((await edu('GET', `/chat/canais/${cSocial.id}/mensagens`)).status, 404, 'fora do setor não lê');
+  assert.equal((await edu('POST', `/chat/canais/${cSocial.id}/mensagens`, { texto: 'oi' })).status, 404, 'fora do setor não escreve');
+
+  // SSE: Edu abre o stream e recebe a DM da Dani em tempo real
+  const ctrl = new AbortController();
+  const resp = await fetch(base + '/api/chat/stream', { headers: { cookie: edu.cookie() }, signal: ctrl.signal });
+  assert.equal(resp.headers.get('content-type').split(';')[0], 'text/event-stream');
+  const leitor = resp.body.getReader(); const dec = new TextDecoder(); let buf = '';
+  const esperar = async (re) => { const fim = Date.now() + 3000; while (Date.now() < fim) { const m = buf.match(re); if (m) return m; const { value } = await leitor.read(); buf += dec.decode(value); } throw new Error('timeout SSE: ' + buf); };
+  await esperar(/event: pronto/);
+  const eduId = (await edu('GET', '/eu')).json.id;
+  const dm = (await dani('POST', '/chat/dm', { usuario_id: eduId })).json.id;
+  assert.equal((await dani('POST', '/chat/dm', { usuario_id: eduId })).json.id, dm, 'DM é única por par');
+  await dani('POST', `/chat/canais/${dm}/mensagens`, { texto: 'Oi @Edu, viu o <b>briefing</b>? https://exemplo.com' });
+  const ev = await esperar(/event: mensagem\ndata: (.+)\n/);
+  const dados = JSON.parse(ev[1]);
+  assert.equal(dados.canal_id, dm); assert.equal(dados.msg.autor, 'Dani Social');
+  assert.equal(dados.msg.texto, 'Oi @Edu, viu o <b>briefing</b>? https://exemplo.com', 'texto guardado cru; escape é na tela');
+  assert.match(dados.msg.mencoes, new RegExp(`,${eduId},`));
+  ctrl.abort();
+
+  // não lidas + menções
+  let nl = (await edu('GET', '/chat/nao-lidas')).json;
+  assert.deepEqual(nl, { total: 1, mencoes: 1 });
+  await edu('POST', `/chat/canais/${dm}/lida`, {});
+  nl = (await edu('GET', '/chat/nao-lidas')).json;
+  assert.equal(nl.total, 0);
+
+  // histórico paginado
+  for (let i = 1; i <= 7; i++) await dani('POST', `/chat/canais/${cSocial.id}/mensagens`, { texto: 'msg ' + i });
+  const p1 = (await dani('GET', `/chat/canais/${cSocial.id}/mensagens?limite=3`)).json;
+  assert.deepEqual(p1.mensagens.map((m) => m.texto), ['msg 5', 'msg 6', 'msg 7']); assert.equal(p1.mais, true);
+  const p2 = (await dani('GET', `/chat/canais/${cSocial.id}/mensagens?limite=3&antes=${p1.mensagens[0].id}`)).json;
+  assert.deepEqual(p2.mensagens.map((m) => m.texto), ['msg 2', 'msg 3', 'msg 4']);
+  // admin vê canais de setor; só admin cria canal
+  assert.ok((await ana('GET', '/chat/canais')).json.find((c) => c.nome === 'social'));
+  assert.equal((await dani('POST', '/chat/canais', { nome: 'Campanha Verão', todos: true })).status, 403);
+  assert.equal((await ana('POST', '/chat/canais', { nome: 'Campanha Verão', membros: [eduId] })).status, 201);
+  assert.ok((await edu('GET', '/chat/canais')).json.find((c) => c.nome === 'campanha-verao'));
+  assert.ok(!(await dani('GET', '/chat/canais')).json.find((c) => c.nome === 'campanha-verao'));
+  assert.equal(apelido('Lívia Ramos'), 'livia');
+  assert.ok(criarChat(db).mencoesEm('fala @todos').length >= 3);
+});
+
+test('projetos: quadro, mover cartão e minhas tarefas', async () => {
+  const ana = sessao(); await ana('POST', '/auth/login', { email: 'ana@piata.com', senha: 'senha-admin-1' });
+  const me = (await ana('GET', '/eu')).json;
+  const pid = (await ana('POST', '/projetos', { nome: 'Rebrand Lume', prazo: hoje() })).json.id;
+  const q = (await ana('GET', `/projetos/${pid}/quadro`)).json;
+  assert.equal(q.colunas.length, 5); assert.equal(q.colunas[4].concluida, 1);
+  const c1 = (await ana('POST', `/projetos/${pid}/cartoes`, { titulo: 'Moodboard', responsaveis: [me.id], etiquetas: 'branding, urgente' })).json.id;
+  const c2 = (await ana('POST', `/projetos/${pid}/cartoes`, { titulo: 'Paleta' })).json.id;
+  assert.equal((await ana('POST', `/projetos/${pid}/cartoes`, { titulo: '' })).status, 400);
+  await ana('POST', `/cartoes/${c1}/checklist`, { texto: 'Referências' });
+  await ana('POST', `/cartoes/${c1}/comentarios`, { texto: 'Bora!' });
+  await ana('POST', `/cartoes/${c2}/mover`, { coluna_id: q.colunas[1].id, posicao: 0 });
+  await ana('POST', `/cartoes/${c1}/mover`, { coluna_id: q.colunas[1].id, posicao: 0 });
+  let q2 = (await ana('GET', `/projetos/${pid}/quadro`)).json;
+  assert.deepEqual(q2.colunas[1].cartoes.map((c) => c.titulo), ['Moodboard', 'Paleta']);
+  assert.equal(q2.colunas[1].cartoes[0].chk_total, 1); assert.equal(q2.colunas[1].cartoes[0].etiquetas, 'branding,urgente');
+  assert.equal((await ana('GET', '/minhas-tarefas')).json.length, 1);
+  await ana('POST', `/cartoes/${c1}/mover`, { coluna_id: q.colunas[4].id });
+  assert.equal((await ana('GET', '/minhas-tarefas')).json.length, 0, 'entregue sai de minhas tarefas');
+  const outro = (await ana('POST', '/projetos', { nome: 'Outro' })).json.id;
+  const qo = (await ana('GET', `/projetos/${outro}/quadro`)).json;
+  assert.equal((await ana('POST', `/cartoes/${c2}/mover`, { coluna_id: qo.colunas[0].id })).status, 400, 'não move para outro projeto');
+});
