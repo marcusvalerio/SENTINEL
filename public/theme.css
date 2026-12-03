@@ -152,3 +152,8 @@
 }
 [data-theme="dark"] { --vidro-fin: var(--vidro-forte); --vidro-proj: var(--vidro-forte); --mancha-opacidade: .5 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --vidro-fin: var(--vidro-forte); --vidro-proj: var(--vidro-forte); --mancha-opacidade: .5 } }
+
+/* Sem aura: o dono não gostou do degradê de fundo. Fundo liso; o vidro fica só como acabamento. */
+:root { --mancha-opacidade: 0 }
+[data-theme="dark"] { --mancha-opacidade: 0 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mancha-opacidade: 0 } }
