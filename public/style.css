@@ -1113,3 +1113,12 @@ body { font-variant-numeric: tabular-nums }
   .esqueleto::before, .esqueleto::after, .grafico .barra { animation: none !important }
   .medida i { transition: none !important }
 }
+
+/* ---------- Til orgânico: barras com comprimentos variados; sem o "equalizador" do Início ---------- */
+.cab.ola::before { display: none !important }
+.secao h2::before { width: var(--til-w, 20px) }
+.secao:nth-of-type(5n+1) { --til-w: 26px } .secao:nth-of-type(5n+2) { --til-w: 14px } .secao:nth-of-type(5n+3) { --til-w: 34px }
+.secao:nth-of-type(5n+4) { --til-w: 18px } .secao:nth-of-type(5n) { --til-w: 22px }
+.hoje-fin .fig-l:nth-child(4n+2) small::before, .kpis > div:nth-child(4n+2) small::before { width: 10px }
+.hoje-fin .fig-l:nth-child(4n+3) small::before, .kpis > div:nth-child(4n+3) small::before { width: 30px }
+.hoje-fin .fig-l:nth-child(4n) small::before, .kpis > div:nth-child(4n) small::before { width: 18px }
