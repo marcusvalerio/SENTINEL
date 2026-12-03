@@ -1,4 +1,4 @@
-# Marca Piatã — "Pisada" (Proposta 1A)
+# Marca Piatã — "Monograma" (Proposta 1A)
 
 Símbolo: um "p" com calcanhar (haste que pisa para a frente) num quadrado arredondado In Sync, miolo branco.
 Assinatura: "piatã" em Unbounded 800, tracking −0,04em, convertida em curvas. O til do "ã" é uma **barra reta**
