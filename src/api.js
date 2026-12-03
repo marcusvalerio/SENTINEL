@@ -4,6 +4,8 @@ import { getConfig, setConfig } from './db.js';
 import { normalizarTelefone, primeiroVencimento, parseCSV, hoje, diffDias } from './util.js';
 import { gerarFaturas, pendentesDeEnvio, rodarCobranca, montarMensagem, registrarEnvio } from './cobranca.js';
 
+const linkWhats = (tel, texto) => `https://wa.me/${tel}?text=${encodeURIComponent(texto)}`;
+
 export function criarApi(db, wa) {
   const r = express.Router();
   const erro = (res, status, msg) => res.status(status).json({ erro: msg });
@@ -177,6 +179,27 @@ export function criarApi(db, wa) {
     r2.ok ? res.json({ ok: true, texto }) : erro(res, 502, r2.erro);
   });
 
+  /** Texto pronto da cobrança + link do WhatsApp, para copiar/enviar manualmente pelo celular. */
+  r.get('/faturas/:id/mensagem', (req, res) => {
+    const f = db.prepare('SELECT f.*, c.nome cliente_nome, c.telefone FROM faturas f JOIN clientes c ON c.id=f.cliente_id WHERE f.id=?').get(req.params.id);
+    if (!f) return erro(res, 404, 'Fatura não encontrada');
+    const regua = JSON.parse(getConfig(db, 'regua'));
+    const dias = diffDias(hoje(), f.vencimento);
+    const etapa = regua.filter((x) => x.dias <= dias).sort((a, b) => b.dias - a.dias)[0] || regua[0];
+    const texto = montarMensagem(db, f, etapa.texto);
+    res.json({ fatura_id: f.id, gatilho: etapa.gatilho, telefone: f.telefone, texto, link: linkWhats(f.telefone, texto) });
+  });
+  /** Registra que a mensagem foi enviada à mão (não será repetida pela régua). */
+  r.post('/faturas/:id/marcar-enviada', (req, res) => {
+    const f = db.prepare('SELECT * FROM faturas WHERE id=?').get(req.params.id);
+    if (!f) return erro(res, 404, 'Fatura não encontrada');
+    const c = db.prepare('SELECT telefone FROM clientes WHERE id=?').get(f.cliente_id);
+    const gatilho = req.body?.gatilho || 'manual';
+    db.prepare(`INSERT OR IGNORE INTO mensagens (fatura_id, cliente_id, gatilho, telefone, texto, status) VALUES (?,?,?,?,?, 'enviada')`)
+      .run(f.id, f.cliente_id, gatilho, c.telefone, req.body?.texto || '(enviada manualmente)');
+    res.json({ ok: true });
+  });
+
   // ---------- Mensagens / cobrança ----------
   r.get('/mensagens', (req, res) => res.json(db.prepare(`SELECT m.*, c.nome cliente_nome FROM mensagens m LEFT JOIN clientes c ON c.id=m.cliente_id ORDER BY m.id DESC LIMIT 300`).all()));
   r.post('/mensagens', async (req, res) => {
@@ -187,7 +210,7 @@ export function criarApi(db, wa) {
   });
   r.get('/cobranca/previa', (req, res) => {
     gerarFaturas(db);
-    res.json(pendentesDeEnvio(db, req.query.data || hoje()).map((x) => ({ fatura_id: x.fatura.id, cliente: x.fatura.cliente_nome, telefone: x.fatura.telefone, gatilho: x.gatilho, texto: x.texto })));
+    res.json(pendentesDeEnvio(db, req.query.data || hoje()).map((x) => ({ link: linkWhats(x.fatura.telefone, x.texto), fatura_id: x.fatura.id, cliente: x.fatura.cliente_nome, telefone: x.fatura.telefone, gatilho: x.gatilho, texto: x.texto })));
   });
   r.post('/cobranca/executar', async (req, res) => {
     if (wa.status().status !== 'conectado') return erro(res, 409, 'Conecte o WhatsApp antes');
