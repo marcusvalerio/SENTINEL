@@ -133,3 +133,22 @@
   --vidro-fin: color-mix(in srgb, var(--area-fin) 14%, var(--vidro-forte)); --vidro-proj: color-mix(in srgb, var(--area-proj) 14%, var(--vidro-forte)) }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mancha-1: var(--movement, #13217A); --mancha-5: var(--in-sync, #3355FF); --human-touch-medio: #FCC4AD;
   --vidro-fin: color-mix(in srgb, var(--area-fin) 14%, var(--vidro-forte)); --vidro-proj: color-mix(in srgb, var(--area-proj) 14%, var(--vidro-forte)) } }
+
+/* =====================================================================
+   Aura: os tons claros (Flow, Afterglow, Human Touch) saem dos campos
+   chapados e ficam só no fundo, como aura difusa atrás do vidro.
+   Áreas, atalhos e destaques passam a usar vidro + In Sync.
+   ===================================================================== */
+:root {
+  --area-proj: var(--vidro-forte); --area-pessoas: var(--vidro-forte); --area-fin: var(--vidro-forte);
+  --sobre-pastel: var(--tinta);
+  --vidro-fin: var(--vidro-forte); --vidro-proj: var(--vidro-forte);
+  --atalho-tinta: var(--tinta);
+  --av-0: var(--movement, #13217A); --av-0-t: var(--dial, #F3F3F8);
+  --av-2: var(--azul-fundo); --av-2-t: var(--azul-texto);
+  --av-3: var(--neutro-fundo); --av-3-t: var(--neutro-texto);
+  --mancha-opacidade: .7;
+  --mancha-tempo: 26s;
+}
+[data-theme="dark"] { --vidro-fin: var(--vidro-forte); --vidro-proj: var(--vidro-forte); --mancha-opacidade: .5 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --vidro-fin: var(--vidro-forte); --vidro-proj: var(--vidro-forte); --mancha-opacidade: .5 } }
