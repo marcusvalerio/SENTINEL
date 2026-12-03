@@ -303,3 +303,29 @@ dialog h3 { margin: 0; font-size: var(--t-xl) }
   .acts button { flex: 1 }
   input, select, textarea { min-height: 44px; font-size: 16px }
 }
+
+/* ---------- Cobrar hoje (fila manual) ---------- */
+nav a[data-v=hoje] { font-weight: 600; color: #fff }
+.fila { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--e-4) }
+.cobr { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--r-lg); padding: var(--e-4) var(--e-5); display: grid; gap: var(--e-3); box-shadow: var(--s-1); transition: opacity var(--d-base) var(--ease-entrada), transform var(--d-base) var(--ease-entrada) }
+.cobr header { display: flex; justify-content: space-between; gap: var(--e-3) }
+.cobr header b { font-size: var(--t-lg) }
+.cobr-v { text-align: right; display: grid; justify-items: end; gap: 2px }
+.cobr-v b { font-size: var(--t-xl) }
+.cobr.aberta { border-color: var(--guarda); box-shadow: 0 0 0 3px var(--guarda-bg) }
+.cobr.saindo { opacity: 0; transform: translateX(24px) }
+.previa { background: #e7f1ea; border-radius: 4px var(--r-md) var(--r-md) var(--r-md); padding: var(--e-3); font-size: var(--t-sm); max-height: 168px; overflow: auto; color: var(--tinta) }
+.cobr-acts { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: var(--e-2) }
+.cobr-acts button { min-height: 44px; padding: 0 var(--e-2) }
+@media (max-width: 760px) {
+  .fila { grid-template-columns: 1fr; gap: var(--e-3) }
+  nav a.extra-s { display: none }
+  aside.aberto nav a.extra-s { display: flex; order: -1; flex: 0 0 33.33% }
+}
+td.nome { min-width: 170px }
+@media (min-width: 761px) { button.ico .rot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } button.ico { padding: 0 8px } }
+@media (max-width: 760px) {
+  aside.aberto nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px }
+  aside.aberto nav a.extra, aside.aberto nav a.extra-s { grid-column: span 2; flex-direction: row; justify-content: flex-start; gap: 10px; font-size: var(--t-md); padding: 0 var(--e-3); min-height: 48px; background: var(--noite-2) }
+  aside.aberto nav a.extra::before, aside.aberto nav a.extra-s::before { left: 0; right: auto; top: 10px; bottom: 10px; width: 3px; height: auto }
+}
