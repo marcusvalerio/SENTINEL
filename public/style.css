@@ -1,0 +1,31 @@
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f6f8;color:#1c1f24}
+.hidden{display:none!important}
+#app{display:flex;min-height:100vh}
+aside{width:220px;background:#111418;color:#c9ced6;padding:20px 12px;display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh}
+.logo{font-weight:700;letter-spacing:.12em;color:#fff;padding:0 10px}
+nav{display:flex;flex-direction:column;gap:2px}nav a{padding:8px 10px;border-radius:6px;cursor:pointer}nav a:hover{background:#1e232a}nav a.on{background:#25a45a;color:#fff}
+.badge{margin-top:auto;font-size:12px;padding:8px 10px;border-radius:6px;background:#1e232a}
+main{flex:1;padding:28px 32px;max-width:1200px}
+h2{margin:0 0 18px;font-size:20px}.bar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}.bar .sp{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:24px}
+.card{background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:14px 16px}.card small{color:#6b7280}.card b{display:block;font-size:22px;margin-top:2px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e3e6ea;border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #eef0f2;vertical-align:top}th{font-size:12px;color:#6b7280;font-weight:600;background:#fafbfc}
+tr:last-child td{border-bottom:0}td.n{text-align:right;white-space:nowrap}
+button,.btn{font:inherit;border:1px solid #d5d9de;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.pri{background:#25a45a;border-color:#25a45a;color:#fff}button.danger{color:#c0352b}button.sm{padding:3px 8px;font-size:12px}
+input,select,textarea{font:inherit;border:1px solid #d5d9de;border-radius:6px;padding:7px 9px;width:100%;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#eef0f2}
+.tag.ok,.tag.paga,.tag.ativa,.tag.enviada,.tag.conectado{background:#dff5e7;color:#16733b}
+.tag.vencida,.tag.erro,.tag.cancelada,.tag.desconectado{background:#fde4e1;color:#a52a1f}
+.tag.pendente,.tag.pausada,.tag.aguardando_qr{background:#fff3d6;color:#8a5a00}
+dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);box-shadow:0 20px 60px #0004}
+dialog form{padding:22px;display:grid;gap:12px}dialog h3{margin:0}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:grid;gap:4px;font-size:12px;color:#4b5563}.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+#toast{position:fixed;bottom:20px;right:20px;background:#111418;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;max-width:420px}#toast.on{opacity:1}
+.login{min-height:100vh;display:grid;place-items:center}.login form{background:#fff;padding:28px;border-radius:12px;display:grid;gap:10px;width:320px;border:1px solid #e3e6ea}.login h1{margin:0;letter-spacing:.12em}
+.panel{background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:18px;margin-bottom:16px}
+.muted{color:#6b7280;font-size:12px}pre{white-space:pre-wrap;margin:0;font:inherit}
+.etapa{display:grid;grid-template-columns:110px 90px 1fr 60px;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid #eef0f2}
+@media(max-width:760px){#app{flex-direction:column}aside{width:auto;height:auto;position:static}nav{flex-direction:row;flex-wrap:wrap}main{padding:16px}.etapa{grid-template-columns:1fr}}

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SENTINEL · Gestão de assinaturas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="login" class="login hidden">
+  <form onsubmit="entrar(event)"><h1>SENTINEL</h1><p>Informe a chave de acesso (API_KEY)</p>
+    <input id="chave" type="password" placeholder="Chave" required><button>Entrar</button></form>
+</div>
+<div id="app" class="hidden">
+  <aside>
+    <div class="logo">SENTINEL</div>
+    <nav>
+      <a data-v="dashboard">Painel</a><a data-v="clientes">Clientes</a><a data-v="planos">Planos</a>
+      <a data-v="assinaturas">Assinaturas</a><a data-v="faturas">Faturas</a><a data-v="mensagens">Mensagens</a>
+      <a data-v="whatsapp">WhatsApp</a><a data-v="config">Régua de cobrança</a>
+    </nav>
+    <div id="wa-badge" class="badge"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
