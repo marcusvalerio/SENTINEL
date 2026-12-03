@@ -280,6 +280,24 @@ export const ESQUEMA_V2 = `
     ultima_lida INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (canal_id, usuario_id)
   );
+
+  -- Marca do cliente (ou do projeto, quando é interno): briefing, cores, fontes e arquivos.
+  CREATE TABLE IF NOT EXISTS marcas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cliente_id INTEGER UNIQUE REFERENCES clientes(id) ON DELETE CASCADE,
+    projeto_id INTEGER UNIQUE REFERENCES projetos(id) ON DELETE CASCADE,
+    sobre TEXT, segmento TEXT, publico TEXT, tom TEXT, site TEXT, instagram TEXT,
+    cores TEXT, fontes TEXT, observacoes TEXT,
+    atualizado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+  CREATE TABLE IF NOT EXISTS marca_arquivos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    marca_id INTEGER NOT NULL REFERENCES marcas(id) ON DELETE CASCADE,
+    tipo TEXT NOT NULL DEFAULT 'outro', -- logo|manual|referencia|outro
+    nome TEXT NOT NULL, mime TEXT NOT NULL, tamanho INTEGER NOT NULL, arquivo TEXT NOT NULL,
+    enviado_por INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
 `;
 
 export function getConfig(db, chave) {

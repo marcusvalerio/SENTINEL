@@ -1,7 +1,8 @@
 // Popula um DATA_DIR vazio com dados de exemplo de uma agência (6 meses).
 // Uso: DATA_DIR=/tmp/piata npm run seed
 process.env.TZ ||= 'America/Sao_Paulo';
-const { openDb, tx, setConfig } = await import('../src/db.js');
+const { openDb, tx, setConfig, DATA_DIR } = await import('../src/db.js');
+const fs = await import('node:fs'); const path = await import('node:path'); const crypto = await import('node:crypto');
 const { criarSetor, criarUsuario, SETORES_PADRAO } = await import('../src/routes/equipe.js');
 const { criarProjeto } = await import('../src/routes/projetos.js');
 const { gerarFaturas } = await import('../src/cobranca.js');
@@ -24,7 +25,7 @@ tx(db, () => {
   const S = Object.fromEntries(SETORES_PADRAO.map((n) => [n, criarSetor(db, n)]));
   const U = {
     marina: criarUsuario(db, { nome: 'Marina Albuquerque', email: 'marina@estudiopiata.com.br', senha: SENHA, papel: 'admin', cargo: 'Sócia e diretora de criação', setores: [S.Design, S.Comercial] }),
-    rafael: criarUsuario(db, { nome: 'Rafael Tavares', email: 'rafael@estudiopiata.com.br', senha: SENHA, papel: 'financeiro', cargo: 'Administrativo e financeiro', setores: [S.Financeiro] }),
+    rafael: criarUsuario(db, { nome: 'Rafael Tavares', email: 'rafael@estudiopiata.com.br', senha: SENHA, papel: 'financeiro', cargo: 'Administrativo e financeiro', setores: [S.Financeiro, S.Administrativo] }),
     livia: criarUsuario(db, { nome: 'Lívia Ramos', email: 'livia@estudiopiata.com.br', senha: SENHA, papel: 'membro', cargo: 'Designer', setores: [S.Design] }),
     caio: criarUsuario(db, { nome: 'Caio Mendes', email: 'caio@estudiopiata.com.br', senha: SENHA, papel: 'membro', cargo: 'Social media', setores: [S.Social, S.Marketing] }),
     bia: criarUsuario(db, { nome: 'Beatriz Nunes', email: 'beatriz@estudiopiata.com.br', senha: SENHA, papel: 'membro', cargo: 'Atendimento e comercial', setores: [S.Comercial, S.Marketing] }),
@@ -214,3 +215,27 @@ Usuários (senha: ${SENHA}):
   livia@estudiopiata.com.br   — membro (Design)
   caio@estudiopiata.com.br    — membro (Social, Marketing)
   beatriz@estudiopiata.com.br — membro (Comercial, Marketing)`);
+
+// ---------- Marca do cliente: Café Aurora (informações + logos, manual e referências) ----------
+{
+  const cli = C['Café Aurora'];
+  const mid = ins(`INSERT INTO marcas (cliente_id, sobre, segmento, publico, tom, site, instagram, cores, fontes, observacoes) VALUES (?,?,?,?,?,?,?,?,?,?)`, cli,
+    'Cafeteria de especialidade aberta em 2019 no centro, com torra própria e uma pequena padaria de fermentação natural. Duas lojas e um delivery que cresce rápido. Querem parecer menos "hipster" e mais acolhedores para famílias e quem trabalha por perto.',
+    'Cafeteria de especialidade e padaria', 'Adultos de 25 a 45 anos, moradores e trabalhadores do centro', 'Acolhedor, direto, com humor leve. Sem gírias nem termos técnicos de barista.',
+    'cafeaurora.com.br', '@cafeaurora', '#1B3A2F verde-mata, #F2E8D5 creme, #C8553D terracota, #E9B44C mel', 'Títulos: Fraunces · Textos: Work Sans',
+    'Aprovação sempre com a Marina (sócia). Não usar fotos de banco com pessoas. Logo nunca sobre a terracota. Datas fixas: aniversário da loja em 14/03.');
+  const pasta = path.join(DATA_DIR, 'arquivos'); fs.mkdirSync(pasta, { recursive: true });
+  const arq = (tipo, nome, mime, conteudo) => { const a = crypto.randomUUID(); const b = Buffer.from(conteudo); fs.writeFileSync(path.join(pasta, a), b);
+    ins('INSERT INTO marca_arquivos (marca_id, tipo, nome, mime, tamanho, arquivo, enviado_por) VALUES (?,?,?,?,?,?,?)', mid, tipo, nome, mime, b.length, a, U.beatriz); };
+  const sol = (c) => `<circle cx="60" cy="60" r="34" fill="${c}"/><path d="M14 74h92" stroke="${c}" stroke-width="8"/><path d="M28 88h64" stroke="${c}" stroke-width="8"/>`;
+  const logo = (fundo, a, b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 120">${fundo ? `<rect width="420" height="120" fill="${fundo}"/>` : ''}<clipPath id="c"><rect width="120" height="74"/></clipPath><g clip-path="url(#c)">${sol(b)}</g><path d="M14 74h92M28 88h64" stroke="${a}" stroke-width="8"/><text x="130" y="78" font-family="Georgia,serif" font-size="58" font-weight="700" fill="${a}">aurora</text></svg>`;
+  arq('logo', 'aurora-logo-principal.svg', 'image/svg+xml', logo('', '#1B3A2F', '#C8553D'));
+  arq('logo', 'aurora-logo-negativo.svg', 'image/svg+xml', logo('#1B3A2F', '#F2E8D5', '#E9B44C'));
+  arq('logo', 'aurora-simbolo.svg', 'image/svg+xml', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#C8553D"/><clipPath id="c"><rect width="120" height="74"/></clipPath><g clip-path="url(#c)">${sol('#F2E8D5')}</g><path d="M14 74h92M28 88h64" stroke="#F2E8D5" stroke-width="8"/></svg>`);
+  const ref = (a, b, c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="${a}"/><circle cx="290" cy="120" r="80" fill="${b}"/><rect x="0" y="210" width="400" height="90" fill="${c}"/></svg>`;
+  arq('referencia', 'moodboard-manha.svg', 'image/svg+xml', ref('#F2E8D5', '#E9B44C', '#1B3A2F'));
+  arq('referencia', 'moodboard-loja.svg', 'image/svg+xml', ref('#1B3A2F', '#C8553D', '#F2E8D5'));
+  const pdf = '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj 4 0 obj<</Length 60>>stream\nBT /F1 28 Tf 60 760 Td (Cafe Aurora - Manual da marca) Tj ET\nendstream endobj 5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF';
+  arq('manual', 'Aurora — Manual da marca v2.pdf', 'application/pdf', pdf);
+  arq('outro', 'Fontes Aurora (Fraunces + Work Sans).zip', 'application/zip', 'PK\x05\x06' + '\0'.repeat(18));
+}

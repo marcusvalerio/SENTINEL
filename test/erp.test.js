@@ -45,7 +45,7 @@ test('auth: configuração inicial, login, papéis e permissões no servidor', a
   assert.ok(admin.cookie().startsWith('piata_sessao='));
 
   const setores = (await admin('GET', '/setores')).json;
-  assert.deepEqual(setores.map((x) => x.nome).sort(), ['Comercial', 'Design', 'Financeiro', 'Marketing', 'Social']);
+  assert.deepEqual(setores.map((x) => x.nome).sort(), ['Administrativo', 'Comercial', 'Design', 'Financeiro', 'Marketing', 'Social']);
   const sid = (n) => setores.find((x) => x.nome === n).id;
   const m = await admin('POST', '/usuarios', { nome: 'Bruno Design', email: 'bruno@piata.com', senha: 'senha-bruno', papel: 'membro', setores: [sid('Design')] });
   assert.equal(m.status, 201);
@@ -246,4 +246,27 @@ test('projetos: quadro, mover cartão e minhas tarefas', async () => {
   const outro = (await ana('POST', '/projetos', { nome: 'Outro' })).json.id;
   const qo = (await ana('GET', `/projetos/${outro}/quadro`)).json;
   assert.equal((await ana('POST', `/cartoes/${c2}/mover`, { coluna_id: qo.colunas[0].id })).status, 400, 'não move para outro projeto');
+});
+
+test('marca do cliente: informações compartilhadas entre projetos e arquivos', async () => {
+  const ana = sessao(); await ana('POST', '/auth/login', { email: 'ana@piata.com', senha: 'senha-admin-1' });
+  const cli = (await ana('POST', '/clientes', { nome: 'Café Aurora', telefone: '11988887777' })).json.id;
+  const p1 = (await ana('POST', '/projetos', { nome: 'Rebrand Aurora', cliente_id: cli })).json.id;
+  const p2 = (await ana('POST', '/projetos', { nome: 'Social Aurora', cliente_id: cli })).json.id;
+  assert.equal((await ana('GET', `/projetos/${p1}/marca`)).json.arquivos.length, 0);
+  assert.equal((await ana('PUT', `/projetos/${p1}/marca`, { sobre: 'Café de especialidade', cores: '#1B3A2F, #F2E8D5' })).status, 200);
+  const m2 = (await ana('GET', `/projetos/${p2}/marca`)).json;
+  assert.equal(m2.dono, 'cliente'); assert.equal(m2.sobre, 'Café de especialidade', 'a marca é do cliente, vale nos dois projetos');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
+  const up = await ana('POST', `/projetos/${p2}/marca/arquivos`, { nome: 'logo.svg', mime: 'image/svg+xml', base64: Buffer.from(svg).toString('base64') });
+  assert.equal(up.status, 201); assert.equal(up.json.tipo, 'logo');
+  assert.equal((await ana('POST', `/projetos/${p2}/marca/arquivos`, { nome: 'x.exe', mime: 'application/x-msdownload', base64: 'AA==' })).status, 400);
+  const r = await fetch(`${base}/api/marca/arquivos/${up.json.id}/conteudo`, { headers: { cookie: ana.cookie() } });
+  assert.equal(r.headers.get('content-type'), 'image/svg+xml'); assert.match(r.headers.get('content-security-policy'), /sandbox/);
+  assert.equal(await r.text(), svg);
+  assert.equal((await fetch(`${base}/api/marca/arquivos/${up.json.id}/conteudo`)).status, 401, 'arquivo só com sessão');
+  assert.equal((await ana('GET', `/projetos/${p1}/marca`)).json.arquivos.length, 1);
+  assert.equal((await ana('DELETE', `/marca/arquivos/${up.json.id}`)).status, 200);
+  const interno = (await ana('POST', '/projetos', { nome: 'Site Piatã' })).json.id;
+  assert.equal((await ana('GET', `/projetos/${interno}/marca`)).json.dono, 'projeto');
 });

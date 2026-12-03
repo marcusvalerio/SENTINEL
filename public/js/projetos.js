@@ -29,7 +29,7 @@ Object.assign(views, {
     views._quadro = q;
     return `<div class="bar quadro-topo"><a class="btn ghost" href="#projetos">${ic('voltar')}Projetos</a></div>` +
       cab(q.nome, `${esc(q.cliente_nome || 'Interno')}${q.prazo ? ` · prazo <span class="num">${dt(q.prazo)}</span>` : ''}${q.responsavel_nome ? ' · ' + esc(q.responsavel_nome) : ''} · ${tagProj(q.status)}`,
-        `<button onclick="editProjeto(views._quadro)">${ic('lapis')}Projeto</button><button onclick="novaColuna(${q.id})">${ic('mais_')}Coluna</button><button class="pri" onclick="novoCartao(${q.id})">${ic('mais_')}Cartão</button>`) +
+        `<button onclick="editProjeto(views._quadro)">${ic('lapis')}Projeto</button><button onclick="novaColuna(${q.id})">${ic('mais_')}Coluna</button><button class="pri" onclick="novoCartao(${q.id})">${ic('mais_')}Cartão</button>`) + abasProjeto(q.id, 'quadro') +
       `<div class="quadro" data-kanban id="kb" aria-describedby="kb-dica"><p id="kb-dica" class="dica">Arraste pela alça <span aria-hidden="true">⠿</span> ou use “Mover para…” em cada cartão.</p><div class="quadro-rolagem">${q.colunas.map((c) => colunaHtml(c, q)).join('')}</div></div>`;
   },
   quadroApos() {
@@ -105,7 +105,7 @@ async function editProjeto(p = {}) {
     { n: 'prazo', l: 'Prazo', t: 'date', v: p.prazo },
     { n: 'status', l: 'Status', t: 'select', v: p.status || 'andamento', op: Object.entries(ST_PROJ) },
     { n: 'descricao', l: 'Descrição', t: 'textarea', v: p.descricao, lg: 1 }],
-    async (d) => { const r = await api(p.id ? '/projetos/' + p.id : '/projetos', { method: p.id ? 'PUT' : 'POST', body: d }); if (!p.id) location.hash = 'quadro/' + r.id; },
+    async (d) => { const r = await api(p.id ? '/projetos/' + p.id : '/projetos', { method: p.id ? 'PUT' : 'POST', body: d }); if (!p.id) { location.hash = 'marca/' + r.id; toast('Projeto criado. Agora a marca do cliente.'); } },
     { esquerda: p.id && EU.papel === 'admin' ? `<button type="button" class="ghost danger" onclick="excluirProjeto(${p.id})">${ic('lixo')}Excluir</button>` : '' });
 }
 async function excluirProjeto(id) {

@@ -65,6 +65,8 @@ const IC = {
   seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   vazio: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 13h5l1.5 2.5h4l1.5-2.5h5"/>',
   importar: '<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4 16v3.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V16"/>',
+  pasta: '<path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.5l2 2.5H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z"/>',
+  baixar: '<path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/>',
   lapis: '<path d="m14.5 5.5 4 4L8 20H4v-4L14.5 5.5Z"/>',
   lixo: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
   desligar: '<path d="M12 3v8"/><path d="M6.6 6.6a7.5 7.5 0 1 0 10.8 0"/>',
@@ -281,7 +283,7 @@ async function sair() {
 const AREAS = [
   { id: 'inicio', nome: 'Início', ic: 'inicio', telas: [['inicio', 'Início']] },
   { id: 'comercial', nome: 'Comercial', ic: 'comercial', perm: 'comercial', telas: [['funil', 'Funil'], ['propostas', 'Propostas'], ['clientes', 'Clientes', 'financeiro']] },
-  { id: 'projetos', nome: 'Projetos', ic: 'projetos', telas: [['tarefas', 'Minhas tarefas'], ['projetos', 'Projetos'], ['quadro', null]] },
+  { id: 'projetos', nome: 'Projetos', ic: 'projetos', telas: [['tarefas', 'Minhas tarefas'], ['projetos', 'Projetos'], ['quadro', null], ['marca', null]] },
   { id: 'financeiro', nome: 'Financeiro', ic: 'financeiro', perm: 'financeiro', telas: [['dashboard', 'Visão geral'], ['hoje', 'Cobrar hoje'], ['faturas', 'A receber'], ['pagar', 'A pagar'],
     ['fluxo', 'Fluxo de caixa'], ['resultado', 'Resultado do mês'], ['assinaturas', 'Contratos'], ['planos', 'Serviços'], ['fornecedores', 'Fornecedores'], ['mensagens', 'Mensagens enviadas']] },
   { id: 'chat', nome: 'Chat', ic: 'chat', telas: [['chat', 'Chat']] },
@@ -302,7 +304,7 @@ function montarNav() {
   const contArea = (a) => (a.id === 'chat' ? contador(CONT.chat, 'não lidas') : a.id === 'financeiro' ? contador(CONT.hoje, 'cobranças hoje') : '');
   $('#nav').innerHTML = areasVisiveis().map((a) => {
     const subs = telasVisiveis(a);
-    const sub = a.id === atual && subs.length > 1 ? `<div class="subs">${subs.map(([t, nome]) => `<a href="#${t}" class="${t === v || (t === 'projetos' && v === 'quadro') ? 'on' : ''}" ${t === v ? 'aria-current="page"' : ''}>${esc(nome)}${t === 'hoje' ? contador(CONT.hoje, 'cobranças') : ''}</a>`).join('')}</div>` : '';
+    const sub = a.id === atual && subs.length > 1 ? `<div class="subs">${subs.map(([t, nome]) => `<a href="#${t}" class="${t === v || (t === 'projetos' && (v === 'quadro' || v === 'marca')) ? 'on' : ''}" ${t === v ? 'aria-current="page"' : ''}>${esc(nome)}${t === 'hoje' ? contador(CONT.hoje, 'cobranças') : ''}</a>`).join('')}</div>` : '';
     return `<a href="#${subs[0][0]}" data-area="${a.id}" class="area ${a.id === atual ? 'on' : ''} ${areasBarra().includes(a) ? '' : 'extra'}" ${a.id === atual ? 'aria-current="true"' : ''}>${ic(a.ic)}<span>${esc(a.nome)}</span>${contArea(a)}</a>${sub}`;
   }).join('') + `<button id="mais" type="button" aria-expanded="false" aria-controls="folha-mais" onclick="alternarMais()">${ic('mais')}<span>Mais</span></button>`;
   $('#eu-rodape').innerHTML = EU ? `<a href="#conta" class="eu">${avatar(EU)}<span><b>${esc(EU.nome)}</b><small>${esc({ admin: 'Admin', financeiro: 'Financeiro', membro: 'Membro' }[EU.papel])}</small></span></a>` : '';
@@ -311,7 +313,7 @@ function montarNav() {
 function subnavHtml(v) {
   const a = areaDe(v); if (!a) return '';
   const subs = telasVisiveis(a); if (subs.length < 2) return '';
-  return `<nav class="subnav" aria-label="${esc(a.nome)}">${subs.map(([t, nome]) => `<a href="#${t}" class="${t === v || (t === 'projetos' && v === 'quadro') ? 'on' : ''}" ${t === v ? 'aria-current="page"' : ''}>${esc(nome)}</a>`).join('')}</nav>`;
+  return `<nav class="subnav" aria-label="${esc(a.nome)}">${subs.map(([t, nome]) => `<a href="#${t}" class="${t === v || (t === 'projetos' && (v === 'quadro' || v === 'marca')) ? 'on' : ''}" ${t === v ? 'aria-current="page"' : ''}>${esc(nome)}</a>`).join('')}</nav>`;
 }
 function alternarMais(forcar) {
   const f = $('#folha-mais'); const aberto = !f.hidden;

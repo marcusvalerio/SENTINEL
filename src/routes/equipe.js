@@ -3,7 +3,7 @@ import { hashSenha, conferirSenha, criarSessao, encerrarSessao, gravarCookie, ca
 import { tx } from '../db.js';
 import { h, txt, email, opcao, id, slug, ErroEntrada } from '../valida.js';
 
-export const SETORES_PADRAO = ['Marketing', 'Design', 'Social', 'Comercial', 'Financeiro'];
+export const SETORES_PADRAO = ['Marketing', 'Design', 'Social', 'Comercial', 'Financeiro', 'Administrativo'];
 
 export function criarSetor(db, nome) {
   const s = slug(nome); if (!s) throw new ErroEntrada('Nome do setor inválido');

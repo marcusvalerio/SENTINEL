@@ -5,6 +5,7 @@ import { marca, criarApi } from './routes/carteira.js';
 import { rotasAcesso, rotasEquipe } from './routes/equipe.js';
 import { rotasFinanceiro } from './routes/financeiro.js';
 import { rotasProjetos } from './routes/projetos.js';
+import { rotasMarca } from './routes/marca.js';
 import { rotasComercial } from './routes/comercial.js';
 import { rotasChat, Hub } from './routes/chat.js';
 import { rotasInicio } from './routes/inicio.js';
@@ -19,7 +20,7 @@ export function criarApp(db, { apiKey = process.env.API_KEY, wa = waNulo, hub = 
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => { res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY' }); next(); });
-  app.use(express.json({ limit: '10mb' }));
+  app.use(express.json({ limit: '40mb' }));
 
   // ---- Públicas ----
   app.get('/api/marca', (req, res) => res.json(marca(db)));
@@ -30,6 +31,7 @@ export function criarApp(db, { apiKey = process.env.API_KEY, wa = waNulo, hub = 
   app.use('/api', rotasEquipe(db));
   app.use('/api', rotasInicio(db));
   app.use('/api', rotasProjetos(db));
+  app.use('/api', rotasMarca(db));
   app.use('/api', rotasChat(db, hub));
   app.use('/api', rotasComercial(db));
   app.use('/api', rotasFinanceiro(db));

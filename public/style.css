@@ -931,3 +931,50 @@ dialog::backdrop { background: color-mix(in srgb, var(--sobre-pastel) 35%, trans
 
 /* Inter Tight nos números: algarismos alinhados em todo o sistema */
 body { font-variant-numeric: tabular-nums }
+
+/* ---------- Projeto: abas e Marca do cliente ---------- */
+.abas-proj { display: flex; gap: 4px; margin: 0 0 var(--e-3); border-bottom: 1px solid var(--linha); overflow-x: auto }
+.abas-proj a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; color: var(--tinta-2); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap }
+.abas-proj a .ic { width: 18px; height: 18px }
+.abas-proj a.on { color: var(--tinta); border-bottom-color: var(--acento-ui) }
+.mcl { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--e-3); align-items: start }
+.m-cartao { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--r-lg, 16px); padding: 20px 22px; min-width: 0 }
+.m-cartao h2 { font-family: var(--font-display); font-size: var(--t-md, 1.05rem); margin: 0 0 12px; display: flex; gap: 8px; align-items: baseline }
+.m-cartao h2 ~ h2 { margin-top: 22px }
+.m-cartao h3 { font-size: var(--t-sm); color: var(--tinta-2); margin: 0 0 6px; font-weight: 600 }
+.m-sobre { grid-row: span 2 }
+.m-texto { white-space: pre-line; margin: 0 0 14px; line-height: 1.55 }
+.m-sobre dl { margin: 0; display: grid; gap: 0 }
+.m-linha { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid var(--linha) }
+.m-linha dt { color: var(--tinta-2); font-size: var(--t-sm) }
+.m-linha dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
+.m-obs { margin-top: 16px; padding: 14px 16px; border-radius: var(--r-md); background: var(--acento-suave) }
+.m-obs .m-texto { margin: 0 }
+.m-cores { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px }
+.m-cor { display: grid; gap: 6px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; min-height: 0 }
+.m-cor i { display: block; aspect-ratio: 1.4; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08) }
+.m-cor span { font-size: var(--t-sm); color: var(--tinta-2) }
+.m-fontes { font-weight: 500 }
+.m-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px }
+.m-img { margin: 0; min-width: 0 }
+.m-img > a { display: grid; place-items: center; aspect-ratio: 4/3; border-radius: var(--r-md); background: var(--rebaixo); overflow: hidden }
+.m-img.logo > a { background: repeating-conic-gradient(var(--rebaixo) 0 25%, var(--superficie) 0 50%) 0 0 / 16px 16px; padding: 14px }
+.m-img img { max-width: 100%; max-height: 100%; object-fit: contain; display: block }
+.m-img:not(.logo) img { width: 100%; height: 100%; object-fit: cover }
+.m-img figcaption { display: flex; align-items: center; gap: 4px; margin-top: 6px }
+.m-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-sm) }
+.m-lista { display: grid }
+.m-arq { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--linha) }
+.m-arq:first-child { border-top: 0 }
+.m-arq a.m-nome { color: var(--tinta); font-size: inherit; font-weight: 500 }
+.m-ext { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: var(--r-md); background: var(--acento-suave); color: var(--acento-texto); font-size: 11px; font-weight: 700; letter-spacing: .04em }
+.mcl-vazia { max-width: 560px; padding: 32px 0 }
+.mcl-vazia h2 { font-family: var(--font-display); font-size: clamp(1.5rem, 4vw, 2rem); margin: 0 0 10px; letter-spacing: -.02em }
+.mcl-vazia p { color: var(--tinta-2); line-height: 1.55; margin: 0 0 20px }
+.mcl-vazia .acoes { display: flex; gap: 10px; flex-wrap: wrap }
+@media (max-width: 720px) { .mcl { grid-template-columns: 1fr } .m-sobre { grid-row: auto } .m-linha { grid-template-columns: 92px 1fr } }
+.m-lista { grid-template-columns: minmax(0, 1fr) }
+.m-arq { min-width: 0 }
+.m-arq .m-nome { flex: 1 1 0; min-width: 0; display: block }
+.m-arq > :not(.m-nome) { flex: none }
+.m-img.logo > a { background: repeating-conic-gradient(#ECEAE4 0 25%, #FFFFFF 0 50%) 0 0 / 16px 16px }
