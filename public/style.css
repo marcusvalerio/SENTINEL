@@ -779,3 +779,141 @@ main.cheio { max-width: none; padding: 0 }
 .topo .marca img { height: 24px; min-width: 80px }
 .linha-bt > .num, .linha-bt > b.num { white-space: nowrap; flex: none }
 @media (max-width: 760px) { .linha-bt > span.num { font-size: var(--t-xs) } }
+
+/* =====================================================================
+   Pisada (1A) — marca aplicada + vidro.
+   Vidro SÓ em: barra lateral, barra superior (celular), barra de abas
+   inferior, abas/segmented, folhas/diálogos, toasts, menus e o card de
+   destaque de cada tela. Listas, tabelas, kanban e formulários: sólidos.
+   ===================================================================== */
+html { background: var(--campo-base) }
+body { background: transparent; font-family: var(--f-ui) }
+#app, #acesso { position: relative; z-index: 1 }
+
+/* --- Campo de fundo: 5 manchas (3 no celular), só transform anima --- */
+.campo { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; contain: strict; background: var(--campo-base) }
+.campo i { position: absolute; width: 62vmax; height: 62vmax; border-radius: 50%; opacity: var(--mancha-opacidade); will-change: transform;
+  background: radial-gradient(closest-side, var(--m) 0%, color-mix(in srgb, var(--m) 45%, transparent) 45%, transparent 100%);
+  animation: deriva var(--mancha-tempo) ease-in-out infinite alternate }
+.campo i:nth-child(1) { --m: var(--mancha-1); left: -18vmax; top: -22vmax; animation-duration: calc(var(--mancha-tempo) * 1.1) }
+.campo i:nth-child(2) { --m: var(--mancha-2); right: -20vmax; top: -10vmax; animation-delay: -9s; animation-name: deriva-2 }
+.campo i:nth-child(3) { --m: var(--mancha-3); left: 20vmax; bottom: -30vmax; animation-delay: -17s; animation-duration: calc(var(--mancha-tempo) * .9) }
+.campo i:nth-child(4) { --m: var(--mancha-4); right: -14vmax; bottom: -24vmax; animation-delay: -4s; animation-name: deriva-2 }
+.campo i:nth-child(5) { --m: var(--mancha-5); left: 30vmax; top: 8vmax; width: 40vmax; height: 40vmax; animation-delay: -23s }
+@keyframes deriva { 0% { transform: translate3d(0, 0, 0) scale(1) } 50% { transform: translate3d(14vmax, 8vmax, 0) scale(1.12) } 100% { transform: translate3d(-6vmax, 16vmax, 0) scale(.94) } }
+@keyframes deriva-2 { 0% { transform: translate3d(0, 0, 0) scale(1.05) } 50% { transform: translate3d(-16vmax, 10vmax, 0) scale(.92) } 100% { transform: translate3d(-4vmax, -12vmax, 0) scale(1.1) } }
+.campo.pausa i { animation-play-state: paused }
+@media (max-width: 760px) { .campo i:nth-child(4), .campo i:nth-child(5) { display: none } .campo i { width: 90vmax; height: 90vmax } }
+@media (prefers-reduced-motion: reduce) { .campo i { animation: none !important } }
+
+/* --- Vidro: um só "material" --- */
+#app > aside, .topo, .subnav, .seg, dialog, .folha, #toast, .menu, .vidro-destaque, .hoje-fin, .resumo-fila, .lead-fig, .fluxo-kpis {
+  background-color: var(--vidro);
+  -webkit-backdrop-filter: var(--vidro-filtro); backdrop-filter: var(--vidro-filtro);
+  background-image: var(--vidro-grao);
+  box-shadow: inset 0 1px 0 var(--vidro-luz), 0 0 0 1px var(--vidro-contorno), var(--vidro-elev);
+}
+dialog, .folha, .menu, #toast { background-color: var(--vidro-forte) }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #app > aside, .topo, .subnav, .seg, dialog, .folha, #toast, .menu, .hoje-fin, .resumo-fila, .lead-fig, .fluxo-kpis { background-color: var(--vidro-solido) }
+}
+/* Conteúdo sólido dentro do app: a área principal é um "papel" legível */
+main > :not(.topo):not(.subnav):not(.cab):not(.hoje-fin):not(.resumo-fila):not(.atalhos):not(.lead):not(.kpis) { position: relative }
+.tbl, .fila, .projs, .quadro, .lista-simples, .tarefas, .bloco, .ficha, .duo > section, .canais, .conversa, .wa, .feito, .dre, .grafico-wrap { background: var(--superficie); border-radius: var(--r-lg) }
+.tbl { padding: var(--e-2) var(--e-4) }
+.projs { border-top: 0; padding: 0 var(--e-4) } .proj:last-child { border-bottom: 0 }
+.proj-l b { font-size: var(--t-md); font-weight: 600 }
+.duo > section { padding: var(--e-2) var(--e-5) var(--e-5) }
+.duo > section > .secao:first-child { margin-top: var(--e-3) }
+.fila { padding: 0 var(--e-5); border-top: 0 }
+.bloco { padding-left: var(--e-6); padding-right: var(--e-6); margin-bottom: var(--e-3); border-top: 0 !important }
+
+/* --- Barra lateral (vidro) --- */
+#app > aside { border-right: 0; background-color: var(--vidro) }
+#app > aside > .marca { border-bottom: 0; padding-bottom: var(--e-2) }
+#nav a.area.on { background: var(--area-c, var(--area-proj)); color: var(--sobre-pastel) }
+#nav a.area.on .ic { color: var(--sobre-pastel) }
+#nav a.area.on::before { display: none }
+#nav a[href="#inicio"] { --area-c: var(--flow, var(--area-proj)) }
+#nav a.area[href="#hoje"], #nav a.area[href="#dashboard"], #nav a.area[href="#fluxo"], #nav a.area[href="#faturas"] { --area-c: var(--area-fin) }
+#nav a.area[href="#chat"], #nav a.area[href="#equipe"], #nav a.area[href="#conta"] { --area-c: var(--area-pessoas) }
+#nav .subs a.on { background: var(--vidro-forte); border-left-color: var(--acento-ui) }
+#nav .cont { background: var(--acento); color: var(--acento-tinta) }
+
+/* --- Tipografia Pisada --- */
+h1, h2 { font-family: var(--f-display); font-weight: 700; letter-spacing: -.02em }
+h3, h4 { font-family: var(--f-ui); font-weight: 700; letter-spacing: -.005em }
+.cab h1, .login h1, .canais-cab h1 { font-stretch: normal; font-weight: 800; letter-spacing: -.035em; font-size: 34px; line-height: 1.1 }
+.secao h2, .col-cab h2, .bloco > header h2, .feito h2 { font-family: var(--f-display); font-weight: 600; font-stretch: normal; letter-spacing: -.01em; font-size: var(--t-md) }
+.feito h2 { font-size: var(--t-xl) }
+.secao { border-bottom: 1px solid var(--linha) }
+.cab > div:first-child::after { background: var(--acento-ui); border-radius: 2px; height: 4px; width: 40px }
+.ola .sub { font-family: var(--f-mono); font-size: var(--t-sm) }
+button, .btn { border-radius: 999px; font-family: var(--f-ui); font-weight: 600 }
+button.ico, button.sm.ico, .btn.ico, .seg button, .menu button, .cartao button, .atalho, .folha a, .folha button.linha { border-radius: var(--r-md) }
+input, select, textarea { border-radius: var(--r-md) }
+
+/* --- Abas / segmented (vidro) --- */
+.seg { border-radius: 999px; padding: 3px; gap: 2px }
+.seg button { border-radius: 999px; color: var(--tinta-2); min-height: 32px; padding: 0 14px }
+.seg button.on { background: var(--acento); color: var(--acento-tinta); box-shadow: none }
+
+/* --- Card de destaque de cada tela (vidro + véu da área) --- */
+.hoje-fin, .resumo-fila, .lead-fig, .fluxo-kpis { border-radius: var(--r-lg); border-top: 0 !important }
+.hoje-fin { background-color: var(--vidro-fin); padding: var(--e-2) var(--e-5) }
+.hoje-fin .fig-l { border-bottom: 0 }
+.hoje-fin .fig-l.acao b { color: var(--tinta) }
+.hoje-fin .fig-l.acao small::after { content: " ●"; color: var(--acento-ui) }
+.resumo-fila { background-color: var(--vidro-fin); padding: var(--e-4) var(--e-5); margin: 0 0 var(--e-4); display: flex }
+.resumo-fila div b { font-family: var(--f-mono) }
+.lead { border-bottom: 0; align-items: stretch }
+.lead-fig { background-color: var(--vidro-fin); padding: var(--e-6) }
+.lead-fig .grande { font-family: var(--f-display); font-weight: 700; letter-spacing: -.04em }
+.figs { background: var(--superficie); border-radius: var(--r-lg); border-top: 0; padding: 0 var(--e-4) }
+.fluxo-kpis { background-color: var(--vidro-fin); padding: 0 var(--e-4); border-bottom: 0 }
+.fluxo-kpis > div { padding-left: var(--e-4) }
+.trilho { background: color-mix(in srgb, var(--tinta) 12%, transparent) }
+
+/* --- Celular: barra de cima e de abas (vidro) --- */
+@media (max-width: 760px) {
+  #app > aside { border-top: 0; border-radius: 22px 22px 0 0; background-color: var(--vidro) }
+  #nav a.on { color: var(--tinta) }
+  #nav a.on .ic { color: var(--acento-ui) }
+  #nav a.on::after { top: 4px; height: 3px; border-radius: 2px; left: 38%; right: 38% }
+  #nav a.area.on { background: none; color: var(--tinta) }
+  .topo { position: sticky; top: calc(var(--e-2) + env(safe-area-inset-top)); z-index: 30; padding: 6px 6px 6px 12px; border-radius: 999px; margin: 0 0 var(--e-5) }
+  .subnav { border-radius: 999px; border-bottom: 0; margin: calc(-1 * var(--e-2)) 0 var(--e-5); padding: 3px; gap: 2px; position: sticky; top: calc(64px + env(safe-area-inset-top)); z-index: 29 }
+  .subnav a { min-height: 38px; border-radius: 999px; border-bottom: 0 !important; margin: 0; padding: 0 14px }
+  .subnav a.on { background: var(--acento); color: var(--acento-tinta) }
+  .folha { border-radius: 22px 22px 0 0 }
+  dialog { border-radius: 22px 22px 0 0 }
+  .hoje-fin { padding: var(--e-1) var(--e-4) }
+  .tbl, .fila, .projs { padding: 0 var(--e-3) }
+  .proj-l { grid-column: 1; grid-row: 1 } .proj-r { grid-column: 2; grid-row: 1; align-self: start }
+  #app > aside { background-color: var(--vidro-forte) }
+  .chat > aside.canais { position: static; inset: auto; height: 100%; z-index: auto; border-top: 0; padding: calc(var(--e-4) + env(safe-area-inset-top)) var(--e-4) var(--e-4) }
+  .duo > section { padding: var(--e-1) var(--e-4) var(--e-4) }
+  .bloco { padding-left: var(--e-4); padding-right: var(--e-4) }
+}
+#toast { color: var(--tinta); border-radius: 999px }
+dialog { border-radius: var(--r-lg) }
+dialog::backdrop { background: color-mix(in srgb, var(--sobre-pastel) 35%, transparent) }
+
+/* --- Atalhos do Início: blocos célula de ícone + rótulo, pastel da área --- */
+.atalhos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-2); margin: 0 0 var(--e-6) }
+.atalho { display: grid; grid-template-columns: 48px 1fr; min-height: 56px; text-decoration: none; border-radius: var(--r-md); overflow: hidden; font-weight: 700; gap: 2px; color: var(--atalho-tinta); transition: transform var(--d-rapida) var(--ease-padrao) }
+.atalho .a-ic { display: grid; place-items: center; background: var(--atalho-c); color: var(--atalho-tinta) }
+.atalho .a-rot { display: flex; align-items: center; padding: 0 var(--e-3); background: color-mix(in srgb, var(--atalho-c) 55%, var(--superficie)); color: var(--atalho-tinta); font-size: var(--t-sm); line-height: 1.2 }
+.atalho, .atalho:nth-child(n) { --atalho-c: var(--area-proj) }
+.atalho[href="#hoje"] { --atalho-c: var(--area-fin) }
+.atalho[href="#chat"], .atalho[href="#conta"] { --atalho-c: var(--area-pessoas) }
+.atalho:hover { transform: translateY(-1px) }
+.atalho:active { transform: scale(.98) }
+@media (max-width: 760px) { .atalhos { grid-template-columns: 1fr 1fr; background: none; padding: 0 } }
+
+/* --- Login: campo Movement com o símbolo --- */
+.login { background: transparent }
+.login-arte { background: var(--marca-escura) }
+.login-arte::after { background: var(--area-proj); height: 14% }
+.login-arte img { filter: none; border-radius: 22% }
+.login form { background: var(--vidro-forte); -webkit-backdrop-filter: var(--vidro-filtro); backdrop-filter: var(--vidro-filtro); border-radius: var(--r-lg); margin: var(--e-8); align-self: center }

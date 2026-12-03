@@ -39,7 +39,7 @@ Object.assign(views, {
     const atual = f.meses.find((m) => m.tipo === 'atual');
     const ult = f.meses.at(-1);
     return cab('Fluxo de caixa', 'Entradas e saídas por mês: realizado até aqui, previsto daqui para frente.', `<button onclick="caixaInicial(${f.caixa_inicial})">${ic('lapis')}Saldo inicial</button>`) +
-      `<section class="kpis">
+      `<section class="kpis fluxo-kpis">
         <div><small>Saldo hoje</small><b class="num ${f.saldo_hoje < 0 ? 'neg' : ''}">${brl(f.saldo_hoje)}</b><span class="sub">em caixa, pelo que foi pago e recebido</span></div>
         <div><small>Fim de ${MESES_LONGOS[Number(atual.mes.slice(5)) - 1]}</small><b class="num ${atual.saldo < 0 ? 'neg' : ''}">${brl(atual.saldo)}</b><span class="sub">se tudo em aberto for pago/recebido</span></div>
         <div><small>Projeção ${MESES[Number(ult.mes.slice(5)) - 1]}/${ult.mes.slice(2, 4)}</small><b class="num ${ult.saldo < 0 ? 'neg' : ''}">${brl(ult.saldo)}</b><span class="sub">com contratos e despesas recorrentes</span></div>

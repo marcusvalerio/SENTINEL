@@ -87,7 +87,7 @@ A conexão usa o WhatsApp Web (biblioteca Baileys), que não é uma API oficial.
 
 Migrações: colunas novas entram por `ALTER TABLE ADD COLUMN` em `src/db.js` (`MIGRACOES`), só se faltarem — bancos antigos continuam funcionando.
 
-Fontes e logos: `brand/` (Archivo e IBM Plex Mono, OFL).
+Marca "Pisada" (Proposta 1A) em `brand/`: símbolo, assinaturas horizontal/negativa/vertical, favicon, `tokens.css` e fontes locais Unbounded, Familjen Grotesk e JetBrains Mono (SIL OFL 1.1). A identidade anterior fica em `brand/arquivo-v1/`. Linguagem visual e regras de vidro: `DESIGN.md`.
 
 ## Como a cobrança funciona
 - Todo dia, no horário configurado (padrão 09:00), o sistema:

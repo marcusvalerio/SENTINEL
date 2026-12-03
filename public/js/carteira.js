@@ -3,7 +3,7 @@ Object.assign(views, {
   async hoje() {
     const l = await api('/cobranca/previa');
     views._fila = l;
-    $('#cont-hoje').textContent = l.length || '';
+    { const ch = $('#cont-hoje'); if (ch) ch.textContent = l.length || ''; }
     const total = l.reduce((s, x) => s + Number(x.valor || 0), 0);
     const atrasadas = l.filter((x) => x.vencimento < hoje()).length;
     if (!l.length) return cab('Cobrar hoje', esc(hojeExtenso())) + `<div class="feito"><h2>Nada para cobrar hoje.</h2><p>A régua não tem mensagens pendentes para ${esc(hojeExtenso())}.</p><a class="btn" href="#faturas" style="margin-top:12px">Ver faturas em aberto</a></div>`;
@@ -277,7 +277,7 @@ async function marcarEnviada(i) {
   toast(`Cobrança de ${x.cliente} registrada`);
   await sairCard(card);
   const resto = document.querySelectorAll('.cobr');
-  $('#cont-hoje').textContent = resto.length || '';
+  { const ch = $('#cont-hoje'); if (ch) ch.textContent = resto.length || ''; }
   if (!resto.length) return render(true);
   $('#rf-n').textContent = resto.length;
   $('#rf-v').textContent = brl([...resto].reduce((s, c) => s + Number(c.dataset.v), 0));

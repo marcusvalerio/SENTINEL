@@ -13,6 +13,13 @@ const somarDias = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getD
 const fmtWa = (t) => esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
 const tel = (t) => (t || '').replace(/^55(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
 const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Campo de fundo atrás do vidro: pausa com a aba oculta e fica estático com redução de movimento. */
+(function campoFundo() {
+  const c = document.getElementById('campo'); if (!c) return;
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const ajusta = () => c.classList.toggle('pausa', document.hidden || mq.matches);
+  document.addEventListener('visibilitychange', ajusta); mq.addEventListener?.('change', ajusta); ajusta();
+})();
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
