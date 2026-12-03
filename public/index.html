@@ -2,41 +2,53 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1a17">
-<title>SENTINEL · Gestão de assinaturas</title>
+<meta name="theme-color" content="#f4f5f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<title>Carteira · SENTINEL</title>
+<link rel="preload" href="fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>try { const t = localStorage.tema; if (t) document.documentElement.dataset.tema = t; } catch {}</script>
 </head>
 <body>
 <div id="login" class="login hidden">
   <form onsubmit="entrar(event)">
-    <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 5 7v8c0 7 4.6 12 11 14 6.4-2 11-7 11-14V7L16 3Z" fill="#116149"/><path d="M9.5 16.5c1.8-3 4-4.5 6.5-4.5s4.7 1.5 6.5 4.5c-1.8 3-4 4.5-6.5 4.5s-4.7-1.5-6.5-4.5Z" fill="#f4f2ec"/><circle cx="16" cy="16.5" r="2.4" fill="#0f1a17"/></svg>SENTINEL</div>
-    <h1>Bem-vindo de volta</h1><p>Informe a chave de acesso (API_KEY) configurada no servidor.</p>
+    <div class="marca marca-login"></div>
+    <h1>Entrar na carteira</h1>
+    <p>Use a chave de acesso definida no servidor (<code>API_KEY</code>).</p>
     <label>Chave de acesso<input id="chave" type="password" autocomplete="current-password" required></label>
-    <button class="pri">Entrar</button></form>
+    <button class="pri">Entrar</button>
+    <small class="plataforma">Plataforma SENTINEL</small>
+  </form>
 </div>
 <div id="app" class="hidden">
   <aside>
-    <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 5 7v8c0 7 4.6 12 11 14 6.4-2 11-7 11-14V7L16 3Z" fill="#116149"/><path d="M9.5 16.5c1.8-3 4-4.5 6.5-4.5s4.7 1.5 6.5 4.5c-1.8 3-4 4.5-6.5 4.5s-4.7-1.5-6.5-4.5Z" fill="#f4f2ec"/><circle cx="16" cy="16.5" r="2.4" fill="#0f1a17"/></svg>SENTINEL</div>
+    <a class="marca" href="#dashboard" aria-label="Início"></a>
     <nav aria-label="Navegação principal">
-      <span class="grupo">Visão</span>
-      <a data-v="hoje" data-i="hoje" href="#hoje">Cobrar hoje</a>
+      <a data-v="hoje" data-i="hoje" href="#hoje">Cobrar hoje<span class="cont" id="cont-hoje"></span></a>
       <a data-v="dashboard" data-i="painel" href="#dashboard">Painel</a>
-      <span class="grupo">Carteira</span>
-      <a data-v="clientes" data-i="clientes" href="#clientes" class="extra-s">Clientes</a>
-      <a data-v="planos" data-i="planos" href="#planos" class="extra">Planos</a>
-      <a data-v="assinaturas" data-i="assinaturas" href="#assinaturas" class="extra">Assinaturas</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a data-v="clientes" data-i="clientes" href="#clientes">Clientes</a>
+      <a data-v="assinaturas" data-i="assinaturas" href="#assinaturas" class="extra">Contratos</a>
+      <a data-v="planos" data-i="planos" href="#planos" class="extra">Serviços</a>
       <a data-v="faturas" data-i="faturas" href="#faturas">Faturas</a>
-      <span class="grupo">Cobrança</span>
+      <span class="sep extra" aria-hidden="true"></span>
       <a data-v="mensagens" data-i="mensagens" href="#mensagens" class="extra">Mensagens</a>
       <a data-v="whatsapp" data-i="whatsapp" href="#whatsapp" class="extra">WhatsApp</a>
-      <a data-v="config" data-i="regua" href="#config" class="extra">Régua de cobrança</a>
-      <a id="mais" href="#" role="button" aria-expanded="false" onclick="alternarMais();return false">Mais</a>
+      <a data-v="config" data-i="ajustes" href="#config" class="extra">Agência e régua</a>
+      <button id="mais" type="button" aria-expanded="false" aria-controls="folha-mais" onclick="alternarMais()">Mais</button>
     </nav>
-    <div id="wa-badge" class="badge"></div>
+    <div class="rodape">
+      <div id="wa-badge" class="wa-badge"></div>
+      <button type="button" class="tema" onclick="alternarTema()" aria-label="Alternar tema claro/escuro"></button>
+    </div>
   </aside>
   <main id="main" tabindex="-1"></main>
+  <div id="folha-mais" class="folha" hidden></div>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
+<dialog id="conf" class="conf"><form method="dialog" id="conf-form"></form></dialog>
+<div id="menu" class="menu" role="menu" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>

@@ -34,3 +34,59 @@ test('régua de cobrança', async () => {
   r = await rodarCobranca(db, enviar, { ref: '2026-12-12', intervaloMs: 0 });
   assert.equal(r.enviadas, 0, 'fatura paga não é cobrada');
 });
+
+test('migrações são idempotentes e preservam dados antigos', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { migrar, MIGRACOES } = await import('../src/db.js');
+  const file = `/tmp/sentinel-test/legado-${process.pid}.db`;
+  const fs = await import('node:fs'); fs.mkdirSync('/tmp/sentinel-test', { recursive: true }); fs.rmSync(file, { force: true });
+  // banco da v1, sem as colunas novas
+  const velho = new DatabaseSync(file);
+  velho.exec(`CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, telefone TEXT NOT NULL, email TEXT, documento TEXT,
+    origem TEXT DEFAULT 'manual', id_externo TEXT, observacoes TEXT, ativo INTEGER NOT NULL DEFAULT 1, criado_em TEXT);
+    CREATE TABLE assinaturas (id INTEGER PRIMARY KEY, cliente_id INTEGER, plano_id INTEGER, valor REAL, dia_vencimento INTEGER NOT NULL,
+    proximo_vencimento TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'ativa', cobranca_automatica INTEGER NOT NULL DEFAULT 1, criado_em TEXT);
+    INSERT INTO clientes (nome, telefone) VALUES ('Padaria Sol', '5511999990000');`);
+  velho.close();
+  const db = openDb(file);
+  migrar(db); migrar(db); // rodar de novo não quebra
+  for (const [t, cols] of Object.entries(MIGRACOES)) {
+    const tem = db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
+    for (const c of Object.keys(cols)) assert.ok(tem.includes(c), `${t}.${c}`);
+  }
+  assert.equal(db.prepare('SELECT nome FROM clientes').get().nome, 'Padaria Sol');
+  db.close(); openDb(file).close(); // reabrir também é seguro
+});
+
+test('variáveis {agencia} {empresa} {contato} e fim do contrato', async () => {
+  const { montarMensagem } = await import('../src/cobranca.js');
+  const { setConfig } = await import('../src/db.js');
+  const db = openDb(':memory:');
+  setConfig(db, 'agencia_nome', 'Estúdio Norte');
+  const f = { cliente_nome: 'Café Aurora', contato: 'Marina Lopes', descricao: 'Gestão de redes', valor: 1800, vencimento: '2026-12-10' };
+  const t = montarMensagem(db, f, '{contato}|{nome}|{empresa}|{agencia}|{plano}|{valor}', '2026-12-10');
+  assert.equal(t, 'Marina|Marina|Café Aurora|Estúdio Norte|Gestão de redes|R$ 1.800,00');
+  // sem contato cai no primeiro nome do cliente (compatível com a v1)
+  assert.match(montarMensagem(db, { ...f, contato: null }, '{contato}'), /^Café$/);
+  // mensagens padrão usam as novas variáveis e não têm emojis
+  const regua = JSON.parse(db.prepare(`SELECT valor FROM config WHERE chave='regua'`).get().valor);
+  for (const e of regua) { assert.match(e.texto, /\{agencia\}/); assert.doesNotMatch(e.texto, /\p{Extended_Pictographic}/u); }
+  // contrato com fim: não gera faturas depois da data de término
+  db.prepare(`INSERT INTO clientes (nome, telefone) VALUES ('Café Aurora','5511999998888')`).run();
+  db.prepare(`INSERT INTO planos (nome, valor) VALUES ('Fee mensal', 3000)`).run();
+  db.prepare(`INSERT INTO assinaturas (cliente_id, plano_id, dia_vencimento, proximo_vencimento, descricao, fim) VALUES (1,1,5,'2026-10-05','Fee — campanha verão','2026-11-30')`).run();
+  assert.equal(gerarFaturas(db, '2026-12-20'), 2);
+  assert.deepEqual(db.prepare('SELECT descricao d FROM faturas').all().map((x) => x.d), ['Fee — campanha verão', 'Fee — campanha verão']);
+});
+
+test('meses6 do painel', async () => {
+  const { meses6 } = await import('../src/api.js');
+  assert.deepEqual(meses6('2026-02-15'), ['2025-09', '2025-10', '2025-11', '2025-12', '2026-01', '2026-02']);
+});
+
+test('primeiro nome ignora pronome de tratamento', async () => {
+  const { primeiro } = await import('../src/cobranca.js');
+  assert.equal(primeiro('Dr. Paulo Arantes'), 'Paulo');
+  assert.equal(primeiro('Marina Lopes'), 'Marina');
+  assert.equal(primeiro(''), '');
+});

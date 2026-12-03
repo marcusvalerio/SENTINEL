@@ -71,21 +71,37 @@ export function openDb(file = path.join(DATA_DIR, 'sentinel.db')) {
   const defaults = {
     regua: JSON.stringify([
       { gatilho: 'antes_3', dias: -3, ativo: true,
-        texto: 'Olá {nome}! 👋 Lembrete: sua assinatura *{plano}* no valor de *{valor}* vence em {vencimento}.\n\n{pagamento}' },
+        texto: 'Oi, {contato}! Tudo bem? Aqui é da equipe {agencia}.\n\nPassando para lembrar que a fatura de *{plano}* ({empresa}), no valor de *{valor}*, vence em *{vencimento}*.\n\n{pagamento}\n\nQualquer dúvida, é só responder por aqui.' },
       { gatilho: 'no_dia', dias: 0, ativo: true,
-        texto: 'Olá {nome}! Sua fatura *{plano}* de *{valor}* vence *hoje* ({vencimento}).\n\n{pagamento}' },
+        texto: 'Oi, {contato}! A fatura de *{plano}* ({empresa}) no valor de {valor} vence *hoje*, {vencimento}.\n\n{pagamento}\n\nSe já estiver resolvido, pode desconsiderar. Obrigado!\nEquipe {agencia}' },
       { gatilho: 'depois_2', dias: 2, ativo: true,
-        texto: 'Olá {nome}, identificamos que a fatura *{plano}* de *{valor}* (venc. {vencimento}) está em aberto há {dias_atraso} dia(s). Se já pagou, desconsidere. 🙏\n\n{pagamento}' },
+        texto: 'Oi, {contato}, tudo certo? Notamos que a fatura de *{plano}* ({empresa} · {valor}, venc. {vencimento}) segue em aberto há {dias_atraso} dia(s).\n\n{pagamento}\n\nSe o pagamento já foi feito, me avisa que eu dou baixa por aqui.\nEquipe {agencia}' },
       { gatilho: 'depois_7', dias: 7, ativo: false,
-        texto: 'Olá {nome}, sua fatura de *{valor}* está {dias_atraso} dias em atraso. Regularize para evitar a suspensão do serviço.\n\n{pagamento}' },
+        texto: 'Oi, {contato}. A fatura de *{plano}* ({empresa} · {valor}) está com {dias_atraso} dias de atraso. Para não precisarmos pausar as entregas, conseguimos regularizar esta semana?\n\n{pagamento}\n\nEstou à disposição para combinarmos.\nEquipe {agencia}' },
     ]),
     pagamento: 'Pix: sua-chave-pix@exemplo.com',
     horario_envio: '09:00',
     dias_gerar_fatura: '5',
+    agencia_nome: 'Sua Agência',
+    agencia_cor: '#2340F5',
+    agencia_logo: '',
   };
   const ins = db.prepare('INSERT OR IGNORE INTO config (chave, valor) VALUES (?, ?)');
   for (const [k, v] of Object.entries(defaults)) ins.run(k, v);
+  migrar(db);
   return db;
+}
+
+/** Colunas adicionadas depois da v1 — idempotente (só cria o que falta). */
+export const MIGRACOES = {
+  clientes: { contato: 'TEXT', segmento: 'TEXT', tags: 'TEXT' },
+  assinaturas: { descricao: 'TEXT', inicio: 'TEXT', fim: 'TEXT' },
+};
+export function migrar(db) {
+  for (const [tabela, cols] of Object.entries(MIGRACOES)) {
+    const tem = new Set(db.prepare(`PRAGMA table_info(${tabela})`).all().map((c) => c.name));
+    for (const [col, tipo] of Object.entries(cols)) if (!tem.has(col)) db.exec(`ALTER TABLE ${tabela} ADD COLUMN ${col} ${tipo}`);
+  }
 }
 
 export function getConfig(db, chave) {

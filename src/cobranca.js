@@ -5,9 +5,10 @@ import { hoje, addDias, diffDias, avancarCiclo, brl, dataBR, preencher } from '.
 export function gerarFaturas(db, ref = hoje()) {
   const janela = Number(getConfig(db, 'dias_gerar_fatura') || 5);
   const limite = addDias(ref, janela);
-  const subs = db.prepare(`SELECT a.*, p.nome plano, p.ciclo, COALESCE(a.valor, p.valor) valor_final
+  const subs = db.prepare(`SELECT a.*, COALESCE(NULLIF(a.descricao,''), p.nome) plano, p.ciclo, COALESCE(a.valor, p.valor) valor_final
     FROM assinaturas a JOIN planos p ON p.id=a.plano_id
     WHERE a.status='ativa' AND a.proximo_vencimento <= ?`).all(limite);
+  const fimOk = (s, v) => !s.fim || v <= s.fim; // contrato com data de término não gera além dela
   let criadas = 0;
   const ins = db.prepare(`INSERT OR IGNORE INTO faturas (assinatura_id, cliente_id, descricao, valor, vencimento) VALUES (?,?,?,?,?)`);
   const upd = db.prepare('UPDATE assinaturas SET proximo_vencimento=? WHERE id=?');
@@ -15,7 +16,7 @@ export function gerarFaturas(db, ref = hoje()) {
     for (const s of subs) {
       let venc = s.proximo_vencimento;
       // loop cobre assinaturas antigas com vários ciclos pendentes
-      while (venc <= limite) {
+      while (venc <= limite && fimOk(s, venc)) {
         criadas += Number(ins.run(s.id, s.cliente_id, s.plano, s.valor_final, venc).changes);
         venc = avancarCiclo(venc, s.ciclo, s.dia_vencimento);
       }
@@ -25,9 +26,16 @@ export function gerarFaturas(db, ref = hoje()) {
   return criadas;
 }
 
+const TRATAMENTO = /^(dr|dra|sr|sra|srta|prof|profa|eng)\.?$/i;
+/** Primeiro nome, pulando pronomes de tratamento ("Dr. Paulo Arantes" → "Paulo"). */
+export const primeiro = (s) => String(s || '').trim().split(/\s+/).find((p) => p && !TRATAMENTO.test(p)) || '';
 export function montarMensagem(db, fatura, texto, ref = hoje()) {
+  const contato = primeiro(fatura.contato) || primeiro(fatura.cliente_nome);
   return preencher(texto, {
-    nome: fatura.cliente_nome.split(' ')[0],
+    nome: contato,
+    contato,
+    empresa: fatura.cliente_nome,
+    agencia: getConfig(db, 'agencia_nome') || '',
     nome_completo: fatura.cliente_nome,
     plano: fatura.descricao || 'assinatura',
     valor: brl(fatura.valor),
@@ -40,7 +48,7 @@ export function montarMensagem(db, fatura, texto, ref = hoje()) {
 /** Lista o que deve ser enviado hoje pela régua (sem enviar). */
 export function pendentesDeEnvio(db, ref = hoje()) {
   const regua = JSON.parse(getConfig(db, 'regua') || '[]').filter((r) => r.ativo);
-  const faturas = db.prepare(`SELECT f.*, c.nome cliente_nome, c.telefone FROM faturas f
+  const faturas = db.prepare(`SELECT f.*, c.nome cliente_nome, c.contato, c.telefone FROM faturas f
     JOIN clientes c ON c.id=f.cliente_id
     LEFT JOIN assinaturas a ON a.id=f.assinatura_id
     WHERE f.status='pendente' AND c.ativo=1 AND COALESCE(a.cobranca_automatica,1)=1`).all();

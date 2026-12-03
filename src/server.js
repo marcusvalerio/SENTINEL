@@ -8,7 +8,7 @@ process.env.TZ ||= 'America/Sao_Paulo';
 const express = (await import('express')).default;
 const cron = (await import('node-cron')).default;
 const { openDb, getConfig } = await import('./db.js');
-const { criarApi } = await import('./api.js');
+const { criarApi, marca } = await import('./api.js');
 const { rodarCobranca } = await import('./cobranca.js');
 const W = await import('./whatsapp.js');
 
@@ -32,6 +32,7 @@ const wa = { status: W.statusWhatsApp, conectar: W.conectarWhatsApp, desconectar
 
 const app = express();
 app.use(express.json({ limit: '10mb' }));
+app.get('/api/marca', (req, res) => res.json(marca(db))); // público: login mostra a marca da agência
 app.use('/api', (req, res, next) => {
   if (API_KEY && req.get('x-api-key') !== API_KEY) return res.status(401).json({ erro: 'Não autorizado' });
   next();
