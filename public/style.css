@@ -748,3 +748,34 @@ main.cheio { max-width: none; padding: 0 }
 .tema-sair { width: 34px; height: 34px; min-height: 34px; padding: 0; border-color: transparent; background: transparent }
 .tema-sair:hover { background: var(--rebaixo) }
 .grafico .rot-faixa { fill: var(--tinta-3); font-size: 10px !important; text-transform: uppercase; letter-spacing: .08em }
+
+/* ---------- Status e etiquetas em pílula (rampas do tema) ---------- */
+.tag { --tf: var(--neutro-fundo); --tt: var(--neutro-texto); background: var(--tf); color: var(--tt) !important; padding: 3px 10px 3px 8px; border-radius: 999px; font-size: var(--t-xs); font-weight: 600; line-height: 1.3 }
+.tag::before { background: currentColor !important; box-shadow: none !important; width: 6px; height: 6px }
+.tag.paga, .tag.ativa, .tag.enviada, .tag.ok, .tag.conectado, .tag.p-concluido, .tag.pr-ganha { --tf: var(--verde-fundo); --tt: var(--verde-texto) }
+.tag.pendente, .tag.pausada, .tag.aguardando_qr, .tag.conectando, .tag.p-pausado, .tag.p-planejamento, .tag.pr-rascunho { --tf: var(--ambar-fundo); --tt: var(--ambar-texto) }
+.tag.pendente::before, .tag.pausada::before, .tag.p-pausado::before, .tag.p-planejamento::before, .tag.pr-rascunho::before { background: transparent !important; box-shadow: inset 0 0 0 1.5px currentColor !important }
+.tag.vencida, .tag.erro { --tf: var(--vermelho-fundo); --tt: var(--vermelho-texto) }
+.tag.vencida::before, .tag.erro::before { border-radius: 1px; transform: rotate(45deg) }
+.tag.p-andamento, .tag.pr-enviada { --tf: var(--azul-fundo); --tt: var(--azul-texto) }
+.tag.cancelada, .tag.desconectado, .tag.pr-perdida { --tf: var(--neutro-fundo); --tt: var(--neutro-texto) }
+.tag.cancelada::before, .tag.desconectado::before, .tag.pr-perdida::before { background: transparent !important; box-shadow: inset 0 0 0 1.5px currentColor !important }
+.etq { border-radius: 999px; padding: 3px 8px; background: var(--neutro-fundo); color: var(--neutro-texto) }
+.etq[data-h="0"] { background: var(--azul-fundo); color: var(--azul-texto) } .etq[data-h="1"] { background: var(--verde-fundo); color: var(--verde-texto) }
+.etq[data-h="2"] { background: var(--ambar-fundo); color: var(--ambar-texto) } .etq[data-h="3"] { background: var(--vermelho-fundo); color: var(--vermelho-texto) }
+.cobr .valor .tag { font-size: var(--t-xs) }
+
+/* ---------- Atalhos rápidos (Início, celular) ---------- */
+.atalhos { display: none }
+@media (max-width: 760px) {
+  .atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--atalho-base); padding: 6px; margin: 0 0 var(--e-6); border-radius: var(--r-sm) }
+  .atalho { display: grid; grid-template-columns: 44px 1fr; min-height: 56px; text-decoration: none; border: 0; padding: 0; background: none; border-radius: 0; font-weight: 700; gap: 2px }
+  .atalho .a-ic { display: grid; place-items: center; background: var(--atalho-c); color: var(--atalho-tinta) }
+  .atalho .a-rot { display: flex; align-items: center; padding: 0 var(--e-3); background: var(--atalho-c); color: var(--atalho-tinta); font-size: var(--t-sm); text-align: left; line-height: 1.2 }
+  .atalho:nth-child(1) { --atalho-c: var(--atalho-1) } .atalho:nth-child(2) { --atalho-c: var(--atalho-2) } .atalho:nth-child(3) { --atalho-c: var(--atalho-3) } .atalho:nth-child(4) { --atalho-c: var(--atalho-4) }
+  .atalho:active { transform: scale(.98) }
+}
+.marca img { height: 30px; width: auto; min-width: 90px }
+.topo .marca img { height: 24px; min-width: 80px }
+.linha-bt > .num, .linha-bt > b.num { white-space: nowrap; flex: none }
+@media (max-width: 760px) { .linha-bt > span.num { font-size: var(--t-xs) } }

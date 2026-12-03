@@ -9,7 +9,7 @@ function ativarKanban(raiz, { aoSoltar }) {
     const card = e.target.closest('.cartao'); if (!card || !raiz.contains(card) || e.button !== 0) return;
     const alca = e.target.closest('.alca');
     if (e.pointerType !== 'mouse' && !alca) return;
-    if (!alca && e.target.closest('button, a, input, textarea, select')) return;
+    if (!alca && e.target.closest('a, input, textarea, select, button:not(.c-abrir)')) return;
     arrastar(e, card, alca || card);
   });
   // clique logo após um arraste não abre o cartão

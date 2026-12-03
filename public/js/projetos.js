@@ -1,7 +1,9 @@
 /* Projetos, quadro kanban e minhas tarefas. */
 const ST_PROJ = { planejamento: 'Planejamento', andamento: 'Em andamento', pausado: 'Pausado', concluido: 'Concluído' };
 const tagProj = (s) => `<span class="tag p-${s}">${ST_PROJ[s] || s}</span>`;
-const etiquetasHtml = (s) => String(s || '').split(',').filter(Boolean).map((t) => `<span class="etq">${esc(t)}</span>`).join('');
+/** Etiqueta com matiz estável pelo texto (rampas do tema). */
+const matiz = (t) => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 5;
+const etiquetasHtml = (s) => String(s || '').split(',').filter(Boolean).map((t) => `<span class="etq" data-h="${matiz(t)}">${esc(t)}</span>`).join('');
 const pessoa = (id) => EQUIPE.find((u) => u.id === id);
 const opcoesEquipe = () => EQUIPE.map((u) => [u.id, u.nome]);
 

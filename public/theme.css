@@ -69,3 +69,26 @@
   /* gráficos */
   --g-entrada: var(--acento-ui); --g-saida: var(--destaque); --g-saldo: var(--tinta); --g-neutro: var(--linha-forte);
 }
+
+/* Rampas por matiz (status, etiquetas): fundo claro + texto escuro do mesmo matiz; médio p/ ícones e gráficos.
+   No escuro: fundo escuro de saturação baixa + texto claro do matiz (AA). */
+:root {
+  --azul-fundo: #C6F4FB; --azul-texto: #2C4380; --azul-medio: #1189E6;
+  --vermelho-fundo: #FDE1E1; --vermelho-texto: #8A0E1B; --vermelho-medio: #E52B3B;
+  --verde-fundo: #CEF5E3; --verde-texto: #0E5029; --verde-medio: #19915A;
+  --ambar-fundo: #F6E7BF; --ambar-texto: #7A2706; --ambar-medio: #C67106;
+  --neutro-fundo: #EDEDEC; --neutro-texto: #222222; --neutro-medio: #8A867D;
+  /* atalhos rápidos (Início no celular): sempre texto escuro sobre o claro */
+  --atalho-base: #111111; --atalho-tinta: #111111; --atalho-icone: #F4F3EF;
+  --atalho-1: #EEFF84; --atalho-2: #A9D8F5; --atalho-3: #C6F6FD; --atalho-4: #FFFFFF;
+}
+[data-theme="dark"] {
+  --azul-fundo: #13304A; --azul-texto: #9FDCF5; --vermelho-fundo: #3D1A1D; --vermelho-texto: #FFB3B8;
+  --verde-fundo: #12321F; --verde-texto: #8EE6B5; --ambar-fundo: #3A2A10; --ambar-texto: #F5CF7A;
+  --neutro-fundo: #2A2A2E; --neutro-texto: #E4E4E2; --atalho-base: #08080A;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --azul-fundo: #13304A; --azul-texto: #9FDCF5; --vermelho-fundo: #3D1A1D; --vermelho-texto: #FFB3B8;
+  --verde-fundo: #12321F; --verde-texto: #8EE6B5; --ambar-fundo: #3A2A10; --ambar-texto: #F5CF7A;
+  --neutro-fundo: #2A2A2E; --neutro-texto: #E4E4E2; --atalho-base: #08080A;
+} }
