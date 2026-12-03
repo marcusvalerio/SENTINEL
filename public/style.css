@@ -928,3 +928,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--sobre-pastel) 35%, trans
 }
 .login-arte::after { background: var(--acento) }
 .campo i { display: none }
+
+/* Inter Tight nos números: algarismos alinhados em todo o sistema */
+body { font-variant-numeric: tabular-nums }
