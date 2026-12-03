@@ -41,8 +41,8 @@ Object.assign(views, {
     return cab('Fluxo de caixa', 'Entradas e saídas por mês: realizado até aqui, previsto daqui para frente.', `<button onclick="caixaInicial(${f.caixa_inicial})">${ic('lapis')}Saldo inicial</button>`) +
       `<section class="kpis fluxo-kpis">
         <div><small>Saldo hoje</small><b class="num ${f.saldo_hoje < 0 ? 'neg' : ''}">${brl(f.saldo_hoje)}</b><span class="sub">em caixa, pelo que foi pago e recebido</span></div>
-        <div><small>Fim de ${MESES_LONGOS[Number(atual.mes.slice(5)) - 1]}</small><b class="num ${atual.saldo < 0 ? 'neg' : ''}">${brl(atual.saldo)}</b><span class="sub">se tudo em aberto for pago/recebido</span></div>
-        <div><small>Projeção ${MESES[Number(ult.mes.slice(5)) - 1]}/${ult.mes.slice(2, 4)}</small><b class="num ${ult.saldo < 0 ? 'neg' : ''}">${brl(ult.saldo)}</b><span class="sub">com contratos e despesas recorrentes</span></div>
+        <div><small>Fim de ${MESES_LONGOS[Number(atual.mes.slice(5)) - 1]}</small><b class="num ${atual.saldo < 0 ? 'neg' : ''}">${brl(atual.saldo)}${delta(atual.saldo - f.saldo_hoje, 'em relação a hoje')}</b><span class="sub">se tudo em aberto for pago/recebido</span></div>
+        <div><small>Projeção ${MESES[Number(ult.mes.slice(5)) - 1]}/${ult.mes.slice(2, 4)}</small><b class="num ${ult.saldo < 0 ? 'neg' : ''}">${brl(ult.saldo)}${delta(ult.saldo - f.saldo_hoje, 'em relação a hoje')}</b><span class="sub">com contratos e despesas recorrentes</span></div>
       </section>
       ${graficoFluxo(f.meses)}
       ${secao('Mês a mês')}
@@ -92,7 +92,7 @@ function graficoFluxo(meses) {
   const barras = meses.map((m, i) => {
     const cx = i * passo + passo / 2; const proj = m.tipo !== 'realizado';
     const ent = m.entradas + m.a_receber, sai = m.saidas + m.a_pagar;
-    const b = (v, x, cls) => `<rect class="barra ${cls} ${proj ? 'proj' : ''}" style="--i:${i}" x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${larg}" height="${Math.max(0.5, base - y(v)).toFixed(1)}" rx="1.5"/>`;
+    const b = (v, x, cls) => `<rect class="barra ${cls} ${proj ? 'proj' : ''}" style="--i:${i};fill:url(#${cls === 'ent' ? 'gEnt' : 'gSai'})" mask="url(#${cls === 'ent' ? 'mL1' : 'mL2'})" x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${larg}" height="${Math.max(0.5, base - y(v)).toFixed(1)}" rx="1.5"/>`;
     return b(ent, cx - larg - gap / 2, 'ent') + b(sai, cx + gap / 2, 'sai') +
       `<text x="${cx}" y="${H - 12}" text-anchor="middle" class="${m.tipo === 'atual' ? 'atual' : ''}">${MESES[Number(m.mes.slice(5)) - 1]}${m.mes.endsWith('-01') ? ' ' + m.mes.slice(2, 4) : ''}</text>`;
   }).join('');
@@ -103,7 +103,7 @@ function graficoFluxo(meses) {
   const zero = '';
   const desc = meses.map((m) => `${nomeMes(m.mes)}: entradas ${brl(m.entradas + m.a_receber)}, saídas ${brl(m.saidas + m.a_pagar)}, saldo ${brl(m.saldo)}`).join('; ');
   return `<figure class="fig-fluxo"><svg class="grafico fluxo" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fluxo de caixa. ${esc(desc)}">
-    ${iAtual >= 0 ? `<rect class="faixa-proj" x="${(iAtual * passo).toFixed(1)}" y="0" width="${(W - iAtual * passo).toFixed(1)}" height="${base}"/>` : ''}<text class="rot-faixa" x="4" y="${topo - 6}">Saldo acumulado</text><text class="rot-faixa" x="4" y="${(meio + 14).toFixed(1)}">Entradas × saídas</text>
+    ${tilDefs(meio, base, W, H)}${iAtual >= 0 ? `<rect class="faixa-hoje" style="fill:var(--flow, #C4D1FF)" x="${(iAtual * passo + 2).toFixed(1)}" y="${topo - 4}" width="${(passo - 4).toFixed(1)}" height="${(base - topo + 4).toFixed(1)}"/><text class="rot-hoje" x="${(iAtual * passo + passo / 2).toFixed(1)}" y="${topo - 8}" text-anchor="middle">hoje</text>` : ''}${iAtual >= 0 ? `<rect class="faixa-proj" x="${(iAtual * passo).toFixed(1)}" y="0" width="${(W - iAtual * passo).toFixed(1)}" height="${base}"/>` : ''}<text class="rot-faixa" x="4" y="${topo - 6}">Saldo acumulado</text><text class="rot-faixa" x="4" y="${(meio + 14).toFixed(1)}">Entradas × saídas</text>
     ${barras}<line class="base" x1="0" x2="${W}" y1="${base}" y2="${base}"/><line class="guia" x1="0" x2="${W}" y1="${meio.toFixed(1)}" y2="${meio.toFixed(1)}"/>${rot(0, 'start')}${rot(iAtual, 'middle')}${rot(meses.length - 1, 'end')}
     ${linha(0, iAtual + 1, '')}${linha(iAtual, meses.length, 'proj')}
     ${pts.map((p, i) => `<circle class="ponto ${meses[i].tipo !== 'realizado' ? 'proj' : ''}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5"/>`).join('')}

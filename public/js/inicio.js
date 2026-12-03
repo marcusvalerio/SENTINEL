@@ -7,7 +7,7 @@ Object.assign(views, {
     const d = await api('/inicio');
     const f = d.financeiro;
     const blocoFin = f ? `<section class="hoje-fin">
-        <a class="fig-l" href="#fluxo"><small>Caixa hoje</small><b class="num ${f.saldo_hoje < 0 ? 'neg' : ''}">${brl(f.saldo_hoje)}</b><span class="sub">fim do mês: <span class="num">${brl(f.saldo_fim_mes)}</span></span></a>
+        <a class="fig-l" href="#fluxo"><small>Caixa hoje</small><b class="num ${f.saldo_hoje < 0 ? 'neg' : ''}">${brl(f.saldo_hoje)}${delta(f.saldo_fim_mes - f.saldo_hoje, 'até o fim do mês')}</b><span class="sub">fim do mês: <span class="num">${brl(f.saldo_fim_mes)}</span></span></a>
         <a class="fig-l ${f.cobrar_hoje.n ? 'acao' : ''}" href="#hoje"><small>Cobrar hoje</small><b class="num">${f.cobrar_hoje.n}</b><span class="sub">${f.cobrar_hoje.n ? `<span class="num">${brl(f.cobrar_hoje.v)}</span> em mensagens` : 'régua em dia'}</span></a>
         <a class="fig-l" href="#dashboard"><small>Recebido no mês</small><b class="num">${brl(f.recebido_mes)}</b><span class="sub">pago: <span class="num">${brl(f.pago_mes)}</span></span></a>
         <a class="fig-l ${f.vencidas.n ? 'alerta' : ''}" href="#faturas"><small>Em atraso</small><b class="num">${brl(f.vencidas.v)}</b><span class="sub">${f.vencidas.n} fatura(s)</span></a>

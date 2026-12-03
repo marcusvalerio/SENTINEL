@@ -160,11 +160,11 @@ function grafico(meses, previstoAtual) {
     const x = i * passo + (passo - larg) / 2; const atual = i === meses.length - 1; const h = base - y(m.v);
     const [ano, mes] = m.mes.split('-');
     const prev = atual && previstoAtual > m.v ? `<rect x="${x}" y="${y(previstoAtual).toFixed(1)}" width="${larg}" height="${(base - y(previstoAtual)).toFixed(1)}" style="fill:none;stroke:var(--acento-ui);stroke-dasharray:3 3;stroke-width:1"/>` : '';
-    return `${prev}<rect class="barra ${atual ? 'atual' : ''}" style="--i:${i}" x="${x}" y="${(base - h).toFixed(1)}" width="${larg}" height="${Math.max(h, 0.5).toFixed(1)}" rx="2"/>
+    return `${prev}<rect class="barra ${atual ? 'atual' : ''}" style="--i:${i};fill:url(#${atual ? 'gAtu' : 'gNeu'})" mask="url(#mL1)" x="${x}" y="${(base - h).toFixed(1)}" width="${larg}" height="${Math.max(h, 0.5).toFixed(1)}" rx="2"/>
       <text class="v" x="${x + larg / 2}" y="${(y(Math.max(m.v, atual ? previstoAtual || 0 : 0)) - 8).toFixed(1)}" text-anchor="middle">${m.v ? brlCurto(m.v) : '—'}</text>
       <text x="${x + larg / 2}" y="${H - 8}" text-anchor="middle">${MESES[Number(mes) - 1]}${mes === '01' ? ' ' + ano.slice(2) : ''}</text>`;
   }).join('');
-  return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Receita recebida por mês: ${meses.map((m) => `${MESES[Number(m.mes.slice(5)) - 1]} ${brl(m.v)}`).join(', ')}">${guias}${barras}<line class="base" x1="0" x2="${W}" y1="${base}" y2="${base}"/></svg>
+  return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Receita recebida por mês: ${meses.map((m) => `${MESES[Number(m.mes.slice(5)) - 1]} ${brl(m.v)}`).join(', ')}">${tilDefs(topo, base, W, H)}${guias}${barras}<line class="base" x1="0" x2="${W}" y1="${base}" y2="${base}"/></svg>
     <p class="muted" style="font-size:13px;margin:8px 0 0">Mês atual em destaque; o contorno tracejado é o previsto.</p>`;
 }
 

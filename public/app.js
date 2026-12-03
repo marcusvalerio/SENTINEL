@@ -22,6 +22,17 @@ const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matche
 })();
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+/** Variação em sobrescrito ao lado de um número grande: sinal + seta + texto (nunca só cor). */
+const delta = (v, rot = '') => { if (!v) return ''; const up = v > 0;
+  return `<sup class="delta ${up ? 'sobe' : 'desce'}" title="${esc(rot)}"><span aria-hidden="true">${up ? '↑' : '↓'}</span>${up ? '+' : '−'}${brlCurto(Math.abs(v))}<span class="sr"> ${esc(rot)}</span></sup>`; };
+/** Defs SVG do sistema "til": gradientes verticais + máscara de listras horizontais (Stria). */
+const tilDefs = (topo, base, W, H) => `<defs>
+  ${[['gEnt', 'var(--flow, #C4D1FF)', 'var(--acento-ui)'], ['gSai', 'var(--afterglow, #F1C9F7)', 'var(--human-touch-medio)'], ['gNeu', 'var(--linha)', 'var(--linha-forte)'], ['gAtu', 'var(--flow, #C4D1FF)', 'var(--acento-ui)']]
+    .map(([id, a, b]) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${topo}" x2="0" y2="${base}"><stop offset="0" style="stop-color:${a}"/><stop offset="1" style="stop-color:${b}"/></linearGradient>`).join('')}
+  <pattern id="pL1" patternUnits="userSpaceOnUse" width="8" height="4"><rect width="8" height="3" style="fill:#fff"/></pattern>
+  <pattern id="pL2" patternUnits="userSpaceOnUse" width="8" height="4"><rect width="8" height="2" style="fill:#fff"/></pattern>
+  <mask id="mL1" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" style="fill:url(#pL1)"/></mask>
+  <mask id="mL2" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" style="fill:url(#pL2)"/></mask></defs>`;
 const MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const nomeMes = (m) => `${MESES_LONGOS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
 const CICLO = { mensal: 'Mensal', trimestral: 'Trimestral', semestral: 'Semestral', anual: 'Anual' };
@@ -307,6 +318,7 @@ function montarNav() {
     const sub = a.id === atual && subs.length > 1 ? `<div class="subs">${subs.map(([t, nome]) => `<a href="#${t}" class="${t === v || (t === 'projetos' && (v === 'quadro' || v === 'marca')) ? 'on' : ''}" ${t === v ? 'aria-current="page"' : ''}>${esc(nome)}${t === 'hoje' ? contador(CONT.hoje, 'cobranças') : ''}</a>`).join('')}</div>` : '';
     return `<a href="#${subs[0][0]}" data-area="${a.id}" class="area ${a.id === atual ? 'on' : ''} ${areasBarra().includes(a) ? '' : 'extra'}" ${a.id === atual ? 'aria-current="true"' : ''}>${ic(a.ic)}<span>${esc(a.nome)}</span>${contArea(a)}</a>${sub}`;
   }).join('') + `<button id="mais" type="button" aria-expanded="false" aria-controls="folha-mais" onclick="alternarMais()">${ic('mais')}<span>Mais</span></button>`;
+  requestAnimationFrame(tilTudo);
   $('#eu-rodape').innerHTML = EU ? `<a href="#conta" class="eu">${avatar(EU)}<span><b>${esc(EU.nome)}</b><small>${esc({ admin: 'Admin', financeiro: 'Financeiro', membro: 'Membro' }[EU.papel])}</small></span></a>` : '';
 }
 /** Sub-navegação da área (no celular vira uma faixa rolável no topo). */
@@ -357,6 +369,31 @@ const ESQ = '<div class="esqueleto" aria-busy="true" aria-label="Carregando"><i 
 const rota = () => { const [v, ...p] = decodeURIComponent(location.hash.slice(1)).split('/'); return [v || 'inicio', ...p]; };
 /** Telas que ocupam a largura toda / altura toda. */
 const LARGAS = new Set(['quadro', 'funil']); const CHEIAS = new Set(['chat']);
+
+/* ---------------- Til: a barra do logo como indicador que desliza ----------------
+   Um <i class="til-ind"> por grupo de abas; guarda a última posição por grupo para
+   deslizar da aba anterior até a nova (só transform). */
+const TIL_POS = {};
+function tilIndicador(grupo, chave, eixo = 'x') {
+  if (!grupo) return;
+  const on = grupo.querySelector(':scope > .on, :scope > a[aria-current]');
+  let ind = grupo.querySelector(':scope > .til-ind');
+  if (!on || !on.offsetWidth) { ind?.remove(); return; }
+  if (!ind) { ind = document.createElement('i'); ind.className = 'til-ind'; ind.setAttribute('aria-hidden', 'true'); grupo.prepend(ind); }
+  const pos = () => eixo === 'y' ? `translate3d(0,${on.offsetTop}px,0)` : `translate3d(${on.offsetLeft + (on.offsetWidth - ind.offsetWidth) / 2}px,0,0)`;
+  const alvo = pos(); const antes = TIL_POS[chave];
+  if (antes && antes !== alvo && !semMovimento()) {
+    ind.style.transition = 'none'; ind.style.transform = antes; void ind.offsetWidth;
+    ind.style.transition = ''; requestAnimationFrame(() => { ind.style.transform = alvo; });
+  } else ind.style.transform = alvo;
+  TIL_POS[chave] = alvo;
+}
+function tilTudo() {
+  const nav = $('#nav'); if (!nav) return;
+  tilIndicador(nav, innerWidth < 761 ? 'nav-m' : 'nav-d', innerWidth < 761 ? 'x' : 'y');
+  document.querySelectorAll('#main .subnav, #main .abas-proj').forEach((g, i) => tilIndicador(g, 'sub-' + g.className.split(' ')[0] + (g.getAttribute('aria-label') || i)));
+}
+addEventListener('resize', () => { for (const k in TIL_POS) delete TIL_POS[k]; tilTudo(); }, { passive: true });
 let renderSeq = 0;
 /** render(true) = atualização na mesma tela (sem animação de entrada). */
 async function render(mesma = false) {
@@ -375,7 +412,7 @@ async function render(mesma = false) {
   try {
     const html = await views[v](...params); clearTimeout(t);
     if (seq !== renderSeq) return; // outra navegação começou
-    m.innerHTML = (CHEIAS.has(v) ? '' : topoMobile() + subnavHtml(v)) + html; rotularTabelas(); aplicarMarca({}); pintarBotaoTema();
+    m.innerHTML = (CHEIAS.has(v) ? '' : topoMobile() + subnavHtml(v)) + html; rotularTabelas(); aplicarMarca({}); pintarBotaoTema(); tilTudo();
     views[v + 'Apos']?.(...params);
     if (mesma !== true) { marcarEntrada(m); window.scrollTo(0, 0); } else window.scrollTo(0, y);
   } catch (e) {
