@@ -379,6 +379,7 @@ function tilIndicador(grupo, chave, eixo = 'x') {
   const on = grupo.querySelector(':scope > .on, :scope > a[aria-current]');
   let ind = grupo.querySelector(':scope > .til-ind');
   if (!on || !on.offsetWidth) { ind?.remove(); return; }
+  if (eixo === 'x' && grupo.scrollWidth > grupo.clientWidth) grupo.scrollLeft = Math.max(0, on.offsetLeft - 24);
   if (!ind) { ind = document.createElement('i'); ind.className = 'til-ind'; ind.setAttribute('aria-hidden', 'true'); grupo.prepend(ind); }
   const pos = () => eixo === 'y' ? `translate3d(0,${on.offsetTop}px,0)` : `translate3d(${on.offsetLeft + (on.offsetWidth - ind.offsetWidth) / 2}px,0,0)`;
   const alvo = pos(); const antes = TIL_POS[chave];

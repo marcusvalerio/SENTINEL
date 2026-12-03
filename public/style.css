@@ -978,3 +978,138 @@ body { font-variant-numeric: tabular-nums }
 .m-arq .m-nome { flex: 1 1 0; min-width: 0; display: block }
 .m-arq > :not(.m-nome) { flex: none }
 .m-img.logo > a { background: repeating-conic-gradient(#ECEAE4 0 25%, #FFFFFF 0 50%) 0 0 / 16px 16px }
+
+/* =====================================================================
+   SISTEMA TIL — a barra do "ã" do logo como elemento de movimento e indicação
+   (Banca 2 constrói · Banca 1 lapida). Uma curva só (--til-curva), só transform/opacity.
+   - indicador ativo: a barra desliza entre os itens (nav, barra do celular, subnav, abas)
+   - progresso: barras segmentadas de "tis"
+   - números: Inter Tight grande + barra de acento + variação em sobrescrito
+   - gráficos: barras feitas de listras horizontais com gradiente (Stria) + faixa "hoje"
+   - carregando: tis deslizando · texturas de listras em campos decorativos
+   ===================================================================== */
+:root {
+  --til: var(--acento-ui);
+  --til-h: 4px;
+  --til-w: 20px;
+  --til-curva: cubic-bezier(.16, 1, .3, 1);
+  --til-tempo: 420ms;
+  --listra: 3px; --listra-passo: 5px;
+  --listras-v: repeating-linear-gradient(180deg, #000 0 var(--listra), transparent var(--listra) var(--listra-passo));
+  --til-grad: linear-gradient(90deg, var(--movement, #13217A), var(--acento-ui) 70%, var(--flow, #C4D1FF));
+}
+
+/* ---------- Indicador que desliza ---------- */
+.til-ind { position: absolute; left: 0; top: 0; width: var(--til-w); height: var(--til-h); background: var(--til); pointer-events: none; z-index: 2;
+  transition: transform var(--til-tempo) var(--til-curva); will-change: transform }
+
+/* Sidebar (desktop): o til fica sobre o ícone da área ativa, como o til sobre o "a" */
+#nav { position: relative }
+#nav > .til-ind { left: var(--e-2); margin-top: 3px; width: 22px }
+#nav a.area.on, #nav a.area.on:hover { background: color-mix(in srgb, var(--acento-suave) 55%, transparent); color: var(--tinta); box-shadow: none }
+#nav a.area.on .ic { color: var(--acento-ui) }
+#nav a.area.on > span { font-weight: 700 }
+#nav a.area { min-height: 40px }
+#nav .subs { border-left: 0; margin-left: 32px; gap: 1px }
+#nav .subs a { padding-left: 22px; border-left: 0 !important; margin-left: 0 !important; border-radius: var(--r-md); min-height: 36px }
+#nav .subs a::before { content: ""; position: absolute; left: 6px; top: 50%; width: 8px; height: 2px; background: var(--linha-forte); transform: translateY(-50%) scaleX(.5); transform-origin: left; opacity: .7; transition: transform var(--d-base) var(--til-curva), opacity var(--d-base) var(--til-curva) }
+#nav .subs a.on { background: var(--vidro-forte, var(--superficie)); font-weight: 650 }
+#nav .subs a.on::before, #nav .subs a:hover::before { background: var(--til); transform: translateY(-50%) scaleX(1); opacity: 1; height: var(--til-h) }
+
+/* Contadores: chip retangular de canto curto, número em Inter Tight */
+#nav .cont, .linha-bt .cont, .canal .cont { border-radius: 4px; font-family: var(--f-mono); font-weight: 700; letter-spacing: -.01em }
+
+/* Subnav (celular) e abas do projeto: til que desliza por baixo do item ativo */
+.subnav, .abas-proj { position: relative }
+.abas-proj { border-bottom: 1px solid var(--linha); gap: 0 }
+.abas-proj a { min-height: 44px; border-bottom: 0 !important; font-weight: 550 }
+.abas-proj a.on { font-weight: 700; color: var(--tinta) }
+.abas-proj a.on .ic { color: var(--acento-ui) }
+.abas-proj > .til-ind { top: auto; bottom: -1px; width: 32px }
+
+/* ---------- Seção: título com til curto em cima ---------- */
+.secao { border-bottom: 1px solid var(--linha) }
+.secao h2::before { content: ""; display: block; width: 20px; height: var(--til-h); background: var(--til); margin-bottom: var(--e-2) }
+.cab > div:first-child::after { width: 40px; background: var(--til) }
+
+/* ---------- Números (KPIs) ---------- */
+.hoje-fin .fig-l b, .kpis b, .lead-fig .grande { font-family: var(--f-mono); font-weight: 600; letter-spacing: -.045em; line-height: 1.05 }
+.hoje-fin .fig-l b { font-size: 30px }
+.kpis b { font-size: 32px }
+.hoje-fin .fig-l small, .kpis small { position: relative; padding-top: 10px; font-weight: 600; color: var(--tinta-2); letter-spacing: .01em }
+.hoje-fin .fig-l small::before, .kpis small::before { content: ""; position: absolute; left: 0; top: 0; width: 14px; height: var(--til-h); background: var(--tinta); opacity: .9;
+  transform-origin: left; transition: transform var(--d-lenta) var(--til-curva) }
+.hoje-fin .fig-l:first-child small::before, .kpis > div:first-child small::before { background: var(--til); width: 24px }
+.hoje-fin .fig-l:hover small::before { transform: scaleX(1.6) }
+.hoje-fin .fig-l.alerta small::before { background: var(--perigo) }
+.hoje-fin .fig-l.acao small::after { content: " · agir"; color: var(--acento-texto); font-weight: 700 }
+.delta { font: 700 12px/1 var(--f-mono); letter-spacing: 0; margin-left: 6px; vertical-align: super; display: inline-flex; gap: 2px; align-items: center; padding: 3px 6px; border-radius: 4px; white-space: nowrap }
+.delta.sobe { color: var(--verde-texto, #0E5029); background: var(--verde-fundo, #CEF5E3) }
+.delta.desce { color: var(--vermelho-texto, #8A0E1B); background: var(--vermelho-fundo, #FDE1E1) }
+
+/* ---------- Progresso: barra segmentada de tis ---------- */
+.medida { height: 6px; border-radius: 0; background: color-mix(in srgb, var(--tinta) 10%, transparent);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 2px), transparent calc(10% - 2px) 10%);
+          mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 2px), transparent calc(10% - 2px) 10%) }
+.medida i, .rank .medida i { background: var(--til-grad); background-size: 100% 100%; transition: transform 700ms var(--til-curva) }
+.barras-h .medida i { background: linear-gradient(90deg, var(--human-touch-medio), var(--afterglow, #F1C9F7)) }
+.rank .medida { height: 6px; border-radius: 0 }
+
+/* ---------- Gráficos ---------- */
+.grafico .faixa-hoje { opacity: .38 }
+.grafico .faixa-proj { opacity: .35 }
+.grafico text.rot-hoje { fill: var(--acento-texto); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 10px !important }
+.grafico .saldo { stroke-width: 2.5 }
+.grafico .barra { animation-name: til-cresce; animation-timing-function: var(--til-curva) }
+@keyframes til-cresce { from { transform: scaleY(0); opacity: 0 } }
+.legenda i.l-ent { background: linear-gradient(var(--flow, #C4D1FF), var(--acento-ui)) !important }
+.legenda i.l-sai { background: linear-gradient(var(--afterglow, #F1C9F7), var(--human-touch-medio)) !important }
+.legenda i.l-ent, .legenda i.l-sai { -webkit-mask: var(--listras-v); mask: var(--listras-v); border-radius: 0 !important }
+
+/* ---------- Carregando: tis deslizando ---------- */
+.esqueleto { position: relative; padding-top: var(--e-6) }
+.esqueleto::before, .esqueleto::after { content: ""; position: absolute; top: 0; left: 0; width: 40px; height: var(--til-h); background: var(--til);
+  animation: til-vai 1100ms var(--til-curva) infinite alternate }
+.esqueleto::after { width: 16px; opacity: .45; animation-delay: 140ms }
+.esqueleto i { animation: none; opacity: .7; background: color-mix(in srgb, var(--tinta) 7%, transparent) }
+@keyframes til-vai { from { transform: translateX(0) } to { transform: translateX(min(60vw, 320px)) } }
+
+/* ---------- Campos de listras (decorativos) ---------- */
+.cab.ola { position: relative; isolation: isolate }
+.cab.ola::before { content: ""; position: absolute; z-index: -1; right: 0; bottom: 0; width: min(42%, 340px); height: 100%; pointer-events: none;
+  background: linear-gradient(180deg, var(--afterglow, #F1C9F7), var(--flow, #C4D1FF) 55%, var(--acento-ui));
+  -webkit-mask: var(--listras-v), linear-gradient(#000 0 0) 0 100% / 14% 34% no-repeat, linear-gradient(#000 0 0) 18% 100% / 14% 58% no-repeat, linear-gradient(#000 0 0) 36% 100% / 14% 100% no-repeat, linear-gradient(#000 0 0) 54% 100% / 14% 72% no-repeat, linear-gradient(#000 0 0) 72% 100% / 14% 46% no-repeat, linear-gradient(#000 0 0) 90% 100% / 10% 24% no-repeat;
+  -webkit-mask-composite: source-in, source-over, source-over, source-over, source-over, source-over;
+  mask: var(--listras-v), linear-gradient(#000 0 0) 0 100% / 14% 34% no-repeat, linear-gradient(#000 0 0) 18% 100% / 14% 58% no-repeat, linear-gradient(#000 0 0) 36% 100% / 14% 100% no-repeat, linear-gradient(#000 0 0) 54% 100% / 14% 72% no-repeat, linear-gradient(#000 0 0) 72% 100% / 14% 46% no-repeat, linear-gradient(#000 0 0) 90% 100% / 10% 24% no-repeat;
+  mask-composite: intersect, add, add, add, add, add; opacity: .85 }
+.login-arte::before { content: ""; position: absolute; inset: 12% 0 22% 0; background: linear-gradient(180deg, transparent, var(--flow, #C4D1FF) 60%, var(--dial, #F3F3F8)); -webkit-mask: var(--listras-v); mask: var(--listras-v); opacity: .55; pointer-events: none }
+.vazio-l::before { content: ""; display: block; width: 56px; height: 18px; margin-bottom: var(--e-2); background: linear-gradient(90deg, var(--flow, #C4D1FF), var(--afterglow, #F1C9F7)); -webkit-mask: var(--listras-v); mask: var(--listras-v) }
+
+/* ---------- Celular ---------- */
+@media (max-width: 760px) {
+  #nav > .til-ind { top: 0; left: 0; margin-top: 2px; width: 28px; border-radius: 0 0 2px 2px }
+  #nav a.on::after, #nav a.area.on::before { display: none !important }
+  #nav a.area.on { background: none !important }
+  #nav a.on > span { font-weight: 700 }
+  .subnav > .til-ind { top: auto; bottom: 3px; width: 18px; background: var(--acento-tinta); z-index: 3 }
+  .subnav a { min-height: 44px }
+  .seg button { min-height: 40px }
+  .hoje-fin .fig-l b { font-size: 24px }
+  .kpis b { font-size: 28px }
+  .cab.ola::before { top: 0; bottom: auto; width: 34%; height: 30px; opacity: .6 }
+  .delta { font-size: 11px; padding: 2px 5px }
+}
+@media (pointer: coarse) { .seg button { min-height: 44px } }
+
+/* ---------- Escuro: azul forte, pastéis só em gradiente ---------- */
+:root[data-theme="dark"] .grafico .faixa-hoje { opacity: .16 }
+:root[data-theme="dark"] .hoje-fin .fig-l small::before, :root[data-theme="dark"] .kpis small::before { background: var(--tinta) }
+:root[data-theme="dark"] .hoje-fin .fig-l:first-child small::before, :root[data-theme="dark"] .kpis > div:first-child small::before { background: var(--til) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .grafico .faixa-hoje { opacity: .16 } }
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .til-ind, #nav .subs a::before, .hoje-fin .fig-l small::before { transition: none !important }
+  .esqueleto::before, .esqueleto::after, .grafico .barra { animation: none !important }
+  .medida i { transition: none !important }
+}
