@@ -39,7 +39,10 @@ export function criarApp(db, { apiKey = process.env.API_KEY, wa = waNulo, hub = 
 
   // ---- Marca do Estúdio Piatã (pasta brand/, criada pela equipe de identidade) ----
   // /brand.css sempre responde (vazio se brand/tokens.css ainda não existir) para não gerar 404 no console.
-  app.get('/brand.css', (req, res) => {
+  app.get('/brand.css', (req, res) => { // reescreve url(./fonts) para /brand/fonts
+    res.type('text/css').set('Cache-Control', 'no-cache');
+    const f0 = BRAND + '/tokens.css';
+    if (fs.existsSync(f0)) return res.send(fs.readFileSync(f0, 'utf8').replaceAll('url("./', 'url("/brand/'));
     res.type('text/css').set('Cache-Control', 'no-cache');
     const f = BRAND + '/tokens.css';
     res.send(fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '/* brand/tokens.css ainda não existe — usando os tokens padrão de public/tokens.css */\n');

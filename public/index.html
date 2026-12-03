@@ -1,46 +1,40 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="marca-fixa">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4f5f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F3EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0E10" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<title>Carteira · SENTINEL</title>
-<link rel="preload" href="fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<title>Piatã</title>
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/brand/fonts/Archivo-Var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="/brand.css">
 <link rel="stylesheet" href="style.css">
-<script>try { const t = localStorage.tema; if (t) document.documentElement.dataset.tema = t; } catch {}</script>
+<script>try { const t = localStorage.tema; if (t) { document.documentElement.dataset.tema = t; document.documentElement.dataset.theme = t === 'escuro' ? 'dark' : 'light'; } } catch {}</script>
+<script src="app.js" defer></script>
+<script src="js/kanban.js" defer></script>
+<script src="js/carteira.js" defer></script>
+<script src="js/financeiro.js" defer></script>
+<script src="js/projetos.js" defer></script>
+<script src="js/comercial.js" defer></script>
+<script src="js/chat.js" defer></script>
+<script src="js/inicio.js" defer></script>
 </head>
 <body>
-<div id="login" class="login hidden">
-  <form onsubmit="entrar(event)">
-    <div class="marca marca-login"></div>
-    <h1>Entrar na carteira</h1>
-    <p>Use a chave de acesso definida no servidor (<code>API_KEY</code>).</p>
-    <label>Chave de acesso<input id="chave" type="password" autocomplete="current-password" required></label>
-    <button class="pri">Entrar</button>
-    <small class="plataforma">Plataforma SENTINEL</small>
-  </form>
+<div id="acesso" class="login hidden">
+  <form id="acesso-form" novalidate></form>
+  <div class="login-arte" aria-hidden="true"><img src="/brand/piata-simbolo.svg" alt=""></div>
 </div>
 <div id="app" class="hidden">
   <aside>
-    <a class="marca" href="#dashboard" aria-label="Início"></a>
-    <nav aria-label="Navegação principal">
-      <a data-v="hoje" data-i="hoje" href="#hoje">Cobrar hoje<span class="cont" id="cont-hoje"></span></a>
-      <a data-v="dashboard" data-i="painel" href="#dashboard">Painel</a>
-      <span class="sep" aria-hidden="true"></span>
-      <a data-v="clientes" data-i="clientes" href="#clientes">Clientes</a>
-      <a data-v="assinaturas" data-i="assinaturas" href="#assinaturas" class="extra">Contratos</a>
-      <a data-v="planos" data-i="planos" href="#planos" class="extra">Serviços</a>
-      <a data-v="faturas" data-i="faturas" href="#faturas">Faturas</a>
-      <span class="sep extra" aria-hidden="true"></span>
-      <a data-v="mensagens" data-i="mensagens" href="#mensagens" class="extra">Mensagens</a>
-      <a data-v="whatsapp" data-i="whatsapp" href="#whatsapp" class="extra">WhatsApp</a>
-      <a data-v="config" data-i="ajustes" href="#config" class="extra">Agência e régua</a>
-      <button id="mais" type="button" aria-expanded="false" aria-controls="folha-mais" onclick="alternarMais()">Mais</button>
-    </nav>
+    <a class="marca" href="#inicio" aria-label="Início"></a>
+    <nav id="nav" aria-label="Navegação principal"></nav>
     <div class="rodape">
-      <div id="wa-badge" class="wa-badge"></div>
+      <div id="eu-rodape"></div>
+      <div class="rodape-l"><div id="wa-badge" class="wa-badge"></div>
       <button type="button" class="tema" onclick="alternarTema()" aria-label="Alternar tema claro/escuro"></button>
+      <button type="button" class="tema" onclick="sair()" aria-label="Sair" title="Sair"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 8l-4 4 4 4M6 12h10"/></svg></button></div>
     </div>
   </aside>
   <main id="main" tabindex="-1"></main>
@@ -50,6 +44,5 @@
 <dialog id="conf" class="conf"><form method="dialog" id="conf-form"></form></dialog>
 <div id="menu" class="menu" role="menu" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
 </body>
 </html>
