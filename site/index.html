@@ -71,61 +71,6 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%}
 @media(min-width:960px){.hero-c{justify-content:center;padding-top:60px}.h-hero{max-width:none}.hero-logo{width:200px}.hero-p{max-width:46ch;font-size:1.15rem}}
 
 
-/* HERO X: strip reveal */
-.hx{background:var(--off)}
-.hx-grid{position:absolute;inset:0;display:flex;flex-direction:column;padding:84px 18px 20px;gap:18px}
-.hx-eb{color:#3a3c55;margin-bottom:10px}
-.hx-h{font:700 min(12.4vw,6.2vh,6.6rem)/.92 var(--fd);letter-spacing:-.045em}
-.hx-h .ln{position:relative;display:inline-block}
-.hx-h em{font-style:normal;color:var(--sync)}
-.hx-h .ln i{position:absolute;left:-4px;right:-4px;top:4%;bottom:-2%;transform-origin:100% 50%;transition:transform .8s var(--ease)}
-.hx-h .ln:nth-child(1) i{background:var(--deep);transition-delay:.75s}
-.hx-h .ln:nth-child(2) i{background:var(--sync);transition-delay:.87s}
-.hx-h .ln:nth-child(3) i{background:var(--mov);transition-delay:.99s}
-.hx-h .ln:nth-child(4) i{background:var(--flow);transition-delay:1.11s}
-.loaded .hx-h .ln i{transform:scaleX(0)}
-.hx-p{display:none;max-width:44ch;margin-top:18px;color:#2e3048;font-size:1.08rem}
-.hx-cta{display:flex;gap:10px;margin-top:14px}
-.hx-cta .btn-g{display:none}
-.hx-stage{position:relative;flex:1;min-height:0}
-.hx-layer{position:absolute;inset:0}
-.hx-layer.off{visibility:hidden}
-.hx-layer .desk,.hx-layer .brand{position:absolute;left:0;right:0;top:34px}
-.hx-layer .desk-b{min-height:0}
-.hx .hero-sc{display:none}.hx-ph{position:absolute;right:-4px;bottom:-8px;transform:scale(.5);transform-origin:100% 100%}
-.hx-ph .ph-s{min-height:420px}
-.hx-tag{position:absolute;top:0;left:0;display:flex;gap:4px;z-index:2}
-.hx-tag span{font:600 .72rem/1 var(--fi);letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;border-radius:999px;color:#4a4c63;background:var(--dial)}
-.hx-tag span.on{background:var(--deep);color:var(--off)}
-.brand{background:var(--deep);color:var(--off);border-radius:16px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.5)}
-.brand .desk-top{background:#15173a;color:#cfd3ee}.brand .desk-top i{background:#33365e}
-.br-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
-.br-g>div{border-radius:12px;padding:12px;background:#15173a}
-.br-g small{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#a9add0;margin-bottom:6px}
-.br-a{grid-column:1/-1;background:var(--sync)!important}.br-a small{color:#e3e8ff}
-.br-a b{font:700 1.15rem/1.1 var(--fd)}
-.chips{display:flex;gap:4px}.chips i{flex:1;height:26px;border-radius:5px}
-.br-t b{font:700 2.2rem/1 var(--fd)}
-.br-v p{font:600 .9rem/1.3 var(--fd)}
-.br-k{background:var(--flow)!important;color:var(--deep)}.br-k small{color:#2e3048}.br-k b{font:700 1rem/1.15 var(--fd)}
-.post-img{aspect-ratio:1;border-radius:16px;background:linear-gradient(180deg,var(--mov),var(--sync));display:flex;align-items:flex-end;padding:14px;color:#fff}
-.post-img b{font:700 1.8rem/.95 var(--fd)}
-.hx-strips{position:absolute;inset:0;z-index:20;pointer-events:none}
-.hx-strips i{position:absolute;left:0;width:100%;will-change:transform}
-@media(max-width:959px){.hx-layer .main .kan{display:none}.hx-layer .main{padding:10px;gap:8px}.hx-layer .chart{grid-column:1/3}.hx-layer .bars{min-height:70px}.hx-layer .kpi{padding:10px}.hx-layer .kpi strong{font-size:1.1rem}.br-k{display:none}}
-@media(max-height:760px) and (max-width:959px){.hx-layer .chart{display:none}}
-@media(min-width:960px){
- .hx-grid{flex-direction:row;align-items:center;padding:100px 5vw 50px;gap:4vw}
- .hx-copy{flex:0 0 40%}.hx .hero-sc{display:block}
- .hx-h{font-size:min(6.2vw,10vh)}
- .hx-p{display:block}.hx-cta .btn-g{display:inline-flex}.hx-cta{margin-top:26px}
- .hx-stage{flex:1;height:min(560px,72vh);align-self:center}
- .hx-layer .desk,.hx-layer .brand{right:70px;top:44px}
- .hx-ph{transform:scale(.72);right:0;bottom:-10px}.hx-layer .kpi strong{font-size:1.3rem;white-space:nowrap}
- .br-g{grid-template-columns:2fr 1fr 1fr;padding:16px;gap:12px}.br-a b{font-size:1.6rem}.br-g>div{padding:16px}
- .br-k b{font-size:1.25rem}.br-k{grid-column:1/-1}
-}
-@media(prefers-reduced-motion:reduce){#hero{height:auto}.hx{height:100svh}.hx-strips{display:none}.hx-h .ln i{display:none}}
 /* MANIFESTO */
 #mani{height:150vh;background:var(--deep);color:var(--off)}
 .mani-c{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:90px 22px 30px}
@@ -329,58 +274,16 @@ footer nav a:hover{color:var(--sync)}
 
 <main id="main">
 <section id="hero" class="scene hero" aria-labelledby="h1">
- <div class="stick hx">
-  <div class="hx-grid">
-   <div class="hx-copy">
-    <p class="eyebrow hx-eb">Estúdio de estratégia e sistemas</p>
-    <h1 class="hx-h" id="h1"><span class="ln">Marca que<i></i></span> <span class="ln">vende.<i></i></span> <span class="ln"><em>Sistema</em><i></i></span> <span class="ln"><em>que roda.</em><i></i></span></h1>
-    <p class="hx-p">Marketing de estratégia e software sob medida no mesmo estúdio. Quem pensa a sua marca constrói o sistema que segura as vendas.</p>
-    <div class="hx-cta"><a class="btn btn-p" href="#contato">Falar no WhatsApp <span class="ar"></span></a><a class="btn btn-g" href="#frentes">Ver as duas frentes</a></div>
-   </div>
-   <div class="hx-stage">
-    <div class="hx-tag" aria-hidden="true"><span class="on" id="tag-s">Sistema</span><span id="tag-m">Marca</span></div>
-    <div class="hx-layer" id="lay-s">
-     <div class="desk" role="img" aria-label="Tela ilustrativa do ERP Piatã com indicadores e gráfico de receita">
-      <div class="desk-top"><i></i><i></i><i></i><span>erp.piata · Visão geral</span><span class="lbl">exemplo</span></div>
-      <div class="desk-b">
-       <div class="side"><b class="on">Visão geral</b><b>Pedidos</b><b>Financeiro</b><b>Cobrança</b><b>Clientes</b></div>
-       <div class="main">
-        <div class="kpi"><small>Receita do mês</small><strong>R$ 84k</strong><em>+12%</em></div>
-        <div class="kpi"><small>Pedidos</small><strong>312</strong><em>+8%</em></div>
-        <div class="kpi"><small>Inadimplência</small><strong>3,1%</strong><em>−1,4</em></div>
-        <div class="kpi"><small>Tempo médio</small><strong>2,4d</strong><em>−0,6</em></div>
-        <div class="chart"><small>Receita por mês · R$ mil · exemplo</small><div class="bars"><div style="height:58%"></div><div style="height:72%"></div><div style="height:64%"></div><div style="height:86%"></div><div style="height:100%"></div></div></div>
-        <div class="kan"><small>A fazer</small><span>Emitir NF lote 14</span><small>Feito</small><span style="border-color:#2a9d55">Cobrança enviada · 18 clientes</span></div>
-       </div>
-      </div>
-     </div>
-     <div class="phone hx-ph" aria-hidden="true"><div class="ph-s">
-      <div class="hd">Hoje <span class="lbl">exemplo</span></div>
-      <div class="ph-big"><small>Recebido hoje</small><strong>R$ 9,8k</strong></div>
-      <div class="msg"><b>Cobrança · WhatsApp <i>pago</i></b>Lembrete enviado 3 dias antes.</div>
-      <div class="msg"><b>Pedido #2291 <i>separado</i></b>Cliente avisado.</div>
-     </div></div>
-    </div>
-    <div class="hx-layer off" id="lay-m" aria-hidden="true">
-     <div class="brand">
-      <div class="desk-top"><i></i><i></i><i></i><span>marca · Plataforma</span><span class="lbl">exemplo</span></div>
-      <div class="br-g">
-       <div class="br-a"><small>Posicionamento</small><b>A conta fecha no fim do mês. E a marca explica por quê.</b></div>
-       <div class="br-c"><small>Cores</small><div class="chips"><i style="background:#0A0B1E"></i><i style="background:#13217A"></i><i style="background:#3355FF"></i><i style="background:#C4D1FF"></i><i style="background:#F1C9F7"></i></div></div>
-       <div class="br-t"><small>Tipografia</small><b>Aa</b></div>
-       <div class="br-v"><small>Tom de voz</small><p>direto · concreto · próximo</p></div>
-       <div class="br-k"><small>Campanha</small><b>“Do pedido ao caixa, sem planilha.”</b></div>
-      </div>
-     </div>
-     <div class="phone hx-ph"><div class="ph-s post">
-      <div class="hd">Post <span class="lbl">exemplo</span></div>
-      <div class="post-img"><b>Marca que vende.</b></div>
-      <div class="msg"><b>Campanha · semana 2</b>Peças para feed, stories e mídia.</div>
-     </div></div>
-    </div>
-   </div>
+ <div class="stick">
+  <canvas class="fx" id="cv-hero" aria-hidden="true"></canvas>
+  <div class="hero-c" id="hero-c">
+   <svg class="hero-logo" viewBox="-1 -876 3026 1156" role="img" aria-label="Estúdio Piatã"><path fill="currentColor" d="M108 240V-463H39V-600H181V-505H223Q253 -557 306.0 -584.5Q359 -612 433 -612Q524 -612 587.5 -573.5Q651 -535 684.5 -465.0Q718 -395 718 -300Q718 -205 685.5 -134.5Q653 -64 591.5 -26.0Q530 12 444 12Q376 12 325.5 -14.5Q275 -41 248 -90H244V240ZM409 -105Q493 -105 537.5 -157.0Q582 -209 582 -300Q582 -391 537.5 -443.0Q493 -495 409 -495Q334 -495 289.0 -452.0Q244 -409 244 -336V-264Q244 -191 289.0 -148.0Q334 -105 409 -105ZM872 0V-600H1008V0ZM1380 11Q1277 11 1217.5 -40.0Q1158 -91 1158 -174Q1158 -261 1218.0 -309.0Q1278 -357 1390 -357H1580V-382Q1580 -502 1444 -502Q1329 -502 1306 -419H1170Q1187 -512 1258.5 -562.0Q1330 -612 1445 -612Q1574 -612 1642.0 -552.5Q1710 -493 1710 -380V-137H1775V0H1634V-95H1592Q1561 -45 1508.0 -17.0Q1455 11 1380 11ZM1400 -95Q1451 -95 1492.0 -115.0Q1533 -135 1556.5 -168.5Q1580 -202 1580 -243V-262H1397Q1287 -262 1287 -180Q1287 -140 1317.0 -117.5Q1347 -95 1400 -95ZM2090 0Q2035 0 2004.5 -28.0Q1974 -56 1974 -113V-494H1866V-600H1975V-780H2109V-600H2258V-494H2110V-107H2273V0ZM2590 11Q2487 11 2427.5 -40.0Q2368 -91 2368 -174Q2368 -261 2428.0 -309.0Q2488 -357 2600 -357H2790V-382Q2790 -502 2654 -502Q2539 -502 2516 -419H2380Q2397 -512 2468.5 -562.0Q2540 -612 2655 -612Q2784 -612 2852.0 -552.5Q2920 -493 2920 -380V-137H2985V0H2844V-95H2802Q2771 -45 2718.0 -17.0Q2665 11 2590 11ZM2610 -95Q2661 -95 2702.0 -115.0Q2743 -135 2766.5 -168.5Q2790 -202 2790 -243V-262H2607Q2497 -262 2497 -180Q2497 -140 2527.0 -117.5Q2557 -95 2610 -95ZM872 -700V-836H1008V-700Z"/><path class="lt" id="logo-til" d="M2428 -700V-836H2925V-700Z"/></svg>
+   <div class="push hero-push" aria-hidden="true"></div>
+   <p class="eyebrow hero-eb">Estúdio de estratégia e sistemas</p>
+   <h1 class="h-hero" id="h1"><span class="ln"><span>Marca que</span></span><span class="ln"><span>vende.</span></span><span class="ln"><span><em>Sistema</em></span></span><span class="ln"><span><em>que roda.</em></span></span></h1>
+   <p class="hero-p">Marketing de estratégia e software sob medida no mesmo estúdio. Quem pensa a sua marca senta na mesma mesa de quem constrói o sistema que segura as vendas.</p>
+   <div class="hero-cta"><a class="btn btn-p" href="#contato">Falar no WhatsApp <span class="ar"></span></a><a class="btn btn-g" href="#frentes">Ver as duas frentes</a></div>
   </div>
-  <div class="hx-strips" id="hx-strips" aria-hidden="true"></div>
   <span class="hero-sc" aria-hidden="true">Role</span>
  </div>
 </section>
@@ -590,6 +493,8 @@ function steps(s,t,p,opt){const {ctx,w,h,dpr}=s;ctx.setTransform(dpr,0,0,dpr,0,0
   // pinstripes flow
   ctx.save();ctx.translate(0,(t*.012*(i%2?1:-1))%5);ctx.fillStyle=s.pat;ctx.globalAlpha=.55+.35*d;ctx.fillRect(x,top-5,ww,h-top+10);ctx.restore();
  }}
+const hero=scene('cv-hero',(s,t)=>{const p=RM?0:prog($('#hero'));steps(s,t,clamp((p-.25)/.7),{});
+ const hc=$('#hero-c');if(!RM){hc.style.opacity=1-clamp((p-.35)/.35);hc.style.transform=`translateY(${-p*80}px) scale(${1-p*.06})`}});
 const cta=scene('cv-cta',(s,t)=>{const p=RM?1:prog($('#contato'));steps(s,t,0,{cta:1});s.ctx.globalAlpha=1;
  // columns rise into place as you arrive
  if(!RM){const k=ease(clamp(p*1.6));s.cv.style.transform=`translateY(${(1-k)*60}%)`}});
@@ -621,27 +526,6 @@ scene('cv-bands',(s,t)=>{const {ctx,w,h,dpr}=s;ctx.setTransform(dpr,0,0,dpr,0,0)
    ctx.fillRect(x,r*rh+3,len,rh-6);x+=len+gap}}
  ctx.fillStyle=s.pat;ctx.fillRect(0,0,w,h)});
 
-// ---------- HERO strip engine ----------
-const HX={els:[],t0:performance.now(),swapped:false,
- build(){const box=$('#hx-strips');box.innerHTML='';this.els=[];sd=21;
-  const pal=[C.deep,C.mov,C.sync,C.flow,C.deep,C.sync,C.mov,C.flow,C.deep,C.sync,C.glow,C.mov];
-  let y=0;const n=W<700?22:28;const hs=[];for(let i=0;i<n;i++)hs.push(.5+rnd()*1.6);const tot=hs.reduce((a,b)=>a+b,0);
-  hs.forEach((h,i)=>{const e=document.createElement('i');const hh=h/tot*100;e.style.top=y+'%';e.style.height=(hh+.15)+'%';
-   e.style.background=pal[Math.floor(rnd()*pal.length)];box.appendChild(e);
-   this.els.push({e,yc:(y+hh/2)/100,d:Math.abs(i-n*.35)/n*520+rnd()*260,o:rnd(),side:i%2,len:.55+rnd()*.45});y+=hh});
- },
- upd(t){const it=t-this.t0;const p=prog($('#hero'));const q=clamp((p-.18)/.6);
-  const ny=ptr.act?ptr.y:-9;
-  for(const s of this.els){let k,org;
-   const li=clamp((it-120-s.d)/720);
-   if(li<1){const e=ease(li);k=1-e;org=s.side?'100%':'0%';
-    // varied lengths mid-flight
-    k=k*(1-(1-s.len)*Math.sin(Math.PI*li));}
-   else{const x=clamp(q*1.35-s.o*.35);const e=x<.5?ease(x*2):ease((1-x)*2);k=e*(x<.5?lerp(s.len,1,x*2):lerp(s.len,1,(1-x)*2));org=x<.5?(s.side?'100%':'0%'):(s.side?'0%':'100%')}
-   const nud=Math.exp(-Math.pow((s.yc-ny)*9,2))*(s.side?-1:1)*W*.04*Math.min(1,k*4);
-   s.e.style.transformOrigin=org+' 50%';s.e.style.transform=`translateX(${nud.toFixed(1)}px) scaleX(${k.toFixed(4)})`}
-  const sw=q>.5;if(sw!==this.swapped){this.swapped=sw;$('#lay-s').classList.toggle('off',sw);$('#lay-m').classList.toggle('off',!sw);$('#lay-s').setAttribute('aria-hidden',sw);$('#lay-m').setAttribute('aria-hidden',!sw);$('#tag-s').classList.toggle('on',!sw);$('#tag-m').classList.toggle('on',sw)}
- }};
 // ---------- DOM motion ----------
 // kinetic manifesto words
 const mt=$('#mani-t');const hl=(mt.dataset.hl||'').split(',');
@@ -679,9 +563,7 @@ function frame(t){ptr.x+= (ptr.tx-ptr.x)*.08;ptr.y+=(ptr.ty-ptr.y)*.08;
   // cursor
   if(cur){cx+=(mx-cx)*.22;cy+=(my-cy)*.22;cur.style.transform=`translate(${cx-15}px,${cy-4}px)`}
  }
-  if(heroVis)HX.upd(t);
  requestAnimationFrame(frame)}
-let heroVis=true;new IntersectionObserver(e=>heroVis=e[0].isIntersecting).observe($('#hero'));
 
 // cursor + magnetic
 let cur=null,cx=0,cy=0,mx=0,my=0;
@@ -693,7 +575,7 @@ const mag=$('#mag');if(!RM&&mag){const b=mag.firstElementChild;
  mag.addEventListener('pointerleave',()=>{b.style.transition='transform .6s cubic-bezier(.2,.8,.1,1)';b.style.transform='';setTimeout(()=>b.style.transition='',600)});
  mag.style.padding='30px';mag.style.margin='-30px'}
 
-HX.build();addEventListener('resize',()=>{W=innerWidth;HX.build();H=innerHeight;scenes.forEach(s=>s.resize())});
+addEventListener('resize',()=>{W=innerWidth;H=innerHeight;scenes.forEach(s=>s.resize())});
 if(RM){strips.forEach(s=>s.style.setProperty('--k',1));for(const s of scenes)s.draw(s,0);tilUpd();pushUpd(1);addEventListener('scroll',tilUpd,{passive:true});addEventListener('resize',()=>scenes.forEach(s=>s.draw(s,0)))}
 else requestAnimationFrame(frame);
 requestAnimationFrame(()=>document.body.classList.add('loaded'));
