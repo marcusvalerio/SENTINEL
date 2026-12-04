@@ -7,9 +7,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PUBLIC_API_CATALOG } from '../api-catalog.mjs';
 import { getDecryptedConnectionConfig } from '../garimpo-system.mjs';
+import { DATA_DIR } from '../paths.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const AUDIT_REPORT_PATH = path.resolve(__dirname, '..', '..', 'data', 'api-audit-report.json');
+const AUDIT_REPORT_PATH = path.join(DATA_DIR, 'api-audit-report.json');
 const UA = 'ZapFlowOS/1.0 Consulta (+https://zapflow.local)';
 
 let _auditCache = { mtimeMs: 0, byId: new Map(), summary: null, checkedAt: null };

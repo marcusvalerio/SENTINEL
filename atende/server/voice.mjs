@@ -3,9 +3,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { getSetting, uid } from './db.mjs';
+import { DATA_DIR } from './paths.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const AUDIO_DIR = path.resolve(__dirname, '..', 'data', 'audio');
+export const AUDIO_DIR = path.join(DATA_DIR, 'audio');
 fs.mkdirSync(AUDIO_DIR, { recursive: true });
 
 export const BUILTIN_VOICES = [

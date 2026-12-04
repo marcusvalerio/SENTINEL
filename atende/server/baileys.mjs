@@ -7,6 +7,7 @@ import QRCode from 'qrcode';
 import { handleInboundMessage, recordOutgoingFromPhone } from './inbound.mjs';
 import { transcribeAudio } from './transcribe.mjs';
 import { db } from './db.mjs';
+import { DATA_DIR } from './paths.mjs';
 
 // Conversa @lid sem o número real (senderPn): o contato fica com os dígitos do LID e a resposta
 // tem que ir para o JID @lid, não para "<dígitos>@s.whatsapp.net" (que é outro número ou nenhum).
@@ -26,8 +27,8 @@ export function jidForPhone(phone) {
 }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const AUTH_DIR = path.resolve(__dirname, '..', 'data', 'baileys-auth');
-const MEDIA_DIR = path.resolve(__dirname, '..', 'data', 'media'); // servido em /api/media
+const AUTH_DIR = path.join(DATA_DIR, 'baileys-auth');
+const MEDIA_DIR = path.join(DATA_DIR, 'media'); // servido em /api/media
 
 const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 const EXT = { 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' };
