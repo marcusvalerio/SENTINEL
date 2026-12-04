@@ -6,7 +6,7 @@ if (fs.existsSync('.env')) for (const l of fs.readFileSync('.env', 'utf8').split
 process.env.TZ ||= 'America/Sao_Paulo';
 
 const cron = (await import('node-cron')).default;
-const { openDb, getConfig } = await import('./db.js');
+const { openDb, getConfig, podarAtividades } = await import('./db.js');
 const { criarApp } = await import('./app.js');
 const { rodarCobranca } = await import('./cobranca.js');
 const { gerarRecorrencias } = await import('./financeiro.js');
@@ -21,7 +21,7 @@ function reagendar() {
   tarefa?.stop();
   const [h, m] = (getConfig(db, 'horario_envio') || '09:00').split(':').map(Number);
   tarefa = cron.schedule(`${m} ${h} * * *`, async () => {
-    gerarRecorrencias(db);
+    gerarRecorrencias(db); podarAtividades(db);
     if (W.statusWhatsApp().status !== 'conectado') return console.warn('[cobrança] WhatsApp desconectado — envio do dia não realizado');
     const r = await rodarCobranca(db, W.enviarMensagem);
     console.log('[cobrança]', r);

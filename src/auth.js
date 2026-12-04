@@ -24,10 +24,12 @@ function iguais(a, b) {
 }
 
 // ---------- Sessões ----------
-export function criarSessao(db, usuarioId) {
+export const shaToken = sha;
+export function criarSessao(db, usuarioId, req) {
   const token = crypto.randomBytes(32).toString('base64url');
   const expira = new Date(Date.now() + DIAS_SESSAO * 864e5).toISOString();
-  db.prepare('INSERT INTO sessoes (token_hash, usuario_id, expira_em) VALUES (?,?,?)').run(sha(token), usuarioId, expira);
+  db.prepare('INSERT INTO sessoes (token_hash, usuario_id, expira_em, ultimo_uso, user_agent, ip) VALUES (?,?,?,?,?,?)')
+    .run(sha(token), usuarioId, expira, new Date().toISOString(), String(req?.get?.('user-agent') || '').slice(0, 300) || null, req?.ip || null);
   db.prepare(`DELETE FROM sessoes WHERE expira_em < ?`).run(new Date().toISOString());
   return token;
 }
@@ -49,7 +51,7 @@ export function gravarCookie(req, res, token) {
 
 /** Usuário completo (sem hash) com setores. */
 export function carregarUsuario(db, id) {
-  const u = db.prepare('SELECT id, nome, email, papel, cargo, ativo, criado_em FROM usuarios WHERE id=?').get(id);
+  const u = db.prepare('SELECT id, nome, email, papel, cargo, telefone, ativo, senha_provisoria, provisoria_expira, totp_ativo, criado_em FROM usuarios WHERE id=?').get(id);
   if (!u) return null;
   u.setores = db.prepare('SELECT s.id, s.nome, s.slug FROM setores s JOIN usuario_setores us ON us.setor_id=s.id WHERE us.usuario_id=? ORDER BY s.nome').all(id);
   u.permissoes = permissoes(u);
@@ -80,7 +82,8 @@ export const exigir = (area) => (req, res, next) => (pode(req.user, area) ? next
  * Requisições que alteram dados via cookie precisam de content-type JSON (bloqueia CSRF por formulário).
  */
 export function autenticar(db, apiKey) {
-  const porToken = db.prepare(`SELECT usuario_id FROM sessoes s JOIN usuarios u ON u.id=s.usuario_id WHERE s.token_hash=? AND s.expira_em > ? AND u.ativo=1`);
+  const porToken = db.prepare(`SELECT usuario_id, ultimo_uso FROM sessoes s JOIN usuarios u ON u.id=s.usuario_id WHERE s.token_hash=? AND s.expira_em > ? AND u.ativo=1`);
+  const tocar = db.prepare('UPDATE sessoes SET ultimo_uso=? WHERE token_hash=?');
   return (req, res, next) => {
     const chave = req.get('x-api-key');
     if (apiKey && chave && iguais(chave, apiKey)) { req.user = INTEGRACAO; return next(); }
@@ -91,6 +94,10 @@ export function autenticar(db, apiKey) {
       return res.status(415).json({ erro: 'Envie application/json' });
     req.user = carregarUsuario(db, s.usuario_id);
     req.token = token;
+    const agora = new Date();
+    if (!s.ultimo_uso || agora - new Date(s.ultimo_uso) > 60e3) tocar.run(agora.toISOString(), sha(token));
+    // senha provisória: sessão limitada até criar a senha definitiva
+    if (req.user.senha_provisoria) return res.status(403).json({ erro: 'Crie sua senha para continuar', trocar_senha: true });
     next();
   };
 }
@@ -101,12 +108,3 @@ export function sessaoDe(db, token) {
   return s ? carregarUsuario(db, s.usuario_id) : null;
 }
 
-// ---------- Limite simples de tentativas de login ----------
-const tentativas = new Map();
-export function limiteLogin(chave) {
-  const agora = Date.now(); const t = tentativas.get(chave) || { n: 0, desde: agora };
-  if (agora - t.desde > 15 * 60e3) { t.n = 0; t.desde = agora; }
-  t.n++; tentativas.set(chave, t);
-  return t.n <= 10;
-}
-export function zerarLimite(chave) { tentativas.delete(chave); }

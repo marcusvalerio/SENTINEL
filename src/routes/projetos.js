@@ -1,4 +1,5 @@
 import express from 'express';
+import { registrar } from '../seguranca.js';
 import { tx } from '../db.js';
 import { h, txt, data, opcao, id, idOpc, bool, numero, ErroEntrada } from '../valida.js';
 
@@ -30,7 +31,10 @@ export function rotasProjetos(db) {
     if (st && st !== 'todos') opcao(st, STATUS);
     res.json(db.prepare(`${LISTA} WHERE ${st && st !== 'todos' ? 'p.status=?' : `p.status<>'concluido'`} ORDER BY CASE WHEN p.prazo IS NULL THEN 1 ELSE 0 END, p.prazo, p.nome`).all(...(st && st !== 'todos' ? [st] : [])));
   }));
-  r.post('/projetos', h((req, res) => res.status(201).json({ id: tx(db, () => criarProjeto(db, req.body || {}, req.user.id || null)) })));
+  r.post('/projetos', h((req, res) => {
+    const pid = tx(db, () => criarProjeto(db, req.body || {}, req.user.id || null));
+    registrar(db, req, 'projeto_criado', 'projeto', pid, req.body.nome); res.status(201).json({ id: pid });
+  }));
   r.put('/projetos/:id', h((req, res) => {
     const p = projeto(id(req.params.id)); const b = { ...p, ...req.body };
     db.prepare('UPDATE projetos SET nome=?, cliente_id=?, descricao=?, status=?, prazo=?, responsavel_id=?, setor_id=? WHERE id=?').run(
@@ -40,7 +44,8 @@ export function rotasProjetos(db) {
   }));
   r.delete('/projetos/:id', h((req, res) => {
     if (req.user.papel !== 'admin') throw new ErroEntrada('Só admin exclui projetos', 403);
-    db.prepare('DELETE FROM projetos WHERE id=?').run(id(req.params.id)); res.json({ ok: true });
+    const n = db.prepare('SELECT nome n FROM projetos WHERE id=?').get(id(req.params.id))?.n;
+    db.prepare('DELETE FROM projetos WHERE id=?').run(id(req.params.id)); if (n) registrar(db, req, 'projeto_excluido', 'projeto', req.params.id, n); res.json({ ok: true });
   }));
 
   /** Quadro completo do projeto: colunas + cartões (com responsáveis e progresso do checklist). */
@@ -99,6 +104,7 @@ export function rotasProjetos(db) {
         p.id, col.id, txt(b.titulo, { obrig: true, max: 200, nome: 'Título' }), txt(b.descricao, { max: 8000 }), data(b.prazo, { nome: 'Prazo' }), etiquetas(b.etiquetas), ordem, req.user.id || null).lastInsertRowid);
       definirResp(n, b.responsaveis); return n;
     });
+    registrar(db, req, 'cartao_criado', 'cartao', cid, `${b.titulo} · ${p.nome}`);
     res.status(201).json({ id: cid });
   }));
   r.get('/cartoes/:id', h((req, res) => {
@@ -130,6 +136,10 @@ export function rotasProjetos(db) {
       irmaos.forEach((cid, i) => db.prepare('UPDATE cartoes SET ordem=?, coluna_id=? WHERE id=?').run(i + 1, col.id, cid));
       toque(c.id);
     });
+    if (col.id !== c.coluna_id) {
+      const ultima = db.prepare('SELECT id FROM colunas WHERE projeto_id=? ORDER BY ordem DESC LIMIT 1').get(c.projeto_id)?.id === col.id;
+      registrar(db, req, ultima ? 'cartao_concluido' : 'cartao_movido', 'cartao', c.id, `${c.titulo} → ${col.nome}`);
+    }
     res.json({ ok: true, coluna: col.nome });
   }));
   r.delete('/cartoes/:id', h((req, res) => { db.prepare('DELETE FROM cartoes WHERE id=?').run(cartao(id(req.params.id)).id); res.json({ ok: true }); }));

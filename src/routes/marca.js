@@ -1,4 +1,5 @@
 import express from 'express';
+import { registrar } from '../seguranca.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -25,6 +26,7 @@ export function rotasMarca(db) {
     if (!m && criar) m = db.prepare(`SELECT * FROM marcas WHERE id=?`).get(db.prepare(`INSERT INTO marcas (${col}) VALUES (?)`).run(val).lastInsertRowid);
     return { p, m };
   }
+  const donoMarca = (pid) => db.prepare('SELECT COALESCE(c.nome, p.nome) n FROM projetos p LEFT JOIN clientes c ON c.id=p.cliente_id WHERE p.id=?').get(id(pid))?.n;
   const arquivos = (mid) => db.prepare(`SELECT a.id, a.tipo, a.nome, a.mime, a.tamanho, a.criado_em, u.nome enviado_por_nome
     FROM marca_arquivos a LEFT JOIN usuarios u ON u.id=a.enviado_por WHERE a.marca_id=? ORDER BY a.tipo, a.id`).all(mid);
 
@@ -37,6 +39,7 @@ export function rotasMarca(db) {
     const { m } = marcaDoProjeto(id(req.params.id), true); const b = req.body || {};
     const v = CAMPOS.map((c) => txt(b[c] ?? m[c], { max: c === 'sobre' || c === 'observacoes' ? 6000 : 600, nome: c }));
     db.prepare(`UPDATE marcas SET ${CAMPOS.map((c) => c + '=?').join(', ')}, atualizado_em=datetime('now','localtime') WHERE id=?`).run(...v, m.id);
+    registrar(db, req, 'marca_editada', 'marca', m.id, donoMarca(req.params.id));
     res.json({ ok: true });
   }));
 
@@ -54,6 +57,7 @@ export function rotasMarca(db) {
     fs.writeFileSync(path.join(PASTA, arquivo), bin);
     const aid = Number(db.prepare('INSERT INTO marca_arquivos (marca_id, tipo, nome, mime, tamanho, arquivo, enviado_por) VALUES (?,?,?,?,?,?,?)')
       .run(m.id, tipo, nome, mime, bin.length, arquivo, req.user.id || null).lastInsertRowid);
+    registrar(db, req, 'marca_arquivo', 'marca', m.id, `${nome} · ${donoMarca(req.params.id)}`);
     res.status(201).json({ id: aid, tipo });
   }));
 

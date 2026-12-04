@@ -1,4 +1,5 @@
 import express from 'express';
+import { registrar } from '../seguranca.js';
 import { exigir } from '../auth.js';
 import { tx, getConfig } from '../db.js';
 import { hoje, normalizarTelefone, primeiroVencimento, brl, dataBR } from '../util.js';
@@ -7,6 +8,7 @@ import { criarProjeto } from './projetos.js';
 import { h, txt, numero, data, opcao, id, idOpc, bool, ErroEntrada } from '../valida.js';
 
 export const ETAPAS = ['novo', 'contato', 'proposta', 'negociacao', 'ganho', 'perdido'];
+const ROTULO_ETAPA = { novo: 'Novo', contato: 'Contato', proposta: 'Proposta enviada', negociacao: 'Negociação', ganho: 'Ganho', perdido: 'Perdido' };
 const STATUS_PROP = ['rascunho', 'enviada', 'ganha', 'perdida'];
 const r2 = (v) => Math.round(v * 100) / 100;
 
@@ -102,8 +104,9 @@ export function rotasComercial(db) {
     const b = req.body || {};
     const etapa = opcao(b.etapa, ETAPAS, { padrao: 'novo', nome: 'Etapa' });
     const ordem = db.prepare('SELECT COALESCE(MIN(ordem),1)-1 o FROM leads WHERE etapa=?').get(etapa).o;
-    res.status(201).json({ id: Number(db.prepare('INSERT INTO leads (nome, contato, telefone, email, segmento, origem, valor_estimado, responsavel_id, observacoes, etapa, ordem) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-      .run(...camposLead({ responsavel_id: req.user.id || null, ...b }), etapa, ordem).lastInsertRowid) });
+    const lid = Number(db.prepare('INSERT INTO leads (nome, contato, telefone, email, segmento, origem, valor_estimado, responsavel_id, observacoes, etapa, ordem) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+      .run(...camposLead({ responsavel_id: req.user.id || null, ...b }), etapa, ordem).lastInsertRowid);
+    registrar(db, req, 'lead_criado', 'lead', lid, b.nome); res.status(201).json({ id: lid });
   }));
   r.get('/leads/:id', h((req, res) => {
     const l = db.prepare('SELECT l.*, u.nome responsavel_nome FROM leads l LEFT JOIN usuarios u ON u.id=l.responsavel_id WHERE l.id=?').get(id(req.params.id));
@@ -128,6 +131,7 @@ export function rotasComercial(db) {
       ids.forEach((lid, i) => db.prepare('UPDATE leads SET ordem=? WHERE id=?').run(i + 1, lid));
       db.prepare(`UPDATE leads SET etapa=?, motivo_perda=?, atualizado_em=datetime('now','localtime') WHERE id=?`).run(etapa, etapa === 'perdido' ? txt(req.body?.motivo_perda, { max: 300 }) : null, l.id);
     });
+    if (etapa !== l.etapa) registrar(db, req, 'lead_movido', 'lead', l.id, `${l.nome} → ${ROTULO_ETAPA[etapa]}`);
     res.json({ ok: true });
   }));
   r.delete('/leads/:id', h((req, res) => { db.prepare('DELETE FROM leads WHERE id=?').run(id(req.params.id)); res.json({ ok: true }); }));
@@ -160,6 +164,7 @@ export function rotasComercial(db) {
         lead.id, txt(b.titulo, { obrig: true, max: 160, nome: 'Título' }), data(b.validade, { nome: 'Validade' }), txt(b.observacoes, { max: 4000 }), req.user.id || null).lastInsertRowid);
       salvarItens(n, b.itens); return n;
     });
+    registrar(db, req, 'proposta_criada', 'proposta', pid, `${b.titulo} · ${lead.nome}`);
     res.status(201).json({ id: pid });
   }));
   r.put('/propostas/:id', h((req, res) => {
@@ -177,6 +182,7 @@ export function rotasComercial(db) {
     const st = opcao(req.body?.status, ['rascunho', 'enviada', 'perdida'], { nome: 'Status' }); // "ganha" só pela conversão
     if (p.convertida_em) throw new ErroEntrada('Proposta já convertida', 409);
     db.prepare('UPDATE propostas SET status=? WHERE id=?').run(st, p.id);
+    if (st !== p.status && st !== 'rascunho') registrar(db, req, st === 'enviada' ? 'proposta_enviada' : 'proposta_perdida', 'proposta', p.id, p.titulo);
     if (st === 'enviada') db.prepare(`UPDATE leads SET etapa='proposta', atualizado_em=datetime('now','localtime') WHERE id=? AND etapa IN ('novo','contato')`).run(p.lead_id);
     res.json({ ok: true });
   }));
@@ -187,7 +193,11 @@ export function rotasComercial(db) {
     const tel = normalizarTelefone(lead.telefone);
     res.json({ texto, telefone: tel, link: tel ? `https://wa.me/${tel}?text=${encodeURIComponent(texto)}` : null });
   }));
-  r.post('/propostas/:id/converter', h((req, res) => res.status(201).json(converterProposta(db, id(req.params.id), req.body || {}, req.user.id || null))));
+  r.post('/propostas/:id/converter', h((req, res) => {
+    const out = converterProposta(db, id(req.params.id), req.body || {}, req.user.id || null);
+    registrar(db, req, 'proposta_ganha', 'proposta', req.params.id, db.prepare('SELECT titulo n FROM propostas WHERE id=?').get(req.params.id)?.n);
+    res.status(201).json(out);
+  }));
   r.delete('/propostas/:id', h((req, res) => { db.prepare('DELETE FROM propostas WHERE id=? AND convertida_em IS NULL').run(id(req.params.id)); res.json({ ok: true }); }));
   return r;
 }

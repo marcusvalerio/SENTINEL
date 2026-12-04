@@ -1,4 +1,5 @@
 import express from 'express';
+import { registrar } from '../seguranca.js';
 import { tx } from '../db.js';
 import { getConfig, setConfig } from '../db.js';
 import { normalizarTelefone, primeiroVencimento, parseCSV, hoje, diffDias } from '../util.js';
@@ -18,6 +19,7 @@ const linkWhats = (tel, texto) => `https://wa.me/${tel}?text=${encodeURIComponen
 
 export function criarApi(db, wa) {
   const r = express.Router();
+  const resumoFatura = (fid) => { const f = db.prepare('SELECT f.descricao, f.valor, c.nome FROM faturas f JOIN clientes c ON c.id=f.cliente_id WHERE f.id=?').get(fid); return f && `${f.nome} · ${f.descricao} · R$ ${Number(f.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`; };
   const erro = (res, status, msg) => res.status(status).json({ erro: msg });
   const num = (v) => (v === '' || v == null ? null : Number(String(v).replace(',', '.')));
 
@@ -82,9 +84,9 @@ export function criarApi(db, wa) {
     if (id) { db.prepare('UPDATE clientes SET nome=?, telefone=?, email=?, documento=?, observacoes=?, ativo=?, contato=?, segmento=?, tags=? WHERE id=?').run(...v, id); return Number(id); }
     return Number(db.prepare('INSERT INTO clientes (nome, telefone, email, documento, observacoes, ativo, contato, segmento, tags) VALUES (?,?,?,?,?,?,?,?,?)').run(...v).lastInsertRowid);
   };
-  r.post('/clientes', (req, res) => { try { res.status(201).json({ id: salvarCliente(req.body) }); } catch (e) { erro(res, 400, e.message); } });
-  r.put('/clientes/:id', (req, res) => { try { res.json({ id: salvarCliente(req.body, req.params.id) }); } catch (e) { erro(res, 400, e.message); } });
-  r.delete('/clientes/:id', (req, res) => { db.prepare('DELETE FROM clientes WHERE id=?').run(req.params.id); res.json({ ok: true }); });
+  r.post('/clientes', (req, res) => { try { const cid = salvarCliente(req.body); registrar(db, req, 'cliente_criado', 'cliente', cid, req.body.nome); res.status(201).json({ id: cid }); } catch (e) { erro(res, 400, e.message); } });
+  r.put('/clientes/:id', (req, res) => { try { const cid = salvarCliente(req.body, req.params.id); registrar(db, req, 'cliente_editado', 'cliente', cid, req.body.nome); res.json({ id: cid }); } catch (e) { erro(res, 400, e.message); } });
+  r.delete('/clientes/:id', (req, res) => { const n = db.prepare('SELECT nome n FROM clientes WHERE id=?').get(req.params.id)?.n; db.prepare('DELETE FROM clientes WHERE id=?').run(req.params.id); if (n) registrar(db, req, 'cliente_excluido', 'cliente', req.params.id, n); res.json({ ok: true }); });
 
   /**
    * Importação em lote (CSV ou JSON). Aceita colunas:
@@ -167,6 +169,7 @@ export function criarApi(db, wa) {
       .run(b.cliente_id, b.plano_id, num(b.valor), dia, b.proximo_vencimento || primeiroVencimento(dia), b.cobranca_automatica === false ? 0 : 1,
         b.descricao || null, b.inicio || hoje(), b.fim || null).lastInsertRowid;
     gerarFaturas(db);
+    registrar(db, req, 'contrato_criado', 'contrato', id, db.prepare('SELECT nome n FROM clientes WHERE id=?').get(b.cliente_id)?.n);
     res.status(201).json({ id: Number(id) });
   });
   r.put('/assinaturas/:id', (req, res) => {
@@ -196,10 +199,11 @@ export function criarApi(db, wa) {
     res.status(201).json({ id: Number(db.prepare('INSERT INTO faturas (cliente_id, descricao, valor, vencimento) VALUES (?,?,?,?)').run(b.cliente_id, b.descricao || 'Cobrança avulsa', num(b.valor), b.vencimento).lastInsertRowid) });
   });
   r.post('/faturas/:id/pagar', (req, res) => {
-    db.prepare(`UPDATE faturas SET status='paga', pago_em=? WHERE id=?`).run(req.body?.pago_em || hoje(), req.params.id); res.json({ ok: true });
+    db.prepare(`UPDATE faturas SET status='paga', pago_em=? WHERE id=?`).run(req.body?.pago_em || hoje(), req.params.id);
+    registrar(db, req, 'fatura_paga', 'fatura', req.params.id, resumoFatura(req.params.id)); res.json({ ok: true });
   });
   r.post('/faturas/:id/reabrir', (req, res) => { db.prepare(`UPDATE faturas SET status='pendente', pago_em=NULL WHERE id=?`).run(req.params.id); res.json({ ok: true }); });
-  r.post('/faturas/:id/cancelar', (req, res) => { db.prepare(`UPDATE faturas SET status='cancelada' WHERE id=?`).run(req.params.id); res.json({ ok: true }); });
+  r.post('/faturas/:id/cancelar', (req, res) => { db.prepare(`UPDATE faturas SET status='cancelada' WHERE id=?`).run(req.params.id); registrar(db, req, 'fatura_cancelada', 'fatura', req.params.id, resumoFatura(req.params.id)); res.json({ ok: true }); });
   r.post('/faturas/:id/cobrar', async (req, res) => {
     const f = db.prepare('SELECT f.*, c.nome cliente_nome, c.contato, c.telefone FROM faturas f JOIN clientes c ON c.id=f.cliente_id WHERE f.id=?').get(req.params.id);
     if (!f) return erro(res, 404, 'Fatura não encontrada');
@@ -208,6 +212,7 @@ export function criarApi(db, wa) {
     const modelo = req.body?.texto || (regua.find((r) => r.gatilho === (dias > 0 ? 'depois_2' : dias === 0 ? 'no_dia' : 'antes_3')) || regua[0]).texto;
     const texto = montarMensagem(db, f, modelo);
     const r2 = await registrarEnvio(db, wa.enviar, { fatura: f, cliente: f.cliente_id, gatilho: 'manual', texto, telefone: f.telefone });
+    if (r2.ok) registrar(db, req, 'cobranca_enviada', 'cobranca', f.id, resumoFatura(f.id));
     r2.ok ? res.json({ ok: true, texto }) : erro(res, 502, r2.erro);
   });
 
@@ -229,6 +234,7 @@ export function criarApi(db, wa) {
     const gatilho = req.body?.gatilho || 'manual';
     db.prepare(`INSERT OR IGNORE INTO mensagens (fatura_id, cliente_id, gatilho, telefone, texto, status) VALUES (?,?,?,?,?, 'enviada')`)
       .run(f.id, f.cliente_id, gatilho, c.telefone, req.body?.texto || '(enviada manualmente)');
+    registrar(db, req, 'cobranca_marcada', 'cobranca', f.id, resumoFatura(f.id));
     res.json({ ok: true });
   });
 

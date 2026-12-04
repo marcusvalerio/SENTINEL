@@ -1,4 +1,5 @@
 import express from 'express';
+import { registrar } from '../seguranca.js';
 import { exigir } from '../auth.js';
 import { setConfig } from '../db.js';
 import { hoje } from '../util.js';
@@ -56,7 +57,8 @@ export function rotasFinanceiro(db) {
     res.json({ ok: true });
   }));
   r.post('/contas-pagar/:id/pagar', h((req, res) => {
-    db.prepare(`UPDATE contas_pagar SET status='paga', pago_em=? WHERE id=?`).run(data(req.body?.pago_em) || hoje(), id(req.params.id)); res.json({ ok: true });
+    db.prepare(`UPDATE contas_pagar SET status='paga', pago_em=? WHERE id=?`).run(data(req.body?.pago_em) || hoje(), id(req.params.id));
+    registrar(db, req, 'conta_paga', 'conta', req.params.id, db.prepare('SELECT descricao n FROM contas_pagar WHERE id=?').get(req.params.id)?.n); res.json({ ok: true });
   }));
   r.post('/contas-pagar/:id/reabrir', h((req, res) => { db.prepare(`UPDATE contas_pagar SET status='pendente', pago_em=NULL WHERE id=?`).run(id(req.params.id)); res.json({ ok: true }); }));
   r.post('/contas-pagar/:id/cancelar', h((req, res) => { db.prepare(`UPDATE contas_pagar SET status='cancelada' WHERE id=?`).run(id(req.params.id)); res.json({ ok: true }); }));

@@ -270,3 +270,182 @@ test('marca do cliente: informações compartilhadas entre projetos e arquivos',
   const interno = (await ana('POST', '/projetos', { nome: 'Site Piatã' })).json.id;
   assert.equal((await ana('GET', `/projetos/${interno}/marca`)).json.dono, 'projeto');
 });
+
+// ---------- Acesso, 2 etapas, limite de tentativas e atividade ----------
+const S = await import('../src/seguranca.js');
+async function servidorNovo() {
+  const d = openDb(':memory:');
+  const s = criarApp(d, { apiKey: 'k2' }).listen(0); await new Promise((r) => s.once('listening', r));
+  const b = `http://127.0.0.1:${s.address().port}`;
+  const cli = () => {
+    let cookie = '';
+    const f = async (metodo, path, body) => {
+      const r = await fetch(b + '/api' + path, { method: metodo, headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 (iPhone) Safari', ...(cookie ? { cookie } : {}) }, body: body ? JSON.stringify(body) : undefined });
+      const sc = r.headers.get('set-cookie'); if (sc) cookie = sc.split(';')[0];
+      return { status: r.status, json: await r.json().catch(() => null) };
+    };
+    return f;
+  };
+  const admin = cli();
+  await admin('POST', '/auth/setup', { nome: 'Ana', email: 'ana@x.com', senha: 'senha-admin-1' });
+  return { d, s, cli, admin };
+}
+
+test('TOTP: vetor do RFC 6238 (SHA-1) e janela de ±30s', () => {
+  const seg = Buffer.from('12345678901234567890');
+  assert.equal(S.totp(seg, 59, { digitos: 8 }), '94287082');
+  assert.equal(S.totp(seg, 59), '287082');
+  assert.equal(S.totp(seg, 1111111109, { digitos: 8 }), '07081804');
+  assert.ok(S.conferirTotp(seg, '287082', 59 + 30), 'aceita o passo anterior');
+  assert.ok(!S.conferirTotp(seg, '287082', 59 + 90), 'recusa fora da janela');
+  assert.deepEqual(S.deBase32(S.base32(seg)), seg);
+  assert.equal(S.decifrar(S.cifrar('JBSWY3DP')), 'JBSWY3DP');
+});
+
+test('acesso provisório: criação, troca obrigatória, expiração, reset e desativação', async () => {
+  S._zerarLimites();
+  const { d, s, cli, admin } = await servidorNovo();
+  try {
+    const setor = (await admin('GET', '/setores')).json.find((x) => x.nome === 'Design');
+    const c = await admin('POST', '/usuarios', { nome: 'Bia', email: 'bia@x.com', papel: 'membro', setores: [setor.id] });
+    assert.equal(c.status, 201);
+    const prov = c.json.senha_provisoria_texto;
+    assert.match(prov, /^[a-z]+-[a-z]+-[a-z]+-\d{2}$/);
+    const row = d.prepare('SELECT senha_hash, senha_provisoria, provisoria_expira FROM usuarios WHERE id=?').get(c.json.id);
+    assert.ok(!row.senha_hash.includes(prov) && row.senha_hash.startsWith('scrypt$'));
+    assert.equal(row.senha_provisoria, 1); assert.ok(row.provisoria_expira > new Date().toISOString());
+
+    // login com a provisória: sessão limitada
+    const bia = cli();
+    const lg = await bia('POST', '/auth/login', { email: 'bia@x.com', senha: prov });
+    assert.equal(lg.status, 200); assert.equal(lg.json.senha_provisoria, 1);
+    const bloq = await bia('GET', '/projetos');
+    assert.equal(bloq.status, 403); assert.equal(bloq.json.trocar_senha, true);
+    assert.equal((await bia('GET', '/auth/sessao')).json.usuario.id, c.json.id);
+    assert.equal((await bia('POST', '/auth/trocar-senha', { nova_senha: '1234' })).status, 400);
+    const tr = await bia('POST', '/auth/trocar-senha', { nova_senha: 'senha-da-bia' });
+    assert.equal(tr.status, 200); assert.equal(tr.json.senha_provisoria, 0);
+    assert.equal((await bia('GET', '/projetos')).status, 200, 'liberada após criar a senha');
+    // troca pelo perfil exige a senha atual
+    assert.equal((await bia('POST', '/auth/trocar-senha', { senha_atual: 'errada', nova_senha: 'outra-senha-1' })).status, 400);
+    assert.equal((await bia('POST', '/auth/trocar-senha', { senha_atual: 'senha-da-bia', nova_senha: 'outra-senha-1' })).status, 200);
+
+    // reset: nova provisória e sessões derrubadas
+    const outro = cli(); await outro('POST', '/auth/login', { email: 'bia@x.com', senha: 'outra-senha-1' });
+    assert.equal((await bia('GET', '/eu/sessoes')).json.length, 2);
+    const rs = await admin('POST', `/usuarios/${c.json.id}/novo-acesso`, {});
+    assert.equal(rs.status, 200); assert.ok(rs.json.senha_provisoria_texto);
+    assert.equal((await bia('GET', '/eu')).status, 401); assert.equal((await outro('GET', '/eu')).status, 401);
+    assert.equal((await bia('POST', '/auth/login', { email: 'bia@x.com', senha: 'outra-senha-1' })).status, 401, 'senha antiga não vale');
+    // expirada
+    d.prepare(`UPDATE usuarios SET provisoria_expira='2000-01-01T00:00:00Z' WHERE id=?`).run(c.json.id);
+    const ex = await bia('POST', '/auth/login', { email: 'bia@x.com', senha: rs.json.senha_provisoria_texto });
+    assert.equal(ex.status, 403); assert.match(ex.json.erro, /novo acesso ao administrador/);
+
+    // desativar: derruba sessões e impede login; reativar volta
+    const rs2 = await admin('POST', `/usuarios/${c.json.id}/novo-acesso`, {});
+    await bia('POST', '/auth/login', { email: 'bia@x.com', senha: rs2.json.senha_provisoria_texto });
+    await bia('POST', '/auth/trocar-senha', { nova_senha: 'senha-final-1' });
+    await admin('PUT', '/usuarios/' + c.json.id, { ativo: false });
+    assert.equal((await bia('GET', '/eu')).status, 401);
+    assert.equal((await bia('POST', '/auth/login', { email: 'bia@x.com', senha: 'senha-final-1' })).status, 401);
+    await admin('PUT', '/usuarios/' + c.json.id, { ativo: true });
+    assert.equal((await bia('POST', '/auth/login', { email: 'bia@x.com', senha: 'senha-final-1' })).status, 200);
+
+    // aparelhos: encerrar os outros
+    const a2 = cli(); await a2('POST', '/auth/login', { email: 'ana@x.com', senha: 'senha-admin-1' });
+    const ses = (await admin('GET', '/eu/sessoes')).json;
+    assert.equal(ses.length, 2); assert.equal(ses.filter((x) => x.atual).length, 1); assert.match(ses[0].user_agent, /iPhone/);
+    assert.equal((await admin('POST', '/eu/sessoes/encerrar-outras', {})).json.encerradas, 1);
+    assert.equal((await a2('GET', '/eu')).status, 401);
+  } finally { s.close(); }
+});
+
+test('verificação em 2 etapas: ativação, desafio no login, código de recuperação de uso único', async () => {
+  S._zerarLimites();
+  const { d, s, cli, admin } = await servidorNovo();
+  try {
+    assert.equal((await admin('POST', '/eu/2fa/iniciar', { senha: 'errada' })).status, 400);
+    const ini = (await admin('POST', '/eu/2fa/iniciar', { senha: 'senha-admin-1' })).json;
+    assert.match(ini.uri, /^otpauth:\/\/totp\/.+secret=[A-Z2-7]+/);
+    const seg = S.deBase32(ini.segredo);
+    const bruto = d.prepare('SELECT totp_pendente FROM usuarios WHERE id=1').get().totp_pendente;
+    assert.ok(!bruto.includes(ini.segredo.replace(/ /g, '')), 'segredo cifrado no banco');
+    assert.equal((await admin('POST', '/eu/2fa/confirmar', { codigo: '000000' })).status, 400);
+    const conf = (await admin('POST', '/eu/2fa/confirmar', { codigo: S.totp(seg) })).json;
+    assert.equal(conf.codigos.length, 8);
+    assert.equal(d.prepare('SELECT COUNT(*) n FROM codigos_recuperacao WHERE usuario_id=1').get().n, 8);
+
+    const c = cli();
+    const l1 = await c('POST', '/auth/login', { email: 'ana@x.com', senha: 'senha-admin-1' });
+    assert.equal(l1.json.precisa_2fa, true); assert.ok(l1.json.desafio);
+    assert.equal((await c('GET', '/eu')).status, 401, 'sem sessão antes do código');
+    assert.equal((await c('POST', '/auth/login/2fa', { desafio: l1.json.desafio, codigo: '111111' })).status, 401);
+    assert.equal((await c('POST', '/auth/login/2fa', { desafio: l1.json.desafio, codigo: S.totp(seg) })).status, 200);
+    assert.equal((await c('GET', '/eu')).status, 200);
+    assert.equal((await c('POST', '/auth/login/2fa', { desafio: l1.json.desafio, codigo: S.totp(seg) })).status, 401, 'desafio não se reusa');
+
+    const rec = conf.codigos[0];
+    const l2 = await c('POST', '/auth/login', { email: 'ana@x.com', senha: 'senha-admin-1' });
+    assert.equal((await c('POST', '/auth/login/2fa', { desafio: l2.json.desafio, codigo: rec.toLowerCase() })).status, 200);
+    const l3 = await c('POST', '/auth/login', { email: 'ana@x.com', senha: 'senha-admin-1' });
+    assert.equal((await c('POST', '/auth/login/2fa', { desafio: l3.json.desafio, codigo: rec })).status, 401, 'código de recuperação é de uso único');
+    assert.equal((await c('GET', '/eu/2fa')).json.codigos_restantes, 7);
+
+    assert.equal((await c('POST', '/eu/2fa/desligar', { senha: 'senha-admin-1', codigo: '123456' })).status, 400);
+    assert.equal((await c('POST', '/eu/2fa/desligar', { senha: 'senha-admin-1', codigo: S.totp(seg) })).status, 200);
+    assert.equal((await cli()('POST', '/auth/login', { email: 'ana@x.com', senha: 'senha-admin-1' })).json.precisa_2fa, undefined);
+  } finally { s.close(); }
+});
+
+test('limite de tentativas por conta (senha e código)', async () => {
+  S._zerarLimites();
+  const { s, cli } = await servidorNovo();
+  try {
+    const c = cli();
+    for (let i = 0; i < 5; i++) assert.equal((await c('POST', '/auth/login', { email: 'ana@x.com', senha: 'errada' + i })).status, 401);
+    const b = await c('POST', '/auth/login', { email: 'ana@x.com', senha: 'senha-admin-1' });
+    assert.equal(b.status, 429, 'bloqueia mesmo com a senha certa'); assert.match(b.json.erro, /Tente de novo em \d+ min/);
+    S._zerarLimites();
+    assert.equal((await c('POST', '/auth/login', { email: 'ana@x.com', senha: 'senha-admin-1' })).status, 200);
+  } finally { s.close(); S._zerarLimites(); }
+});
+
+test('atividade: registro das ações, filtros por pessoa, setor e tipo; só admin', async () => {
+  S._zerarLimites();
+  const { d, s, cli, admin } = await servidorNovo();
+  try {
+    const setores = (await admin('GET', '/setores')).json; const sid = (n) => setores.find((x) => x.nome === n).id;
+    await admin('POST', '/usuarios', { nome: 'Caio', email: 'caio@x.com', senha: 'senha-caio-1', papel: 'financeiro', setores: [sid('Financeiro')] });
+    await admin('POST', '/usuarios', { nome: 'Duda', email: 'duda@x.com', senha: 'senha-duda-1', papel: 'membro', setores: [sid('Design')] });
+    const caio = cli(); await caio('POST', '/auth/login', { email: 'caio@x.com', senha: 'senha-caio-1' });
+    const duda = cli(); await duda('POST', '/auth/login', { email: 'duda@x.com', senha: 'senha-duda-1' });
+    const cl = (await caio('POST', '/clientes', { nome: 'Café Aurora', telefone: '11999990000' })).json.id;
+    const f = (await caio('POST', '/faturas', { cliente_id: cl, valor: 900, vencimento: '2026-12-10' })).json.id;
+    await caio('POST', `/faturas/${f}/pagar`, {});
+    const pj = (await duda('POST', '/projetos', { nome: 'Site Aurora' })).json.id;
+    await duda('POST', `/projetos/${pj}/cartoes`, { titulo: 'Wireframe' });
+    await cli()('POST', '/auth/login', { email: 'duda@x.com', senha: 'errada' });
+
+    assert.equal((await caio('GET', '/atividades')).status, 403, 'financeiro não vê atividade');
+    assert.equal((await duda('GET', '/atividades')).status, 403);
+    const tudo = (await admin('GET', '/atividades?periodo=hoje')).json.itens;
+    const acoes = tudo.map((a) => a.acao);
+    for (const a of ['acesso_criado', 'login', 'cliente_criado', 'fatura_paga', 'projeto_criado', 'cartao_criado', 'login_falha']) assert.ok(acoes.includes(a), a);
+    assert.match(tudo.find((a) => a.acao === 'fatura_paga').resumo, /Café Aurora/);
+
+    const caioId = d.prepare(`SELECT id FROM usuarios WHERE email='caio@x.com'`).get().id;
+    const porPessoa = (await admin('GET', '/atividades?usuario_id=' + caioId)).json.itens;
+    assert.ok(porPessoa.length >= 3 && porPessoa.every((a) => a.usuario_id === caioId));
+    const porSetor = (await admin('GET', '/atividades?setor_id=' + sid('Design'))).json.itens;
+    assert.ok(porSetor.some((a) => a.acao === 'projeto_criado') && porSetor.every((a) => a.usuario_nome === 'Duda'));
+    const fin = (await admin('GET', '/atividades?tipo=financeiro')).json.itens;
+    assert.deepEqual([...new Set(fin.map((a) => a.acao))], ['fatura_paga']);
+    assert.equal((await admin('GET', '/atividades?tipo=xyz')).status, 400);
+
+    // retenção de 180 dias
+    d.prepare(`INSERT INTO atividades (acao, entidade, criado_em) VALUES ('login','sessao', datetime('now','localtime','-200 days'))`).run();
+    const { podarAtividades } = await import('../src/db.js');
+    assert.equal(podarAtividades(d), 1);
+  } finally { s.close(); }
+});

@@ -96,6 +96,9 @@ export function openDb(file = arquivoPadrao()) {
   for (const [k, v] of Object.entries(defaults)) ins.run(k, v);
   migrar(db);
   db.exec(ESQUEMA_V2);
+  migrar(db);
+  db.exec('CREATE INDEX IF NOT EXISTS idx_atividades_data ON atividades (criado_em)');
+  podarAtividades(db);
   return db;
 }
 
@@ -103,10 +106,13 @@ export function openDb(file = arquivoPadrao()) {
 export const MIGRACOES = {
   clientes: { contato: 'TEXT', segmento: 'TEXT', tags: 'TEXT' },
   assinaturas: { descricao: 'TEXT', inicio: 'TEXT', fim: 'TEXT' },
+  usuarios: { senha_provisoria: 'INTEGER NOT NULL DEFAULT 0', provisoria_expira: 'TEXT', telefone: 'TEXT', totp_segredo: 'TEXT', totp_pendente: 'TEXT', totp_ativo: 'INTEGER NOT NULL DEFAULT 0' },
+  sessoes: { ultimo_uso: 'TEXT', user_agent: 'TEXT', ip: 'TEXT' },
 };
 export function migrar(db) {
   for (const [tabela, cols] of Object.entries(MIGRACOES)) {
     const tem = new Set(db.prepare(`PRAGMA table_info(${tabela})`).all().map((c) => c.name));
+    if (!tem.size) continue; // tabela ainda não criada (criada pelo esquema v2 e migrada na 2ª passada)
     for (const [col, tipo] of Object.entries(cols)) if (!tem.has(col)) db.exec(`ALTER TABLE ${tabela} ADD COLUMN ${col} ${tipo}`);
   }
 }
@@ -282,6 +288,22 @@ export const ESQUEMA_V2 = `
   );
 
   -- Marca do cliente (ou do projeto, quando é interno): briefing, cores, fontes e arquivos.
+  CREATE TABLE IF NOT EXISTS codigos_recuperacao (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    codigo_hash TEXT NOT NULL,
+    usado_em TEXT
+  );
+  CREATE TABLE IF NOT EXISTS atividades (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+    acao TEXT NOT NULL,
+    entidade TEXT,
+    entidade_id INTEGER,
+    resumo TEXT,
+    ip TEXT,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
   CREATE TABLE IF NOT EXISTS marcas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     cliente_id INTEGER UNIQUE REFERENCES clientes(id) ON DELETE CASCADE,
@@ -299,6 +321,11 @@ export const ESQUEMA_V2 = `
     criado_em TEXT NOT NULL DEFAULT (datetime('now','localtime'))
   );
 `;
+
+/** Retenção do registro de atividade: 180 dias. */
+export function podarAtividades(db) {
+  return db.prepare(`DELETE FROM atividades WHERE criado_em < datetime('now','localtime','-180 days')`).run().changes;
+}
 
 export function getConfig(db, chave) {
   return db.prepare('SELECT valor FROM config WHERE chave=?').get(chave)?.valor;
