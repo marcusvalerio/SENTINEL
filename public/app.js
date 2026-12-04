@@ -101,6 +101,9 @@ const IC = {
   setor: '<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/>',
   fluxo: '<path d="M3.5 17.5 9 12l4 4 7.5-8.5"/><path d="M15.5 7.5h5v5"/>',
   saida: '<path d="M12 4v16M6 14l6 6 6-6"/>',
+  escudo: '<path d="M12 3.5 19.5 6v5.5c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+  aparelho: '<rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M10.5 18.5h3"/>',
+  atividade: '<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>',
   fornecedor: '<path d="M3.5 9.5 5 4.5h14l1.5 5M3.5 9.5h17v1a3 3 0 0 1-5.7 1.3 3 3 0 0 1-5.6 0A3 3 0 0 1 3.5 10.5zM5 13v7.5h14V13"/>',
 };
 const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
@@ -129,6 +132,7 @@ async function api(path, opts = {}) {
   const r = await fetch('/api' + path, { ...opts, credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: opts.body ? JSON.stringify(opts.body) : undefined });
   if (r.status === 401 && !opts.silencioso) { if (EU) { EU = null; mostrarAcesso(); } throw new Error('Sessão expirada'); }
   const j = await r.json().catch(() => ({}));
+  if (r.status === 403 && j.trocar_senha) { mostrarCriarSenha(); throw new Error(j.erro); }
   if (!r.ok) { if (!opts.silencioso) toast(j.erro || 'Erro'); const e = new Error(j.erro || 'Erro'); e.status = r.status; throw e; }
   return j;
 }
@@ -273,10 +277,14 @@ async function mostrarAcesso(estado) {
       <label>E-mail<input id="a_email" type="email" autocomplete="username" required></label>
       <label>Senha<input id="a_senha" type="password" autocomplete="current-password" required></label>
       <p class="erro-form" id="a_erro" role="alert"></p>
-      <button class="pri">Entrar</button><small class="plataforma">Esqueceu a senha? Peça ao admin para definir uma nova em Configurações → Equipe.</small>`;
+      <button class="pri">Entrar</button><small class="plataforma">Esqueceu a senha? Peça ao admin um novo acesso em Configurações → Equipe.</small>`;
     f.onsubmit = async (e) => {
       e.preventDefault(); const b = $('button.pri', f); b.disabled = true; $('#a_erro').textContent = '';
-      try { EU = await api('/auth/login', { method: 'POST', body: { email: $('#a_email').value, senha: $('#a_senha').value }, silencioso: true }); iniciar(); }
+      try {
+        const r = await api('/auth/login', { method: 'POST', body: { email: $('#a_email').value, senha: $('#a_senha').value }, silencioso: true });
+        if (r.precisa_2fa) return mostrarSegundaEtapa(r.desafio);
+        EU = r; entrou();
+      }
       catch (err) { $('#a_erro').textContent = err.message; } finally { b.disabled = false; }
     };
   }
@@ -298,7 +306,7 @@ const AREAS = [
   { id: 'financeiro', nome: 'Financeiro', ic: 'financeiro', perm: 'financeiro', telas: [['dashboard', 'Visão geral'], ['hoje', 'Cobrar hoje'], ['faturas', 'A receber'], ['pagar', 'A pagar'],
     ['fluxo', 'Fluxo de caixa'], ['resultado', 'Resultado do mês'], ['assinaturas', 'Contratos'], ['planos', 'Serviços'], ['fornecedores', 'Fornecedores'], ['mensagens', 'Mensagens enviadas']] },
   { id: 'chat', nome: 'Chat', ic: 'chat', telas: [['chat', 'Chat']] },
-  { id: 'config', nome: 'Configurações', ic: 'config', telas: [['conta', 'Minha conta'], ['equipe', 'Equipe', 'admin'], ['setores', 'Setores', 'admin'], ['config', 'Agência e régua', 'financeiro'], ['whatsapp', 'WhatsApp', 'financeiro']] },
+  { id: 'config', nome: 'Configurações', ic: 'config', telas: [['conta', 'Minha conta'], ['equipe', 'Equipe', 'admin'], ['setores', 'Setores', 'admin'], ['atividade', 'Atividade', 'admin'], ['config', 'Agência e régua', 'financeiro'], ['whatsapp', 'WhatsApp', 'financeiro']] },
 ];
 const areaDe = (v) => AREAS.find((a) => a.telas.some(([t]) => t === v));
 const telasVisiveis = (a) => a.telas.filter(([t, nome, perm]) => nome && pode(perm || a.perm));
@@ -336,6 +344,7 @@ function alternarMais(forcar) {
     const extras = areasVisiveis().filter((a) => !areasBarra().includes(a));
     f.innerHTML = `<div class="marca-f"><div class="marca">${marcaHtml(MARCA)}</div><button type="button" class="tema" onclick="alternarTema()" aria-label="Alternar tema claro/escuro"></button></div>` +
       extras.map((a) => `<div class="folha-grupo"><h2>${ic(a.ic)}${esc(a.nome)}</h2>${telasVisiveis(a).map(([t, nome]) => `<a href="#${t}">${esc(nome)}</a>`).join('')}</div>`).join('') +
+      (EU?.papel === 'admin' ? `<button type="button" class="linha" onclick="alternarMais(false);novoAcessoForm()">${ic('mais_')}Novo acesso</button>` : '') +
       `<button type="button" class="linha" onclick="sair()">${ic('sair')}Sair <span class="muted">· ${esc(EU?.nome || '')}</span></button>`;
     f.hidden = false; f.classList.add('fora'); pintarBotaoTema();
     const veu = document.createElement('div'); veu.className = 'folha-veu'; veu.onclick = () => alternarMais(false); f.before(veu);
@@ -473,6 +482,6 @@ async function iniciar() {
 async function boot() {
   pintarBotaoTema();
   const s = await fetch('/api/auth/sessao').then((r) => r.json()).catch(() => ({}));
-  if (s.usuario) { EU = s.usuario; iniciar(); } else mostrarAcesso(s);
+  if (s.usuario) { EU = s.usuario; entrou(); } else mostrarAcesso(s);
 }
 document.addEventListener('DOMContentLoaded', boot);

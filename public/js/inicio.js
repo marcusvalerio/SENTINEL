@@ -25,7 +25,7 @@ Object.assign(views, {
         pode('comercial') ? ['javascript:novaProposta()', 'documento', 'Nova proposta'] : ['#projetos', 'projetos', 'Projetos'],
         ['#chat', 'chat', `Abrir chat${d.chat?.total ? ` (${d.chat.total})` : ''}`],
         !pode('financeiro') && ['#conta', 'pessoa', 'Minha conta'],
-      ].filter(Boolean).slice(0, 4).map(([href, i, t]) => `<a class="atalho" href="${href}"><span class="a-ic">${ic(i)}</span><span class="a-rot">${esc(t)}</span></a>`).join('')}</nav>
+      ].filter(Boolean).slice(0, 4).map(([href, i, t]) => `<a class="atalho" href="${href}"><span class="a-ic">${ic(i)}</span><span class="a-rot">${esc(t)}</span></a>`).join('')}</nav>${aviso2fa()}
       <div class="duo inicio-duo">
         <section>${secao('Minhas tarefas', `<a href="#tarefas">${d.tarefas_total} no total</a>`)}${tarefas}${prazos}</section>
         <section>${d.chat ? secao('Mensagens não lidas', `<a href="#chat">${d.chat.total ? d.chat.total + ' nova(s)' : 'Chat'}</a>`) + chat : ''}${pagar}
@@ -34,28 +34,37 @@ Object.assign(views, {
   },
 
   async conta() {
-    const u = await api('/eu'); EU = { ...EU, ...u };
-    return cab('Minha conta', `${esc(u.email)} · ${PAPEL[u.papel]}${u.setores.length ? ' · ' + u.setores.map((s) => esc(s.nome)).join(', ') : ''}`) +
+    const [u, f2, ss] = await Promise.all([api('/eu'), api('/eu/2fa'), api('/eu/sessoes')]); EU = { ...EU, ...u };
+    return cab('Minha conta', `${esc(u.email)} · ${PAPEL[u.papel]}${u.setores.length ? ' · ' + u.setores.map((s) => esc(s.nome)).join(', ') : ''}`,
+      u.papel === 'admin' ? `<button onclick="novoAcessoForm()">${ic('mais_')}Novo acesso</button>` : '') + aviso2fa() +
       `<section class="bloco"><header><h2>Perfil</h2><p>Seu nome aparece nos cartões, no chat e nas menções (@${esc(apelidoJs(u.nome))}).</p></header><form class="corpo" onsubmit="salvarConta(event)">
         <div class="perfil">${avatar(u, 'g')}<div class="grade-form" style="flex:1"><label>Nome<input id="me_nome" value="${esc(u.nome)}" required maxlength="80" autocomplete="name"></label><label>Cargo <span class="opc">(opcional)</span><input id="me_cargo" value="${esc(u.cargo || '')}" maxlength="80"></label></div></div>
         <div><button class="pri">${ic('ok')}Salvar perfil</button></div></form></section>
-      <section class="bloco"><header><h2>Senha</h2><p>Ao trocar, as outras sessões abertas são encerradas.</p></header><form class="corpo grade-form" onsubmit="trocarSenha(event)">
-        <label>Senha atual<input id="me_atual" type="password" required autocomplete="current-password"></label><label>Nova senha <span class="opc">(mín. 8)</span><input id="me_nova" type="password" minlength="8" required autocomplete="new-password"></label>
+      <section class="bloco"><header><h2>Trocar senha</h2><p>Ao trocar, os outros aparelhos conectados saem.</p></header><form class="corpo grade-form" onsubmit="trocarSenha(event)">
+        <label class="lg">Senha atual<input id="me_atual" type="password" required autocomplete="current-password"></label>
+        <label>Nova senha <span class="opc">(mín. 8)</span><input id="me_nova" type="password" minlength="8" required autocomplete="new-password"></label>
+        <label>Confirme a nova senha<input id="me_conf" type="password" minlength="8" required autocomplete="new-password"></label>
+        <p class="forca lg" id="me_forca" aria-live="polite"></p>
         <div class="lg"><button>${ic('cadeado')}Trocar senha</button></div></form></section>
+      <section class="bloco"><header><h2>Verificação em 2 etapas</h2><p>Além da senha, o Piatã pede um código do app autenticador do seu celular.</p></header><div class="corpo">
+        ${f2.ativo ? `<p class="estado-2fa">${ic('escudo')}<span><b>Ligada</b><span class="sub">${f2.codigos_restantes} código(s) de recuperação sem uso</span></span></p><div><button type="button" class="danger" onclick="desligar2fa()">Desligar</button></div>`
+          : `<p class="estado-2fa">${ic('cadeado')}<span><b>Desligada</b><span class="sub">Recomendado para quem é admin ou mexe no financeiro.</span></span></p><div><button type="button" class="pri" onclick="ativar2fa()">${ic('escudo')}Ativar</button></div>`}</div></section>
+      <section class="bloco"><header><h2>Aparelhos conectados</h2><p>Onde sua conta está aberta agora. Encerre o que você não reconhece.</p></header><div class="corpo">${aparelhosHtml(ss)}</div></section>
       <section class="bloco"><header><h2>Aparência</h2><p>Segue o sistema até você escolher.</p></header><div class="corpo"><div><button type="button" onclick="alternarTema();render(true)">${ic(temaAtual() === 'escuro' ? 'sol' : 'lua')}Usar tema ${temaAtual() === 'escuro' ? 'claro' : 'escuro'}</button></div></div></section>
       <section class="bloco"><header><h2>Sair</h2><p>Encerra a sessão neste aparelho.</p></header><div class="corpo"><div><button type="button" class="danger" onclick="sair()">${ic('sair')}Sair do Piatã</button></div></div></section>`;
   },
+  contaApos() { const n = $('#me_nova'); if (n) ligarForca(n, $('#me_forca')); },
 
   async equipe() {
     const [us, setores] = await Promise.all([api('/usuarios'), api('/setores')]);
     views._us = us; views._setores = setores;
-    return cab('Equipe', `${us.filter((u) => u.ativo).length} pessoa(s) ativas`, `<button onclick="location.hash='setores'">${ic('setor')}Setores</button><button class="pri" onclick="editUsuario()">${ic('mais_')}Convidar pessoa</button>`) +
+    return cab('Equipe', `${us.filter((u) => u.ativo).length} pessoa(s) ativas`, `<button onclick="location.hash='setores'">${ic('setor')}Setores</button><button class="pri" onclick="novoAcessoForm()">${ic('mais_')}Novo acesso</button>`) +
       `<p class="muted nota">Admin vê tudo. Financeiro vê financeiro, cobrança e comercial. Membro vê projetos, tarefas e chat (e o comercial, se estiver no setor Comercial).</p>` +
       tb(`<tr><th>Pessoa</th><th>Papel</th><th>Setores</th><th></th></tr>
-      ${us.map((u, i) => `<tr><td data-m="a"><span class="pessoa">${avatar(u)}<span><b>${esc(u.nome)}</b>${u.ativo ? '' : ' ' + tag('cancelada', 'Desativado')}<span class="sub">${esc(u.email)}${u.cargo ? ' · ' + esc(u.cargo) : ''}</span></span></span></td>
+      ${us.map((u, i) => `<tr><td data-m="a"><span class="pessoa">${avatar(u)}<span><b>${esc(u.nome)}</b>${u.ativo ? '' : ' ' + tag('cancelada', 'Desativado')}${u.ativo && u.senha_provisoria ? ' ' + tag('pendente', 'Aguardando 1º acesso') : ''}${u.totp_ativo ? ' ' + tag('ativa', '2 etapas') : ''}<span class="sub">${esc(u.email)}${u.cargo ? ' · ' + esc(u.cargo) : ''}</span></span></span></td>
         <td data-m="b2"><span class="papel p-${u.papel}">${PAPEL[u.papel]}</span></td>
         <td data-m="lin" data-l="Setores">${u.setores.map((s) => `<span class="chip">${esc(s.nome)}</span>`).join(' ') || '<span class="muted">—</span>'}</td>
-        <td class="acoes"><button class="sm" onclick="editUsuario(views._us[${i}])">${ic('lapis')}Editar</button></td></tr>`).join('')}`);
+        <td class="acoes"><button class="sm" onclick="editUsuario(views._us[${i}])">${ic('lapis')}Editar</button>${btnMenu('menuPessoa', i, 'Acesso de ' + esc(u.nome))}</td></tr>`).join('')}`);
   },
 
   async setores() {
@@ -74,8 +83,9 @@ async function salvarConta(e) {
 }
 async function trocarSenha(e) {
   e.preventDefault();
-  await api('/eu', { method: 'PUT', body: { nome: EU.nome, cargo: EU.cargo, senha_atual: $('#me_atual').value, nova_senha: $('#me_nova').value } });
-  toast('Senha alterada'); e.target.reset();
+  if ($('#me_nova').value !== $('#me_conf').value) return toast('As duas senhas novas não são iguais');
+  EU = { ...EU, ...(await api('/auth/trocar-senha', { method: 'POST', body: { senha_atual: $('#me_atual').value, nova_senha: $('#me_nova').value } })) };
+  toast('Senha alterada. Os outros aparelhos saíram.'); render(true);
 }
 function editUsuario(u = null) {
   const setores = views._setores || [];
@@ -84,13 +94,13 @@ function editUsuario(u = null) {
     { n: 'cargo', l: 'Cargo', v: u?.cargo, ph: 'Ex.: Designer sênior' },
     { n: 'papel', l: 'Papel', t: 'select', v: u?.papel || 'membro', op: Object.entries(PAPEL) },
     { n: 'setores', l: 'Setores', t: 'checks', lg: 1, v: (u?.setores || []).map((s) => s.id), op: setores.map((s) => [s.id, s.nome]) },
-    { n: 'senha', l: u ? 'Nova senha (deixe vazio para manter)' : 'Senha inicial (mín. 8)', t: 'password', req: !u, auto: 'new-password', min: 8 },
+    { n: 'telefone', l: 'WhatsApp', t: 'tel', v: u?.telefone, ph: '(11) 98888-7777' },
     ...(u ? [{ n: 'ativo', l: 'Situação', t: 'select', v: u.ativo ? '1' : '0', op: [['1', 'Ativo'], ['0', 'Desativado (perde o acesso)']] }] : [])],
     async (d) => {
-      const body = { ...d, setores: d.setores.map(Number) }; if (!body.senha) delete body.senha; if (u) body.ativo = d.ativo === '1';
+      const body = { ...d, setores: d.setores.map(Number) }; if (u) body.ativo = d.ativo === '1';
       await api(u ? '/usuarios/' + u.id : '/usuarios', { method: u ? 'PUT' : 'POST', body });
       EQUIPE = await api('/equipe'); toast(u ? 'Pessoa atualizada' : 'Pessoa criada — envie o e-mail e a senha para ela');
-    }, { sub: u ? '' : 'Combine a senha inicial com a pessoa; ela pode trocar em Minha conta.' });
+    }, { sub: u ? 'Para uma senha nova, use “Gerar novo acesso” no menu da pessoa.' : '' });
 }
 async function editSetor(id, nome = '') {
   const n = await pedir(id ? 'Renomear setor' : 'Novo setor', 'Nome', { valor: nome, ok: id ? 'Salvar' : 'Criar' });

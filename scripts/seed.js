@@ -239,3 +239,44 @@ Usuários (senha: ${SENHA}):
   arq('manual', 'Aurora — Manual da marca v2.pdf', 'application/pdf', pdf);
   arq('outro', 'Fontes Aurora (Fraunces + Work Sans).zip', 'application/zip', 'PK\x05\x06' + '\0'.repeat(18));
 }
+
+// ---------- Acesso pendente + registro de atividade (últimos dias) ----------
+{
+  const prov = {}; const sid = db.prepare(`SELECT id FROM setores WHERE slug='design'`).get().id;
+  const joana = criarUsuario(db, { nome: 'Joana Prado', email: 'joana@estudiopiata.com.br', papel: 'membro', cargo: 'Designer júnior', telefone: '11977776666', setores: [sid] });
+  // um segundo aparelho da Marina (o primeiro é o navegador que gravar a demonstração)
+  db.prepare('INSERT INTO sessoes (token_hash, usuario_id, expira_em, criado_em, ultimo_uso, user_agent, ip) VALUES (?,?,?,?,?,?,?)').run(
+    crypto.createHash('sha256').update(crypto.randomBytes(16)).digest('hex'), U.marina, new Date(Date.now() + 20 * 864e5).toISOString(),
+    addDias(H, -6) + ' 08:40:00', new Date(Date.now() - 26 * 3600e3).toISOString(), 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15', '177.92.10.4');
+  const cli = db.prepare('SELECT id, nome FROM clientes ORDER BY id LIMIT 4').all();
+  const pj = db.prepare('SELECT id, nome FROM projetos ORDER BY id LIMIT 3').all();
+  const fat = db.prepare(`SELECT f.id, f.descricao, f.valor, c.nome FROM faturas f JOIN clientes c ON c.id=f.cliente_id WHERE f.status='paga' ORDER BY f.pago_em DESC LIMIT 3`).all();
+  const rs = (f) => `${f.nome} · ${f.descricao} · R$ ${Number(f.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+  const A = [ // [dias atrás, hh:mm, usuário, ação, entidade, id, resumo]
+    [0, '08:52', 'marina', 'login', 'sessao', null, 'senha'],
+    [0, '09:05', 'rafael', 'login', 'sessao', null, 'senha'],
+    [0, '09:14', 'rafael', 'cobranca_marcada', 'cobranca', fat[0]?.id, fat[0] && rs(fat[0])],
+    [0, '09:31', 'livia', 'cartao_movido', 'cartao', null, `Cardápio de verão → Revisão`],
+    [0, '10:02', 'marina', 'acesso_criado', 'usuario', joana, 'Joana Prado (membro)'],
+    [0, '10:20', 'beatriz', 'proposta_enviada', 'proposta', null, 'Identidade + redes · Bistrô Lume'],
+    [0, '11:08', null, 'login_falha', 'sessao', null, 'joana@estudiopiata.com'],
+    [0, '11:40', 'caio', 'cartao_concluido', 'cartao', null, `Posts da semana → Entregue`],
+    [1, '09:12', 'rafael', 'fatura_paga', 'fatura', fat[1]?.id, fat[1] && rs(fat[1])],
+    [1, '10:45', 'beatriz', 'lead_movido', 'lead', null, 'Studio Pilates Ar → Negociação'],
+    [1, '14:03', 'marina', 'marca_arquivo', 'marca', null, `Aurora — Manual da marca v2.pdf · ${cli[0]?.nome}`],
+    [1, '15:30', 'livia', 'cartao_criado', 'cartao', null, `Ícones do app · ${pj[0]?.nome}`],
+    [1, '17:52', 'rafael', 'conta_paga', 'conta', null, 'Adobe Creative Cloud'],
+    [2, '09:20', 'beatriz', 'lead_criado', 'lead', null, 'Ótica Visão Clara'],
+    [2, '11:00', 'marina', 'projeto_criado', 'projeto', pj[1]?.id, pj[1]?.nome],
+    [2, '16:41', 'rafael', 'cliente_editado', 'cliente', cli[1]?.id, cli[1]?.nome],
+    [3, '10:15', 'marina', '2fa_desligado', 'usuario', null, 'verificação em 2 etapas desligada'],
+    [3, '13:37', 'caio', 'cartao_movido', 'cartao', null, 'Reels lançamento → Aprovação do cliente'],
+    [4, '09:02', 'rafael', 'contrato_criado', 'contrato', null, cli[2]?.nome],
+    [4, '15:22', 'beatriz', 'proposta_ganha', 'proposta', null, 'Gestão de redes · Padaria Trigo'],
+    [5, '10:30', 'rafael', 'fatura_paga', 'fatura', fat[2]?.id, fat[2] && rs(fat[2])],
+    [6, '18:10', 'marina', 'acesso_desativado', 'usuario', null, 'Pedro (freela)'],
+  ];
+  const insA = db.prepare('INSERT INTO atividades (usuario_id, acao, entidade, entidade_id, resumo, ip, criado_em) VALUES (?,?,?,?,?,?,?)');
+  for (const [d, hm, u, acao, ent, eid, res] of A) insA.run(u ? U[u] : null, acao, ent, eid ?? null, res || null, '177.92.10.4', `${addDias(H, -d)} ${hm}:00`);
+  prov.joana = joana;
+}

@@ -303,7 +303,7 @@ export function rotasEquipe(db) {
       w.push(`a.entidade IN (${ents.map(() => '?').join(',')})`); p.push(...ents);
     }
     const itens = db.prepare(`SELECT a.id, a.usuario_id, u.nome usuario_nome, a.acao, a.entidade, a.entidade_id, a.resumo, a.ip, a.criado_em
-      FROM atividades a LEFT JOIN usuarios u ON u.id=a.usuario_id WHERE ${w.join(' AND ')} ORDER BY a.id DESC LIMIT 500`).all(...p);
+      FROM atividades a LEFT JOIN usuarios u ON u.id=a.usuario_id WHERE ${w.join(' AND ')} ORDER BY a.criado_em DESC, a.id DESC LIMIT 500`).all(...p);
     res.json({ itens, tipos: Object.keys(TIPOS_ATIVIDADE) });
   }));
 
