@@ -267,10 +267,15 @@ export function ConnectionsHub({
   const [error, setError] = useState('');
   // URL do webhook com o token secreto (sem o token o servidor recusa a mensagem).
   const [webhookUrl, setWebhookUrl] = useState('');
+  const [webhookToken, setWebhookToken] = useState('');
   useEffect(() => {
     fetch('/api/whatsapp/webhook-info')
       .then((r) => (r.ok ? r.json() : null))
-      .then((info) => info?.token && setWebhookUrl(`${window.location.origin}${info.path}?token=${info.token}`))
+      .then((info) => {
+        if (!info?.token) return;
+        setWebhookUrl(`${window.location.origin}${info.path}`);
+        setWebhookToken(info.token);
+      })
       .catch(() => {});
   }, []);
 
@@ -927,11 +932,19 @@ export function ConnectionsHub({
                     <strong>URL do webhook ({activeProvider.nome})</strong>
                     <p>
                       {activeProvider.id === 'meta'
-                        ? 'Cadastre esta URL no Meta for Developers (WhatsApp → Configuração → Webhook) usando o mesmo Verify Token abaixo.'
-                        : 'Cadastre esta URL como webhook de mensagens recebidas no seu gateway.'}{' '}
-                      Ela tem um token secreto: não publique.
+                        ? 'Cadastre esta URL no Meta for Developers (WhatsApp → Configuração → Webhook) usando o mesmo Verify Token abaixo. Com o App Secret preenchido, a assinatura X-Hub-Signature-256 é obrigatória.'
+                        : 'Cadastre esta URL no seu gateway e envie o token no header X-Atende-Token. Só se o gateway não aceitar headers, use ?token= na URL.'}{' '}
+                      O token é secreto: não publique.
                     </p>
                     <p className="mono" style={{ marginTop: 4, wordBreak: 'break-all' }}>{webhookUrl || 'Carregando…'}</p>
+                    {webhookToken && (
+                      <p className="mono" style={{ marginTop: 4, wordBreak: 'break-all' }}>
+                        X-Atende-Token: ••••{webhookToken.slice(-4)}{' '}
+                        <button type="button" className="btn" onClick={() => copyText(webhookToken, 'Token do webhook')}>
+                          <Copy size={14} /> Copiar token
+                        </button>
+                      </p>
+                    )}
                   </div>
                   <button
                     type="button"
@@ -1238,7 +1251,7 @@ export function ConnectionsHub({
               ) : (
                 <div className="sys-empty-card">
                   <strong>Nenhum agente conectado</strong>
-                  <p>Crie uma chave para Claude Code, Codex, n8n ou qualquer automação externa operar o ZapFlow.</p>
+                  <p>Crie uma chave para Claude Code, Codex, n8n ou qualquer automação externa operar o Atende.</p>
                 </div>
               )}
 

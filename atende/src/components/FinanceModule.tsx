@@ -124,6 +124,7 @@ export function FinanceModule({
   openConsult,
   openConnections,
   openExecutiveReport,
+  pixOnly = false,
 }: {
   bootstrapData: any;
   marketPulse: { loading?: boolean; usd?: string; selic?: string };
@@ -133,8 +134,10 @@ export function FinanceModule({
   openConsult: (prompt: string) => void;
   openConnections?: () => void;
   openExecutiveReport: () => void;
+  /** Piatã Atende: mostra só as cobranças Pix (o financeiro completo fica no Piatã ERP). */
+  pixOnly?: boolean;
 }) {
-  const [sub, setSub] = useState<FinSubTab>('visao');
+  const [sub, setSub] = useState<FinSubTab>(pixOnly ? 'lancamentos' : 'visao');
   const [days, setDays] = useState(30);
   const [ov, setOv] = useState<any>(null);
   const [prof, setProf] = useState<any>(null);
@@ -150,7 +153,7 @@ export function FinanceModule({
   const [fluxAccountFilter, setFluxAccountFilter] = useState('all');
 
   // Receitas & Despesas
-  const [lancSection, setLancSection] = useState<'ledger' | 'pix' | 'stock'>('ledger');
+  const [lancSection, setLancSection] = useState<'ledger' | 'pix' | 'stock'>(pixOnly ? 'pix' : 'ledger');
   const [entryFilter, setEntryFilter] = useState<'all' | 'ar' | 'ap' | 'paid' | 'overdue'>('all');
   const [entrySearch, setEntrySearch] = useState('');
   const [entryAccountFilter, setEntryAccountFilter] = useState('all');
@@ -567,7 +570,7 @@ export function FinanceModule({
   return (
     <div className="miolo trk fin3">
       {/* Toolbar limpa e estável com 7 sub-abas + período + CTA principal */}
-      <div className="trk-toolbar">
+      {!pixOnly && <div className="trk-toolbar">
         <div className="segmentado" role="tablist" aria-label="Seções do Financeiro">
           {(
             [
@@ -605,7 +608,7 @@ export function FinanceModule({
             <Plus size={15} /> Novo lançamento
           </button>
         </div>
-      </div>
+      </div>}
 
       {/* ================================================================ */}
       {/* ABA 1: VISÃO GERAL — HIERARQUIA EXECUTIVA + GRÁFICO + OPERACIONAL */}
@@ -1013,15 +1016,15 @@ export function FinanceModule({
         <section className="trk-panel">
           <div className="trk-panel-head trk-jr-toolbar">
             <div className="cli-chips">
-              <button type="button" className={`cli-chip ${lancSection === 'ledger' ? 'on' : ''}`} onClick={() => setLancSection('ledger')}>
+              {!pixOnly && <button type="button" className={`cli-chip ${lancSection === 'ledger' ? 'on' : ''}`} onClick={() => setLancSection('ledger')}>
                 Lançamentos ({(ov?.entries || []).length})
-              </button>
+              </button>}
               <button type="button" className={`cli-chip ${lancSection === 'pix' ? 'on' : ''}`} onClick={() => setLancSection('pix')}>
                 Pix Real EMVCo ({(ov?.pixCharges || []).length})
               </button>
-              <button type="button" className={`cli-chip ${lancSection === 'stock' ? 'on' : ''}`} onClick={() => setLancSection('stock')}>
+              {!pixOnly && <button type="button" className={`cli-chip ${lancSection === 'stock' ? 'on' : ''}`} onClick={() => setLancSection('stock')}>
                 Fornecedores & Reposição ({lowStock.length})
-              </button>
+              </button>}
             </div>
 
             <div className="trk-inline-actions">
@@ -1902,7 +1905,7 @@ export function FinanceModule({
               <div>
                 <span className="proposal-kicker">REVISÃO DE FECHAMENTO · ÚLTIMOS {days} DIAS</span>
                 <h3>Relatório Financeiro Gerencial</h3>
-                <p>Emitido em {fmtDate(ov?.asOf)} · {bootstrapData?.workspaceProfile?.businessName || 'ZapFlow OS'}</p>
+                <p>Emitido em {fmtDate(ov?.asOf)} · {bootstrapData?.workspaceProfile?.businessName || 'Piatã Atende'}</p>
               </div>
               <button type="button" className="btn btn-acao" onClick={openExecutiveReport}>
                 <Printer size={14} /> Exportar PDF A4

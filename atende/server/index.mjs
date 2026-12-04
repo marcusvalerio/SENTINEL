@@ -10,8 +10,10 @@ import {
   strictCorsMiddleware,
   requireAuthMiddleware,
   registerAuthRoutes,
+  announceSetupTokenIfNeeded,
   mcpRateLimiter,
 } from './auth-security.mjs';
+import { moduleGuardMiddleware, registerModuleRoutes } from './modules.mjs';
 import {
   callBYOK,
   getConsultAiStatus,
@@ -71,6 +73,8 @@ const captureTrackingBody = (req, _res, buffer) => {
 app.use(express.json({ limit: '10mb', verify: captureTrackingBody }));
 registerAuthRoutes(app);
 app.use(requireAuthMiddleware);
+app.use(moduleGuardMiddleware);
+registerModuleRoutes(app);
 
 const MEDIA_DIR = path.join(DATA_DIR, 'media');
 fs.mkdirSync(MEDIA_DIR, { recursive: true });
@@ -99,7 +103,7 @@ registerTrackingRoutes(app, {
   getConnectedNumber: () => String(getWhatsAppStatus()?.connectedUser?.id || '').split(/[:@]/)[0],
 });
 
-// --- Conexões, API e chaves, Conta/Sistema, Travas e Onboarding (Garimpo -> ZapFlow) ---
+// --- Conexões, API e chaves, Conta/Sistema, Travas e Onboarding (Garimpo -> Atende) ---
 registerSystemRoutes(app, {
   getWhatsAppStatus,
   getVoiceConfig,
@@ -400,7 +404,7 @@ app.post('/api/settings/ai', (req, res) => {
 
 app.post('/api/settings/ai/test', async (_req, res) => {
   const r = await callBYOK({
-    system: 'Responda apenas: OK ZapFlow conectado!',
+    system: 'Responda apenas: OK Atende conectado!',
     messages: [{ role: 'user', content: 'Teste de conexão' }],
     maxTokens: 30,
     telemetry: { module: 'settings', feature: 'connection_test' },
@@ -1650,9 +1654,9 @@ app.post('/api/packs/nutri', (req, res) => res.json(runNutriAssessment(req.body 
 
 // --- Static frontend ---
 // Unknown API routes must never fall through to the SPA's HTML document.
-app.use('/api', (_req, res) => res.status(404).json({ error: 'Rota de API não encontrada. Reinicie o servidor do ZapFlow e atualize a página.' }));
+app.use('/api', (_req, res) => res.status(404).json({ error: 'Rota de API não encontrada. Reinicie o servidor do Atende e atualize a página.' }));
 app.use('/api', (error, _req, res, _next) => {
-  console.error('[ZapFlow API]', error.message);
+  console.error('[Atende API]', error.message);
   res.status(error.status || 500).json({ error: error.status === 400 ? 'Dados inválidos na solicitação.' : 'Não foi possível salvar. Consulte o terminal do servidor.' });
 });
 if (fs.existsSync(DIST_DIR)) {
@@ -1664,8 +1668,9 @@ if (fs.existsSync(DIST_DIR)) {
 
 const HOST = process.env.HOST || '0.0.0.0';
 app.listen(PORT, HOST, () => {
-  console.log(`[ZapFlow OS] rodando em http://127.0.0.1:${PORT} (bind ${HOST})`);
-  console.log(`[ZapFlow OS] MCP server em http://127.0.0.1:${PORT}/mcp`);
+  console.log(`[Piatã Atende] rodando em http://127.0.0.1:${PORT} (bind ${HOST})`);
+  console.log(`[Piatã Atende] MCP server em http://127.0.0.1:${PORT}/mcp`);
+  announceSetupTokenIfNeeded();
   // Depois de reiniciar (deploy, queda de energia), o WhatsApp por QR volta sozinho.
   if (process.env.NODE_ENV !== 'test' && getActiveWhatsAppProvider() === 'baileys') {
     resumeSavedSession().catch((err) => console.error('[baileys] não reconectou a sessão salva:', err?.message || err));

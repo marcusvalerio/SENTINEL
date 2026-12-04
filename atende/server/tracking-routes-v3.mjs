@@ -1,5 +1,5 @@
 /**
- * ZapFlow Rastreamento 3.0 — Rotas HTTP (Admin + Superfície Pública Isolada /t/*)
+ * Atende Rastreamento 3.0 — Rotas HTTP (Admin + Superfície Pública Isolada /t/*)
  */
 import crypto from 'node:crypto';
 import { db, uid } from './db.mjs';

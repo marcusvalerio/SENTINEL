@@ -341,7 +341,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
 
   const displayCompany = (data.companyProfile?.companyName || profile.companyName || '').trim();
 
-  // Real metrics derived from ZapFlow bootstrap & unifiedMetrics
+  // Real metrics derived from Atende bootstrap & unifiedMetrics
   const metrics = useMemo(() => {
     const um = data.unifiedMetrics;
     const awaitingReply = um?.conversations.awaitingReplyCount ?? 0;
@@ -1024,7 +1024,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             className="ops-iso-svg"
             viewBox="0 0 1240 690"
             role="img"
-            aria-label="Planta baixa isométrica de 6 salas da operação ZapFlow"
+            aria-label="Planta baixa isométrica de 6 salas da operação Atende"
           >
             <defs>
               <linearGradient id="opsFloorTop" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1414,90 +1414,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                 </g>
               );
             })()}
-            {/* === 11. 2 PEDREIROS DO LADO DE FORA (EM CONSTRUÇÃO · @mongarde_) === */}
-            <g className="ops-builders-zone">
-              {/* Cones de obra + pilha de tijolos fora da planta */}
-              {[
-                { x: 1005, y: 470 },
-                { x: 1138, y: 505 },
-              ].map((cone, ci) => (
-                <g key={ci} transform={`translate(${cone.x}, ${cone.y})`}>
-                  <ellipse cx="0" cy="4" rx="10" ry="5" fill="rgba(15,23,42,0.22)" />
-                  <polygon points="-7,4 7,4 3,-12 -3,-12" fill="#f97316" stroke="#c2410c" strokeWidth="0.8" />
-                  <polygon points="-4.5,-4 4.5,-4 3.6,-8 -3.6,-8" fill="#ffffff" />
-                </g>
-              ))}
 
-              {/* Pilha de tijolos */}
-              <g transform="translate(1070, 522)">
-                <rect x="-14" y="-8" width="12" height="7" rx="1" fill="#c2593f" stroke="#7c2d12" strokeWidth="0.7" />
-                <rect x="0" y="-8" width="12" height="7" rx="1" fill="#b44d34" stroke="#7c2d12" strokeWidth="0.7" />
-                <rect x="-7" y="-15" width="12" height="7" rx="1" fill="#d4684d" stroke="#7c2d12" strokeWidth="0.7" />
-              </g>
-
-              {/* Pedreiro 1 */}
-              <a href="https://x.com/mongarde_" target="_blank" rel="noreferrer" className="ops-builder-link">
-                <g transform="translate(1038, 494)">
-                  <g className="ops-agent-bob">
-                    <ellipse cx="0" cy="4" rx="17" ry="8" fill="rgba(15,23,42,0.24)" />
-                    <ellipse cx="-6" cy="0" rx="5" ry="3.2" fill="#451a03" />
-                    <ellipse cx="6" cy="0" rx="5" ry="3.2" fill="#451a03" />
-                    <rect x="-15" y="-36" width="30" height="34" rx="14" fill="#f97316" stroke="#c2410c" strokeWidth="1" />
-                    <rect x="-13" y="-22" width="26" height="3.5" rx="1.5" fill="#fef08a" />
-                    <rect x="-13" y="-14" width="26" height="3.5" rx="1.5" fill="#fef08a" />
-                    <circle cx="-4.5" cy="-28" r="1.8" fill="#1c1917" />
-                    <circle cx="4.5" cy="-28" r="1.8" fill="#1c1917" />
-                    <path d="M -15 -34 C -15 -47, 15 -47, 15 -34 Z" fill="#facc15" stroke="#ca8a04" strokeWidth="1" />
-                    <rect x="-18" y="-35" width="36" height="3.8" rx="2" fill="#eab308" />
-                    <line x1="15" y1="-18" x2="24" y2="-24" stroke="#78716c" strokeWidth="2.2" />
-                    <polygon points="22,-26 29,-27 26,-21" fill="#cbd5e1" />
-
-                    {/* Balão de fala Pedreiro 1 */}
-                    <g transform="translate(18, -78)">
-                      <rect x="-112" y="-24" width="224" height="42" rx="12" className="ops-builder-bubble" />
-                      <polygon points="-22,18 -12,18 -17,26" className="ops-builder-bubble-tail" />
-                      <text x="0" y="-7" textAnchor="middle" className="ops-builder-text">
-                        Estamos construindo para você!
-                      </text>
-                      <text x="0" y="9" textAnchor="middle" className="ops-builder-sub">
-                        Fique de olho no X do Matheus...
-                      </text>
-                    </g>
-                  </g>
-                </g>
-              </a>
-
-              {/* Pedreiro 2 */}
-              <a href="https://x.com/mongarde_" target="_blank" rel="noreferrer" className="ops-builder-link">
-                <g transform="translate(1108, 534)">
-                  <g className="ops-agent-bob" style={{ animationDelay: '0.65s' }}>
-                    <ellipse cx="0" cy="4" rx="17" ry="8" fill="rgba(15,23,42,0.24)" />
-                    <ellipse cx="-6" cy="0" rx="5" ry="3.2" fill="#451a03" />
-                    <ellipse cx="6" cy="0" rx="5" ry="3.2" fill="#451a03" />
-                    <rect x="-15" y="-36" width="30" height="34" rx="14" fill="#ea580c" stroke="#9a3412" strokeWidth="1" />
-                    <rect x="-13" y="-22" width="26" height="3.5" rx="1.5" fill="#fde047" />
-                    <rect x="-13" y="-14" width="26" height="3.5" rx="1.5" fill="#fde047" />
-                    <circle cx="-4.5" cy="-28" r="1.8" fill="#1c1917" />
-                    <circle cx="4.5" cy="-28" r="1.8" fill="#1c1917" />
-                    <path d="M -15 -34 C -15 -47, 15 -47, 15 -34 Z" fill="#facc15" stroke="#ca8a04" strokeWidth="1" />
-                    <rect x="-18" y="-35" width="36" height="3.8" rx="2" fill="#eab308" />
-                    <rect x="-24" y="-23" width="12" height="5" rx="2" transform="rotate(-18 -18 -20)" fill="#e0f2fe" stroke="#38bdf8" strokeWidth="0.9" />
-
-                    {/* Balão de fala Pedreiro 2 */}
-                    <g transform="translate(-14, 46)">
-                      <rect x="-118" y="-20" width="236" height="42" rx="12" className="ops-builder-bubble is-highlight" />
-                      <polygon points="8,-20 18,-20 13,-28" className="ops-builder-bubble-tail" />
-                      <text x="0" y="-3" textAnchor="middle" className="ops-builder-handle">
-                        É @mongarde_
-                      </text>
-                      <text x="0" y="13" textAnchor="middle" className="ops-builder-sub">
-                        as novas atualizações prometem!
-                      </text>
-                    </g>
-                  </g>
-                </g>
-              </a>
-            </g>
           </svg>
         </div>
 

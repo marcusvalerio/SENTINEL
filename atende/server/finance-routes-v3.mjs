@@ -1,5 +1,5 @@
 /**
- * ZapFlow Financeiro 3.0 — Rotas HTTP (/api/finance/v3/*)
+ * Atende Financeiro 3.0 — Rotas HTTP (/api/finance/v3/*)
  */
 import { db, getSetting, localDate, uid } from './db.mjs';
 import { generatePixCharge } from './pix.mjs';
@@ -227,7 +227,7 @@ export function registerFinanceV3Routes(app) {
       city: pixCfg.city || 'SAO PAULO',
       amount,
       txid: id, // o mesmo id da cobrança, sem "_": dá para achar no extrato
-      description: b.description || 'Cobrança ZapFlow',
+      description: b.description || 'Cobrança Atende',
     });
     if (!pix.ok) return res.status(400).json(pix);
 

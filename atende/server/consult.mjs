@@ -356,7 +356,7 @@ async function runWhoIs(subjectRaw) {
         known.tags?.length ? `Tags: ${known.tags.join(' · ')}` : null
       )
     );
-    sources.push({ name: 'Base local ZapFlow', note: 'marca conhecida' });
+    sources.push({ name: 'Base local Atende', note: 'marca conhecida' });
   }
 
   let products = [];
@@ -1914,7 +1914,7 @@ export async function consultQuery(question, context = null) {
         matches: enrichMatchesWithContext(context.matches),
         actions: context.actions || [],
         data: { ...(context.data || {}), client: ctx },
-        sources: [{ name: 'CRM ZapFlow', note: 'sqlite' }],
+        sources: [{ name: 'CRM Atende', note: 'sqlite' }],
         question: q,
         corrected: Boolean(corrected),
       });
@@ -2163,7 +2163,7 @@ export async function consultQuery(question, context = null) {
           'Tenta nome do lead, “leads sem resposta”, “visão geral do funil” ou “diagnóstico do CRM”.'
         ),
         intent: 'crm_miss',
-        sources: [{ name: 'CRM ZapFlow', note: 'sem match' }],
+        sources: [{ name: 'CRM Atende', note: 'sem match' }],
         question: q,
         corrected: Boolean(corrected),
       });

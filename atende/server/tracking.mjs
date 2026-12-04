@@ -247,7 +247,7 @@ function buildOverview(days) {
 }
 
 function snippetSource(base) {
-  return `/*! ZapFlow · rastreamento de origem para botões de WhatsApp */
+  return `/*! Atende · rastreamento de origem para botões de WhatsApp */
 (function(){
   var BASE=${JSON.stringify(base)};var K="zf_origem";
   var KEYS=["utm_source","utm_medium","utm_campaign","utm_content","utm_term","gclid","fbclid","gbraid","wbraid"];
@@ -316,7 +316,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
     );
     const number = String(cfg.waNumber || getConnectedNumber?.() || '').replace(/\D/g, '');
     if (!number) {
-      return res.status(503).type('html').send('<p style="font-family:sans-serif">WhatsApp de destino não configurado no ZapFlow.</p>');
+      return res.status(503).type('html').send('<p style="font-family:sans-serif">WhatsApp de destino não configurado no Atende.</p>');
     }
     const message = `${(link?.message || cfg.defaultMessage || 'Olá!').trim()} (cód. ${ref})`;
     res.redirect(302, `https://wa.me/${number}?text=${encodeURIComponent(message)}`);
@@ -452,7 +452,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
       ? db.prepare('SELECT id, name, price, category, description FROM products WHERE id = ?').get(cur.recommended_product_id) || null
       : null;
     const sysCfg = getSetting('system_config', {
-      systemName: 'ZapFlow OS',
+      systemName: 'Piatã Atende',
       operatorName: 'Equipe Comercial',
       operatorEmail: 'operacao@zapflow.local',
     });

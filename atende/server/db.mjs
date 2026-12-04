@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-import { DATA_DIR } from './paths.mjs';
+import { DATA_DIR, ENCRYPTED_SETTING_FIELDS, encryptSecret, decryptSecret } from './paths.mjs';
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 export const DB_PATH = process.env.NODE_ENV === 'test' && process.env.ZAPFLOW_TEST_MEMORY === '1' ? ':memory:' : path.join(DATA_DIR, 'crm.sqlite');
@@ -180,14 +180,32 @@ try { db.exec("ALTER TABLE agents ADD COLUMN skills_json TEXT NOT NULL DEFAULT '
 export function getSetting(key, fallback = null) {
   const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
   if (!row) return fallback;
+  let value;
   try {
-    return JSON.parse(row.value);
+    value = JSON.parse(row.value);
   } catch {
     return row.value;
   }
+  const secretFields = ENCRYPTED_SETTING_FIELDS[key];
+  if (secretFields && value && typeof value === 'object') {
+    for (const f of secretFields) if (typeof value[f] === 'string') value[f] = decryptSecret(value[f]);
+  }
+  return value;
+}
+
+// Valor cru, como está no banco (cifrado). Para auditoria e testes.
+export function getRawSetting(key) {
+  return db.prepare('SELECT value FROM settings WHERE key = ?').get(key)?.value ?? null;
 }
 
 export function setSetting(key, value) {
+  const secretFields = ENCRYPTED_SETTING_FIELDS[key];
+  if (secretFields && value && typeof value === 'object') {
+    value = { ...value };
+    for (const f of secretFields) {
+      if (typeof value[f] === 'string' && value[f] && !value[f].startsWith('enc:v1:')) value[f] = encryptSecret(value[f]);
+    }
+  }
   const serialized = typeof value === 'string' ? value : JSON.stringify(value);
   db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(key, serialized);
 }

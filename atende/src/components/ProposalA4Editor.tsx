@@ -41,6 +41,7 @@ import {
   textToProposalBodyHtml,
   type ProposalMarginsCm,
 } from '../lib/proposal-a4';
+import { sanitizeHtml } from '../lib/sanitize-html.mjs';
 
 type Props = {
   proposal: ProposalItem;
@@ -65,7 +66,7 @@ const DOC_KIND_LABEL: Record<string, string> = {
   aviso: 'AVISO / COMUNICADO',
 };
 
-export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS', pixKey = '', templateMode = false, onSaveTemplate }: Props) {
+export function ProposalA4Editor({ proposal, contact, systemName = 'Piatã Atende', pixKey = '', templateMode = false, onSaveTemplate }: Props) {
   const [margins, setMargins] = useState<ProposalMarginsCm>(() => ({ ...DEFAULT_PROPOSAL_MARGINS }));
   const [themeId, setThemeId] = useState<A4ThemeId>('executivo');
   const [scale, setScale] = useState(0.9);
@@ -445,7 +446,7 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
                   suppressContentEditableWarning
                   onFocus={() => setActiveZone('cabecalho')}
                   onBlur={syncFromRefs}
-                  dangerouslySetInnerHTML={{ __html: renderedHeader }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(renderedHeader) }}
                 />
 
                 <div
@@ -456,7 +457,7 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
                   suppressContentEditableWarning
                   onFocus={() => setActiveZone('corpo')}
                   onBlur={syncFromRefs}
-                  dangerouslySetInnerHTML={{ __html: renderedBody }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(renderedBody) }}
                 />
 
                 <div
@@ -467,7 +468,7 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
                   suppressContentEditableWarning
                   onFocus={() => setActiveZone('rodape')}
                   onBlur={syncFromRefs}
-                  dangerouslySetInnerHTML={{ __html: renderedFooter }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(renderedFooter) }}
                 />
               </div>
             </div>

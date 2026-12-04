@@ -107,7 +107,7 @@ function enqueueSend(jid, task) {
   return queues.get(jid)(task);
 }
 
-// Ids das mensagens que o próprio ZapFlow enviou: elas voltam no messages.upsert como fromMe
+// Ids das mensagens que o próprio Atende enviou: elas voltam no messages.upsert como fromMe
 // e não podem ser salvas de novo como "enviadas pelo celular". (Depois de reiniciar, o waId
 // gravado na mensagem cobre o mesmo caso.)
 const sentByZapFlow = new Set();
@@ -172,7 +172,7 @@ export async function connectWhatsApp() {
       auth: state,
       printQRInTerminal: false,
       logger: pino({ level: 'silent' }),
-      browser: ['ZapFlow OS', 'Chrome', '1.0.0'],
+      browser: ['Piatã Atende', 'Chrome', '1.0.0'],
       syncFullHistory: false,
     });
 

@@ -5,6 +5,9 @@ import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Os testes herdados do ZapFlow cobrem módulos que o Atende desliga por padrão: liga todos.
+const ALL_MODULES = 'financeiro,propostas,estoque,rastreamento,pedagio,nichos,painel,operacao';
+export const SETUP_TOKEN = 'token-de-instalacao-teste';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 function freePort() {
@@ -17,11 +20,11 @@ function freePort() {
   });
 }
 
-export async function startTestServer() {
+export async function startTestServer({ env = {}, setup = true } = {}) {
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [path.join(ROOT, 'server', 'index.mjs')], {
-    env: { ...process.env, NODE_ENV: 'test', ZAPFLOW_TEST_MEMORY: '1', PORT: String(port), HOST: '127.0.0.1' },
+    env: { ...process.env, NODE_ENV: 'test', ZAPFLOW_TEST_MEMORY: '1', PORT: String(port), HOST: '127.0.0.1', ATENDE_SETUP_TOKEN: SETUP_TOKEN, ATENDE_MODULES: ALL_MODULES, ...env },
     stdio: ['ignore', 'ignore', 'inherit'],
   });
   const stop = () => child.kill();
@@ -55,8 +58,9 @@ export async function startTestServer() {
   };
 
   const admin = { name: 'Admin Teste', email: 'admin@teste.local', password: 'SenhaForte123' };
-  await api('/api/auth/setup', { method: 'POST', body: admin });
+  if (!setup) return { api, base, stop, admin };
+  await api('/api/auth/setup', { method: 'POST', body: { ...admin, setupToken: env.ATENDE_SETUP_TOKEN || SETUP_TOKEN } });
   if (!cookie) await api('/api/auth/login', { method: 'POST', body: { email: admin.email, password: admin.password } });
 
-  return { api, base, stop };
+  return { api, base, stop, admin };
 }

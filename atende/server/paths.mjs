@@ -30,3 +30,29 @@ export function getMasterKey() {
   fs.writeFileSync(KEY_FILE, key.toString('hex'), { mode: 0o600 });
   return key;
 }
+
+export function encryptSecret(plain) {
+  if (plain === undefined || plain === null || plain === '') return '';
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', getMasterKey(), iv);
+  const enc = Buffer.concat([cipher.update(String(plain), 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `enc:v1:${iv.toString('base64')}:${tag.toString('base64')}:${enc.toString('base64')}`;
+}
+
+export function decryptSecret(value) {
+  if (!value || typeof value !== 'string') return '';
+  if (!value.startsWith('enc:v1:')) return value;
+  const parts = value.split(':');
+  if (parts.length !== 5) return '';
+  try {
+    const decipher = crypto.createDecipheriv('aes-256-gcm', getMasterKey(), Buffer.from(parts[2], 'base64'));
+    decipher.setAuthTag(Buffer.from(parts[3], 'base64'));
+    return Buffer.concat([decipher.update(Buffer.from(parts[4], 'base64')), decipher.final()]).toString('utf8');
+  } catch {
+    return '';
+  }
+}
+
+// Campos secretos guardados cifrados dentro de settings (ex.: chave do provedor de IA em ai_config).
+export const ENCRYPTED_SETTING_FIELDS = { ai_config: ['apiKey'] };

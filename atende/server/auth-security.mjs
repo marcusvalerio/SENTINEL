@@ -1,5 +1,8 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { db, getSetting, setSetting, uid } from './db.mjs';
+import { DATA_DIR } from './paths.mjs';
 
 const SESSION_COOKIE = 'zapflow_sid';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -186,6 +189,45 @@ export function hasAnyUser() {
   return Number(row?.c || 0) > 0;
 }
 
+// --- Token de instalação (criação do primeiro admin) ---
+// Sem ele, quem chegasse primeiro ao servidor recém-publicado criava a conta de administrador.
+// Vem de ATENDE_SETUP_TOKEN ou é gerado no primeiro start, guardado em DATA_DIR/setup-token e
+// impresso no log do servidor.
+const SETUP_TOKEN_FILE = path.join(DATA_DIR, 'setup-token');
+
+export function getSetupToken() {
+  const envToken = String(process.env.ATENDE_SETUP_TOKEN || '').trim();
+  if (envToken) return { token: envToken, source: 'env' };
+  try {
+    const saved = fs.readFileSync(SETUP_TOKEN_FILE, 'utf8').trim();
+    if (saved) return { token: saved, source: 'file' };
+  } catch {}
+  const token = crypto.randomBytes(18).toString('base64url');
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(SETUP_TOKEN_FILE, token, { mode: 0o600 });
+  return { token, source: 'file' };
+}
+
+export function announceSetupTokenIfNeeded() {
+  if (hasAnyUser()) {
+    try { fs.rmSync(SETUP_TOKEN_FILE, { force: true }); } catch {}
+    return;
+  }
+  const { token, source } = getSetupToken();
+  if (source === 'env') {
+    console.log('[Piatã Atende] Instalação nova: use o token definido em ATENDE_SETUP_TOKEN para criar o administrador.');
+  } else {
+    console.log(`[Piatã Atende] Instalação nova. Token de instalação: ${token}`);
+    console.log(`[Piatã Atende] (também salvo em ${SETUP_TOKEN_FILE}; é apagado depois que o administrador é criado)`);
+  }
+}
+
+function safeEqual(a, b) {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
 // --- In-memory Sliding Window Rate Limiters ---
 function createRateLimiter({ windowMs, max }) {
   const hits = new Map();
@@ -213,6 +255,31 @@ function createRateLimiter({ windowMs, max }) {
 }
 
 const authRateLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 10 });
+
+// Limite por conta (e-mail): trocar de IP não dá mais tentativas contra a mesma conta.
+const LOGIN_ACCOUNT_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_ACCOUNT_MAX_FAILS = 5;
+const loginFailsByAccount = new Map();
+
+function accountLockSeconds(email) {
+  const now = Date.now();
+  const arr = (loginFailsByAccount.get(email) || []).filter((ts) => now - ts < LOGIN_ACCOUNT_WINDOW_MS);
+  loginFailsByAccount.set(email, arr);
+  if (arr.length < LOGIN_ACCOUNT_MAX_FAILS) return 0;
+  return Math.max(1, Math.ceil((LOGIN_ACCOUNT_WINDOW_MS - (now - arr[0])) / 1000));
+}
+
+function registerAccountFail(email) {
+  const arr = loginFailsByAccount.get(email) || [];
+  arr.push(Date.now());
+  loginFailsByAccount.set(email, arr);
+  if (loginFailsByAccount.size > 5000) {
+    const now = Date.now();
+    for (const [k, v] of loginFailsByAccount.entries()) {
+      if (!v.length || now - v[v.length - 1] >= LOGIN_ACCOUNT_WINDOW_MS) loginFailsByAccount.delete(k);
+    }
+  }
+}
 const apiRateLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 400 });
 // O /mcp fica fora da /api; sem limite, dava para testar tokens sem parar.
 export const mcpRateLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120 });
@@ -305,6 +372,7 @@ export function strictCorsMiddleware(req, res, next) {
 }
 
 // --- Bearer API Key / MCP Token verification ---
+// Devolve false (token inválido) ou os escopos do token: 'read' ou 'read,write'.
 function verifyBearerToken(req) {
   const auth = String(req.headers.authorization || '');
   if (!auth.startsWith('Bearer ')) return false;
@@ -315,7 +383,7 @@ function verifyBearerToken(req) {
   const mcpToken = String(getSetting('mcp_token', '') || '');
   if (mcpToken && raw.length === mcpToken.length) {
     try {
-      if (crypto.timingSafeEqual(Buffer.from(raw), Buffer.from(mcpToken))) return true;
+      if (crypto.timingSafeEqual(Buffer.from(raw), Buffer.from(mcpToken))) return 'read,write';
     } catch {}
   }
 
@@ -323,11 +391,11 @@ function verifyBearerToken(req) {
   try {
     const hash = sha256(raw);
     const row = db
-      .prepare('SELECT id FROM api_keys WHERE key_hash = ? AND active = 1')
+      .prepare('SELECT id, scopes FROM api_keys WHERE key_hash = ? AND active = 1')
       .get(hash);
     if (row) {
       db.prepare('UPDATE api_keys SET last_used_at = ? WHERE id = ?').run(new Date().toISOString(), row.id);
-      return true;
+      return String(row.scopes || 'read');
     }
   } catch {}
   return false;
@@ -355,8 +423,14 @@ export function requireAuthMiddleware(req, res, next) {
   return apiRateLimiter(req, res, () => {
     // 1) Bearer API Key / MCP token (stateless, no CSRF needed) — só na API pública /api/v1.
     // Antes valia em toda a /api: um token de integração vazado virava acesso de admin.
-    if (path.startsWith('/api/v1/') && verifyBearerToken(req)) {
+    const bearerScopes = path.startsWith('/api/v1/') ? verifyBearerToken(req) : false;
+    if (bearerScopes) {
+      const isRead = ['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+      if (!isRead && !String(bearerScopes).split(',').includes('write')) {
+        return res.status(403).json({ error: 'Esta chave é somente leitura. Crie uma chave com escopo de escrita.', code: 'SCOPE_READ_ONLY' });
+      }
       req.authType = 'bearer';
+      req.authScopes = bearerScopes;
       return next();
     }
 
@@ -412,6 +486,7 @@ export function registerAuthRoutes(app) {
     }
     res.json({
       initialized,
+      setupTokenRequired: !initialized,
       authenticated: Boolean(user),
       user: user ? { id: user.id, name: user.name, email: user.email, role: user.role } : null,
       security: {
@@ -426,6 +501,15 @@ export function registerAuthRoutes(app) {
     if (hasAnyUser()) {
       logAudit('setup_blocked', req, req.body?.email, 'Tentativa de setup em instância já inicializada');
       return res.status(403).json({ error: 'Esta instalação já possui uma conta administradora. Faça login.' });
+    }
+
+    const providedSetupToken = String(req.body?.setupToken || req.headers['x-atende-setup-token'] || '').trim();
+    if (!providedSetupToken || !safeEqual(providedSetupToken, getSetupToken().token)) {
+      logAudit('setup_denied', req, req.body?.email, 'Token de instalação ausente ou inválido');
+      return res.status(403).json({
+        error: 'Token de instalação inválido. Ele aparece no log do servidor (ou em ATENDE_SETUP_TOKEN).',
+        code: 'SETUP_TOKEN_INVALID',
+      });
     }
 
     const name = String(req.body?.name || '').trim();
@@ -480,6 +564,7 @@ export function registerAuthRoutes(app) {
     const token = createSession(id, req);
     setSessionCookie(req, res, token);
     logAudit('setup', req, email, 'Conta administradora criada');
+    try { fs.rmSync(SETUP_TOKEN_FILE, { force: true }); } catch {}
     return res.json({ ok: true, user: { id, name, email, role: 'admin' } });
   });
 
@@ -489,11 +574,22 @@ export function registerAuthRoutes(app) {
     }
     const email = String(req.body?.email || '').trim().toLowerCase();
     const password = String(req.body?.password || '');
+    const lockSec = accountLockSeconds(email);
+    if (lockSec) {
+      logAudit('login_locked', req, email, 'Muitas tentativas para esta conta');
+      res.setHeader('Retry-After', String(lockSec));
+      return res.status(429).json({
+        error: `Muitas tentativas para esta conta. Aguarde ${lockSec}s antes de tentar novamente.`,
+        retryAfterSeconds: lockSec,
+      });
+    }
     const user = db.prepare('SELECT * FROM auth_users WHERE email = ?').get(email);
     if (!user || !verifyPassword(password, user.password_hash)) {
+      registerAccountFail(email);
       logAudit('login_fail', req, email, 'Credenciais inválidas');
       return res.status(401).json({ error: 'E-mail ou senha incorretos.' });
     }
+    loginFailsByAccount.delete(email);
     const token = createSession(user.id, req);
     setSessionCookie(req, res, token);
     logAudit('login_ok', req, user.email, 'Login realizado');

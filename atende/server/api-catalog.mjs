@@ -48,7 +48,7 @@ export const PUBLIC_API_CATALOG = [
     bodyTemplate: '{"size":2,"query":{"match_all":{}}}',
     sampleInput: '',
     stable: false,
-    description: 'API oficial do CNJ — instável: costuma dar timeout ou HTTP 429 (limite de taxa). Não é bug do ZapFlow.',
+    description: 'API oficial do CNJ — instável: costuma dar timeout ou HTTP 429 (limite de taxa). Não é bug do Atende.',
   },
   {
     id: 'cat_datajud_trf1',

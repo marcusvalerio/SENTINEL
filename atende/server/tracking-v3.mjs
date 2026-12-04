@@ -1,5 +1,5 @@
 /**
- * ZapFlow Rastreamento 3.0 — Schema SQLite, Migração Idempotente,
+ * Atende Rastreamento 3.0 — Schema SQLite, Migração Idempotente,
  * Modelo Independente de Campanhas, SDK Universal, Identidade,
  * Atribuição Multitoque, Funil, Financeiro, Vazamentos e Conversões.
  */
@@ -1629,7 +1629,7 @@ export function enqueueCommercialConversion({
 }
 
 export function universalSdkSource({ publicBaseUrl, siteKey, consentMode = true }) {
-  return `/*! ZapFlow Universal Tracking SDK v3.0 — Não bloqueante, com consentimento e minimização de dados */
+  return `/*! Atende Universal Tracking SDK v3.0 — Não bloqueante, com consentimento e minimização de dados */
 (function(w,d){
   var BASE=${JSON.stringify(publicBaseUrl)};
   var KEY=${JSON.stringify(siteKey)};

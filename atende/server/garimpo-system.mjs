@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { db, getSetting, setSetting, uid } from './db.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-import { DATA_DIR, getMasterKey } from './paths.mjs';
+import { DATA_DIR, encryptSecret, decryptSecret } from './paths.mjs';
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS api_keys (
@@ -18,34 +18,23 @@ db.exec(`
     created_at TEXT NOT NULL
   );
 `);
+// Escopos das chaves da /api/v1: 'read' (padrão para chaves novas) ou 'read,write'.
+// Chaves antigas, criadas antes dos escopos, continuam com leitura e escrita.
+try {
+  db.exec("ALTER TABLE api_keys ADD COLUMN scopes TEXT NOT NULL DEFAULT 'read,write'");
+} catch {}
 
-
-function encryptSecret(plain) {
-  const key = getMasterKey();
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc = Buffer.concat([cipher.update(String(plain), 'utf8'), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return `enc:v1:${iv.toString('base64')}:${tag.toString('base64')}:${enc.toString('base64')}`;
+export function normalizeApiKeyScopes(input) {
+  const list = Array.isArray(input) ? input : String(input || '').split(/[\s,]+/);
+  return list.map((s) => String(s).trim().toLowerCase()).includes('write') ? 'read,write' : 'read';
 }
 
-function decryptSecret(value) {
-  if (!value || typeof value !== 'string') return '';
-  if (!value.startsWith('enc:v1:')) return value;
-  const parts = value.split(':');
-  if (parts.length !== 5) return '';
-  try {
-    const key = getMasterKey();
-    const iv = Buffer.from(parts[2], 'base64');
-    const tag = Buffer.from(parts[3], 'base64');
-    const enc = Buffer.from(parts[4], 'base64');
-    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
-    decipher.setAuthTag(tag);
-    return Buffer.concat([decipher.update(enc), decipher.final()]).toString('utf8');
-  } catch {
-    return '';
-  }
+export function apiKeyAllowsMethod(scopes, method) {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(String(method).toUpperCase())) return true;
+  return String(scopes || '').split(',').includes('write');
 }
+
+
 
 function maskSecret(plain) {
   const s = String(plain || '');
@@ -58,7 +47,7 @@ export const CONNECTION_GROUPS = [
   {
     id: 'whatsapp',
     nome: 'WhatsApp',
-    pergunta: 'Por onde o ZapFlow conversa no WhatsApp?',
+    pergunta: 'Por onde o Atende conversa no WhatsApp?',
     multiplo: true,
     provedores: [
       {
@@ -226,7 +215,7 @@ export const CONNECTION_GROUPS = [
   {
     id: 'voz',
     nome: 'Voz',
-    pergunta: 'Quem fala quando o ZapFlow manda áudio no WhatsApp?',
+    pergunta: 'Quem fala quando o Atende manda áudio no WhatsApp?',
     multiplo: true,
     provedores: [
       {
@@ -379,7 +368,7 @@ export const CONNECTION_GROUPS = [
         ondePegar: { texto: 'Resend → API Keys', link: 'https://resend.com/api-keys' },
         campos: [
           { id: 'apiKey', rotulo: 'API key', secreto: true, exemplo: 're_…' },
-          { id: 'remetente', rotulo: 'Remetente', tipo: 'email', exemplo: 'ZapFlow <avisos@seudominio.com>' },
+          { id: 'remetente', rotulo: 'Remetente', tipo: 'email', exemplo: 'Atende <avisos@seudominio.com>' },
         ],
       },
     ],
@@ -403,12 +392,12 @@ export const CONNECTION_GROUPS = [
   {
     id: 'mcp',
     nome: 'MCP Local',
-    pergunta: 'Conecte Claude Code, Codex, Cursor ou OpenBot ao ZapFlow',
+    pergunta: 'Conecte Claude Code, Codex, Cursor ou OpenBot ao Atende',
     multiplo: false,
     provedores: [
       {
         id: 'mcp_local',
-        nome: 'Servidor MCP do ZapFlow',
+        nome: 'Servidor MCP do Atende',
         resumo: 'Expõe contatos, funil, propostas, agenda, pedidos e Consulta direto para agentes externos.',
         nativo: true,
         campos: [],
@@ -533,18 +522,18 @@ export const API_V1_ROUTES = [
 ];
 
 const DEFAULT_SYSTEM_CONFIG = {
-  operatorName: 'Operador ZapFlow',
+  operatorName: 'Operador Atende',
   operatorEmail: 'operacao@zapflow.local',
   operatorRole: 'Responsável pela operação',
   operatorPhone: '',
   operatorBio: '',
   operatorAvatar: '',
-  systemName: 'ZapFlow OS',
+  systemName: 'Piatã Atende',
   appUrl: '',
   proposalValidityDays: 7,
   defaultNiche: 'geral',
   operators: [
-    { id: 'op_owner', name: 'Operador ZapFlow', email: 'operacao@zapflow.local', role: 'owner', createdAt: new Date().toISOString() },
+    { id: 'op_owner', name: 'Operador Atende', email: 'operacao@zapflow.local', role: 'owner', createdAt: new Date().toISOString() },
   ],
 };
 
@@ -731,7 +720,7 @@ function buildConnectionsSummary(deps, req) {
       }
     }
 
-    // Sync native ZapFlow configs so existing setups appear connected immediately
+    // Sync native Atende configs so existing setups appear connected immediately
     if (g.id === 'whatsapp') {
       if (!ativo && waStatus?.status === 'connected') ativo = 'baileys';
       if (waStatus?.status === 'connected') {
@@ -832,15 +821,18 @@ export function authenticateApiKey(req, res, next) {
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
   if (!token) return res.status(401).json({ ok: false, error: 'Envie Authorization: Bearer <sua_chave>.' });
   const hash = hashApiKey(token);
-  const row = db.prepare('SELECT id, name, active FROM api_keys WHERE key_hash = ?').get(hash);
+  const row = db.prepare('SELECT id, name, active, scopes FROM api_keys WHERE key_hash = ?').get(hash);
   if (!row || !row.active) return res.status(401).json({ ok: false, error: 'Chave inválida ou revogada.' });
+  if (!apiKeyAllowsMethod(row.scopes, req.method)) {
+    return res.status(403).json({ ok: false, error: 'Esta chave é somente leitura. Crie uma chave com escopo de escrita.' });
+  }
   db.prepare('UPDATE api_keys SET last_used_at = ? WHERE id = ?').run(new Date().toISOString(), row.id);
   req.apiKeyActor = row.name;
   next();
 }
 
 export function registerSystemRoutes(app, deps) {
-  // --- Conexões (Garimpo pattern adapted to ZapFlow) ---
+  // --- Conexões (Garimpo pattern adapted to Atende) ---
   app.get('/api/system/connections', (req, res) => {
     res.json({ ok: true, ...buildConnectionsSummary(deps, req) });
   });
@@ -964,10 +956,10 @@ export function registerSystemRoutes(app, deps) {
 
   // --- API e Chaves (Garimpo /chaves + /api/v1) ---
   app.get('/api/system/keys', (req, res) => {
-    const keys = db.prepare('SELECT id, name, prefix, active, last_used_at, created_at FROM api_keys ORDER BY created_at DESC').all().map((k) => ({ ...k }));
+    const keys = db.prepare('SELECT id, name, prefix, active, scopes, last_used_at, created_at FROM api_keys ORDER BY created_at DESC').all().map((k) => ({ ...k }));
     const base = getBaseUrl(req);
     const prompt = [
-      `Você opera o CRM ZapFlow em ${base}.`,
+      `Você opera o CRM Atende em ${base}.`,
       `1. Leia GET ${base}/api/v1 para descobrir todas as rotas disponíveis.`,
       `2. Consulte contatos, propostas, agenda e pedidos antes de agir.`,
       `3. Use sempre o header Authorization: Bearer <CHAVE>.`,
@@ -982,12 +974,13 @@ export function registerSystemRoutes(app, deps) {
     const prefix = rawKey.slice(0, 10);
     const id = uid('key');
     const now = new Date().toISOString();
-    db.prepare('INSERT INTO api_keys (id, name, prefix, key_hash, active, created_at) VALUES (?, ?, ?, ?, 1, ?)')
-      .run(id, name, prefix, hashApiKey(rawKey), now);
+    const scopes = normalizeApiKeyScopes(req.body?.scopes);
+    db.prepare('INSERT INTO api_keys (id, name, prefix, key_hash, active, scopes, created_at) VALUES (?, ?, ?, ?, 1, ?, ?)')
+      .run(id, name, prefix, hashApiKey(rawKey), scopes, now);
     res.status(201).json({
       ok: true,
       key: rawKey,
-      record: { id, name, prefix, active: 1, last_used_at: null, created_at: now },
+      record: { id, name, prefix, active: 1, scopes, last_used_at: null, created_at: now },
     });
   });
 

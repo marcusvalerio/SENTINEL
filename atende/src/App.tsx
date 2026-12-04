@@ -57,6 +57,7 @@ import {
   UsersRound,
   UtensilsCrossed,
   Video,
+  MessageSquareReply,
   Volume2,
   Wallet,
   Wrench,
@@ -111,7 +112,6 @@ const NicheCrmHub = lazyNamed(() => import('./components/NicheCrmHub'), 'NicheCr
 const ConsultChat = lazyNamed(() => import('./components/ConsultChat'), 'ConsultChat');
 const ProposalsModule = lazyNamed(() => import('./components/ProposalsModule'), 'ProposalsModule');
 const OperationsRoom = lazyNamed(() => import('./components/OperationsRoom'), 'OperationsRoom');
-const PedagioModule = lazyNamed(() => import('./components/PedagioModule'), 'PedagioModule');
 const ConnectionsHub = lazyNamed(() => import('./components/ConnectionsHub'), 'ConnectionsHub');
 import {
   AudioWave,
@@ -123,7 +123,7 @@ import {
   WeekPillBars,
 } from './components/BentoWidgets';
 
-type NavTab = 'dashboard' | 'inbox' | 'kanban' | 'proposals' | 'customers' | 'tracking' | 'cash' | 'workflow' | 'agents' | 'operations' | 'catalog' | 'meetings' | 'connections' | 'pedagio';
+type NavTab = 'dashboard' | 'inbox' | 'kanban' | 'proposals' | 'customers' | 'tracking' | 'cash' | 'workflow' | 'agents' | 'operations' | 'catalog' | 'meetings' | 'connections' | 'pix';
 type AgentsSubTab = 'consulta' | 'mapa' | 'biblioteca' | 'conectadas' | 'agentes' | 'skills';
 type ConnSubTab = 'wa' | 'voice' | 'ai' | 'mcp';
 type CashSubTab = 'visao' | 'pix' | 'custos' | 'estoque' | 'previa';
@@ -142,12 +142,36 @@ const NAV_TABS: NavTab[] = [
   'catalog',
   'meetings',
   'connections',
-  'pedagio',
+  'pix',
 ];
+
+// Piatã Atende: cada aba pertence a um módulo ligável no servidor (/api/settings/modules).
+// Os padrões abaixo espelham server/modules.mjs para não piscar antes da resposta.
+const TAB_MODULE: Record<NavTab, string> = {
+  dashboard: 'painel',
+  inbox: 'inbox',
+  kanban: 'funil',
+  proposals: 'propostas',
+  customers: 'contatos',
+  tracking: 'rastreamento',
+  cash: 'financeiro',
+  workflow: 'fluxograma',
+  agents: 'ia',
+  operations: 'operacao',
+  catalog: 'catalogo',
+  meetings: 'agenda',
+  connections: 'conexoes',
+  pix: 'pix',
+};
+const DEFAULT_MODULES: Record<string, boolean> = {
+  inbox: true, respostas: true, ia: true, catalogo: true, pix: true, agenda: true, contatos: true, funil: true,
+  conexoes: true, fluxograma: true, painel: false, operacao: false, financeiro: false, propostas: false,
+  estoque: false, rastreamento: false, pedagio: false, nichos: false,
+};
 const AGENTS_SUBS: AgentsSubTab[] = ['consulta', 'mapa', 'biblioteca', 'conectadas', 'agentes', 'skills'];
 const CONN_SUBS: ConnSubTab[] = ['wa', 'voice', 'ai', 'mcp'];
 const CASH_SUBS: CashSubTab[] = ['visao', 'pix', 'custos', 'estoque', 'previa'];
-const NAV_STORAGE_KEY = 'zapflow-nav';
+const NAV_STORAGE_KEY = 'atende-nav';
 
 function loadNavState(): {
   tab: NavTab;
@@ -158,13 +182,13 @@ function loadNavState(): {
   try {
     const raw = JSON.parse(localStorage.getItem(NAV_STORAGE_KEY) || '{}');
     return {
-      tab: NAV_TABS.includes(raw.tab) ? raw.tab : 'dashboard',
+      tab: NAV_TABS.includes(raw.tab) ? raw.tab : 'inbox',
       agentsSubTab: AGENTS_SUBS.includes(raw.agentsSubTab) ? raw.agentsSubTab : 'consulta',
       connSubTab: CONN_SUBS.includes(raw.connSubTab) ? raw.connSubTab : 'wa',
       cashSubTab: CASH_SUBS.includes(raw.cashSubTab) ? raw.cashSubTab : 'visao',
     };
   } catch {
-    return { tab: 'dashboard', agentsSubTab: 'consulta', connSubTab: 'wa', cashSubTab: 'visao' };
+    return { tab: 'inbox', agentsSubTab: 'consulta', connSubTab: 'wa', cashSubTab: 'visao' };
   }
 }
 
@@ -188,7 +212,7 @@ const SCREEN_META: Record<NavTab, { overline: string; title: string; subtitle: s
   inbox: { overline: 'Atendimento', title: 'Conversas', subtitle: '' },
   kanban: { overline: 'Pipeline', title: 'Funil', subtitle: '' },
   proposals: { overline: 'Comercial', title: 'Propostas', subtitle: '' },
-  customers: { overline: 'Carteira', title: 'Clientes', subtitle: '' },
+  customers: { overline: 'Carteira', title: 'Contatos', subtitle: '' },
   tracking: { overline: 'Aquisição', title: 'Rastreamento', subtitle: '' },
   cash: { overline: 'Financeiro', title: 'Financeiro', subtitle: '' },
   workflow: { overline: 'Automação', title: 'Fluxograma', subtitle: '' },
@@ -196,8 +220,8 @@ const SCREEN_META: Record<NavTab, { overline: string; title: string; subtitle: s
   operations: { overline: 'Operação Espacial', title: 'Sua Operação', subtitle: '' },
   catalog: { overline: 'Ofertas', title: 'Catálogo', subtitle: '' },
   meetings: { overline: 'Compromissos', title: 'Agenda', subtitle: '' },
-  connections: { overline: 'Sistema', title: 'Configurações', subtitle: '' },
-  pedagio: { overline: 'Comunidade', title: 'Pedágio', subtitle: '' },
+  connections: { overline: 'Sistema', title: 'Conexões e configurações', subtitle: '' },
+  pix: { overline: 'Cobranças', title: 'Pix', subtitle: '' },
 };
 
 export default function App() {
@@ -214,6 +238,9 @@ export default function App() {
     if (qp && NAV_TABS.includes(qp as NavTab)) return qp as NavTab;
     return initialNav.tab;
   });
+  const [modules, setModules] = useState<Record<string, boolean>>(DEFAULT_MODULES);
+  const isModuleOn = (id: string) => modules[id] !== false;
+  const isTabOn = (t: NavTab) => isModuleOn(TAB_MODULE[t]);
   const [dashDays, setDashDays] = useState<number>(30);
   const [systemSubTab, setSystemSubTab] = useState<SystemSubTab>('provedores');
   const [systemGroup, setSystemGroup] = useState<string>(() => {
@@ -239,6 +266,17 @@ export default function App() {
   const [newContactPhone, setNewContactPhone] = useState('');
   const [showNewContact, setShowNewContact] = useState(false);
   const [showAutoReply, setShowAutoReply] = useState(false);
+  useEffect(() => {
+    if (!authUser) return;
+    fetch('/api/settings/modules')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((out) => out?.modules && setModules({ ...DEFAULT_MODULES, ...out.modules }))
+      .catch(() => {});
+  }, [authUser]);
+  useEffect(() => {
+    if (!isTabOn(tab)) setTab('inbox');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modules, tab]);
 
   const [newAgentName, setNewAgentName] = useState('');
   const [newAgentRole, setNewAgentRole] = useState('sdr');
@@ -440,7 +478,7 @@ export default function App() {
   const startMicRecording = async () => {
     if (!selectedContactId) return;
     if (!navigator.mediaDevices?.getUserMedia) {
-      showToast('O microfone só funciona com HTTPS. Acesse o ZapFlow por um domínio com HTTPS (ou pelo próprio computador em 127.0.0.1).');
+      showToast('O microfone só funciona com HTTPS. Acesse o Atende por um domínio com HTTPS (ou pelo próprio computador em 127.0.0.1).');
       return;
     }
     try {
@@ -617,11 +655,11 @@ export default function App() {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ skills }),
       });
       if (!response.headers.get('content-type')?.includes('application/json')) {
-        throw new Error(`O servidor respondeu fora do formato da API (HTTP ${response.status}). Reinicie o servidor do ZapFlow com npm start e atualize a página.`);
+        throw new Error(`O servidor respondeu fora do formato da API (HTTP ${response.status}). Reinicie o servidor do Atende com npm start e atualize a página.`);
       }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || `Erro HTTP ${response.status}`);
-      if (!result.ok || !Array.isArray(result.skills)) throw new Error('O servidor não confirmou as skills salvas. Reinicie o servidor do ZapFlow e tente novamente.');
+      if (!result.ok || !Array.isArray(result.skills)) throw new Error('O servidor não confirmou as skills salvas. Reinicie o servidor do Atende e tente novamente.');
       setData(previous => previous ? { ...previous, agents: previous.agents.map(item => item.id === agentId ? { ...item, skills: result.skills } : item) } : previous);
       showToast(`Skill ${enabled ? 'vinculada a' : 'removida de'} ${agent.name}`);
     } catch (error) {
@@ -1077,21 +1115,20 @@ export default function App() {
             <div className="brand-left">
               <ZapFlowLogo
                 size={42}
-                title={sidebarMini ? 'Expandir menu' : 'ZapFlow OS'}
+                title={sidebarMini ? 'Expandir menu' : 'Piatã Atende'}
                 onClick={() => sidebarMini && setSidebarMini(false)}
               />
               {!sidebarMini && (
                 <div style={{ minWidth: 0 }}>
-                  <div className="brand-sub">{data.companyProfile?.companyName || 'Operação local'}</div>
-                  <div className="brand-word">
-                    ZapFlow <span className="brand-badge">PRO</span>
-                  </div>
+                  <div className="brand-sub">{data.companyProfile?.companyName || 'Estúdio Piatã'}</div>
+                  <div className="brand-word">Piatã Atende</div>
                 </div>
               )}
             </div>
           </div>
 
           <nav className="nav-list" aria-label="Menu principal">
+            {isTabOn('dashboard') && (
             <button
               className={`nav-item ${tab === 'dashboard' ? 'active' : ''}`}
               type="button"
@@ -1103,6 +1140,7 @@ export default function App() {
                 {!sidebarMini && 'Dashboard'}
               </span>
             </button>
+            )}
 
             <button
               className={`nav-item ${tab === 'inbox' ? 'active' : ''}`}
@@ -1129,15 +1167,16 @@ export default function App() {
               )}
             </button>
 
+            {isTabOn('kanban') && (
             <button
               className={`nav-item ${tab === 'kanban' ? 'active' : ''}`}
               type="button"
-              title="Funil & Pedidos"
+              title="Funil"
               onClick={() => setTab('kanban')}
             >
               <span className="nav-item-left">
                 <Layers size={17} />
-                {!sidebarMini && 'Funil & Pedidos'}
+                {!sidebarMini && 'Funil'}
               </span>
               {!sidebarMini && (
                 <span className="nav-count" title="Negociações e pedidos ativos">
@@ -1145,7 +1184,9 @@ export default function App() {
                 </span>
               )}
             </button>
+            )}
 
+            {isTabOn('proposals') && (
             <button
               className={`nav-item ${tab === 'proposals' ? 'active' : ''}`}
               type="button"
@@ -1158,20 +1199,24 @@ export default function App() {
               </span>
               {!sidebarMini && <span className="nav-count">{data.unifiedMetrics?.sidebar.proposals ?? data.proposals.length}</span>}
             </button>
+            )}
 
+            {isTabOn('customers') && (
             <button
               className={`nav-item ${tab === 'customers' ? 'active' : ''}`}
               type="button"
-              title="Clientes"
+              title="Contatos"
               onClick={() => setTab('customers')}
             >
               <span className="nav-item-left">
                 <UsersRound size={17} />
-                {!sidebarMini && 'Clientes'}
+                {!sidebarMini && 'Contatos'}
               </span>
               {!sidebarMini && <span className="nav-count">{data.unifiedMetrics?.sidebar.customers ?? data.contacts.length}</span>}
             </button>
+            )}
 
+            {isTabOn('tracking') && (
             <button
               className={`nav-item ${tab === 'tracking' ? 'active' : ''}`}
               type="button"
@@ -1183,7 +1228,9 @@ export default function App() {
                 {!sidebarMini && 'Rastreamento'}
               </span>
             </button>
+            )}
 
+            {isTabOn('meetings') && (
             <button
               className={`nav-item ${tab === 'meetings' ? 'active' : ''}`}
               type="button"
@@ -1208,7 +1255,9 @@ export default function App() {
                 </span>
               )}
             </button>
+            )}
 
+            {isTabOn('cash') && (
             <button
               className={`nav-item ${tab === 'cash' ? 'active' : ''}`}
               type="button"
@@ -1228,7 +1277,9 @@ export default function App() {
                 <span className="nav-badge-dot">{data.unifiedMetrics?.sidebar.financeAlerts ?? data.dailyClose.lowStock.length}</span>
               )}
             </button>
+            )}
 
+            {isTabOn('catalog') && (
             <button
               className={`nav-item ${tab === 'catalog' ? 'active' : ''}`}
               type="button"
@@ -1241,13 +1292,40 @@ export default function App() {
               </span>
               {!sidebarMini && <span className="nav-count">{data.unifiedMetrics?.sidebar.catalog ?? data.products.length}</span>}
             </button>
+            )}
+            {isTabOn('pix') && (
+              <button
+                className={`nav-item ${tab === 'pix' ? 'active' : ''}`}
+                type="button"
+                title="Pix"
+                onClick={() => setTab('pix')}
+              >
+                <span className="nav-item-left">
+                  <QrCode size={17} />
+                  {!sidebarMini && 'Pix'}
+                </span>
+              </button>
+            )}
+            {isModuleOn('respostas') && (
+              <button
+                className={`nav-item ${showAutoReply ? 'active' : ''}`}
+                type="button"
+                title="Respostas automáticas"
+                onClick={() => setShowAutoReply(true)}
+              >
+                <span className="nav-item-left">
+                  <MessageSquareReply size={17} />
+                  {!sidebarMini && 'Respostas automáticas'}
+                </span>
+              </button>
+            )}
           </nav>
 
           <div className="sb-divider" aria-hidden />
 
           <div className="sb-rail" aria-label="Serviços">
             <button
-              className={`sb-rail-item ${tab === 'agents' && agentsSubTab === 'consulta' ? 'active' : ''}`}
+              className={`sb-rail-item ${tab === 'agents' && isTabOn('agents') && agentsSubTab === 'consulta' ? 'active' : ''}`}
               type="button"
               title="Consulta"
               onClick={() => {
@@ -1275,6 +1353,7 @@ export default function App() {
               {!sidebarMini && <span className="sb-rail-label">Agentes</span>}
             </button>
 
+            {isTabOn('operations') && (
             <button
               className={`sb-rail-item ${tab === 'operations' ? 'active' : ''}`}
               type="button"
@@ -1286,6 +1365,7 @@ export default function App() {
               <span className="sb-rail-ico"><Layers size={16} strokeWidth={1.75} /></span>
               {!sidebarMini && <span className="sb-rail-label">Sua Operação</span>}
             </button>
+            )}
 
             <button
               className={`sb-rail-item ${tab === 'connections' ? 'active' : ''}`}
@@ -1301,31 +1381,13 @@ export default function App() {
               {!sidebarMini && <span className="sb-rail-label">Configurações</span>}
             </button>
 
-            <button
-              className={`sb-rail-item ${tab === 'pedagio' ? 'active' : ''}`}
-              type="button"
-              title="Pedágio (100% Grátis)"
-              onClick={() => {
-                setTab('pedagio');
-              }}
-            >
-              <span className="sb-rail-ico">
-                <svg className="sb-cancela" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <rect x="2.5" y="9" width="4" height="12" rx="1.2" stroke="currentColor" strokeWidth="1.75" />
-                  <g className="sb-cancela-arm">
-                    <rect x="5" y="9.2" width="17" height="3.6" rx="1.8" stroke="currentColor" strokeWidth="1.6" />
-                    <path d="M10 9.4l1.6 3.2M14.5 9.4l1.6 3.2M19 9.4l1.6 3.2" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
-                  </g>
-                  <circle cx="4.5" cy="11" r="1.4" fill="currentColor" />
-                </svg>
-              </span>
-              {!sidebarMini && <span className="sb-rail-label">Pedágio</span>}
-            </button>
+
           </div>
 
           <div className="sb-divider" aria-hidden />
 
           <div className={`sb-tools ${sidebarMini ? 'mini' : ''}`} aria-label="Ferramentas">
+            {isTabOn('workflow') && (
             <button
               className={`sb-tool ${tab === 'workflow' ? 'active' : ''}`}
               type="button"
@@ -1335,6 +1397,7 @@ export default function App() {
             >
               <GitBranch size={16} strokeWidth={1.75} />
             </button>
+            )}
             <button
               className={`sb-tool ${tab === 'agents' ? 'active' : ''}`}
               type="button"
@@ -1510,7 +1573,7 @@ export default function App() {
 
         <React.Suspense fallback={<div className="tela-carregando" role="status">Carregando…</div>}>
         {/* TELA 0: DASHBOARD — Fonte única unificada com o Financeiro 3.0 */}
-        {tab === 'dashboard' && (() => {
+        {tab === 'dashboard' && isTabOn('dashboard') && (() => {
           const um = data.unifiedMetrics;
           const fin = um?.finance;
           const comm = um?.commercial;
@@ -2322,7 +2385,7 @@ export default function App() {
         )}
 
         {/* TELA 2: FUNIL & PEDIDOS — Kanban transacional com drag/reorder, histórico e sync real */}
-        {tab === 'kanban' && (
+        {tab === 'kanban' && isTabOn('kanban') && (
           <KanbanModule
             data={data}
             setData={setData}
@@ -2350,7 +2413,7 @@ export default function App() {
         )}
 
         {/* TELA 2B: FINANCEIRO 3.0 — Financial Intelligence & AI Cost Control */}
-        {tab === 'cash' && (
+        {tab === 'cash' && isTabOn('cash') && (
           <FinanceModule
             bootstrapData={data}
             marketPulse={marketPulse}
@@ -2370,8 +2433,25 @@ export default function App() {
           />
         )}
 
+        {tab === 'pix' && isTabOn('pix') && (
+          <FinanceModule
+            pixOnly
+            bootstrapData={data}
+            marketPulse={marketPulse}
+            loadMarketPulse={loadMarketPulse}
+            reloadBootstrap={loadBootstrap}
+            toast={showToast}
+            openConsult={(prompt) => {
+              setConsultPrompt(prompt);
+              setAgentsSubTab('consulta');
+              setTab('agents');
+            }}
+            openExecutiveReport={() => openDailyCloseExecutiveReport(data)}
+          />
+        )}
+
         {/* TELA 3: FLUXOGRAMA — Estrutura dominante: Mesa de desenho técnico */}
-        {tab === 'workflow' && data.workflows[0] && (
+        {tab === 'workflow' && isTabOn('workflow') && data.workflows[0] && (
           <div className="miolo-flush">
             <WorkflowCanvas
               workflow={data.workflows[0]}
@@ -2618,7 +2698,7 @@ export default function App() {
                 </>
               )}
 
-              {agentsSubTab === 'mapa' && (
+              {agentsSubTab === 'mapa' && isModuleOn('nichos') && (
                 <NicheCrmHub
                   playbooks={playbooks}
                   catalog={catalog}
@@ -3119,7 +3199,7 @@ export default function App() {
         })()}
 
         {/* TELA 5: CATÁLOGO 3.0 — Cards do topo preservados + Estoque, Composição, Fornecedores & Reposição */}
-        {tab === 'catalog' && (
+        {tab === 'catalog' && isTabOn('catalog') && (
           <CatalogModule
             bootstrapData={data}
             reloadBootstrap={loadBootstrap}
@@ -3134,7 +3214,7 @@ export default function App() {
         )}
 
         {/* TELA 6: AGENDA — Google Calendar, Google Meet, disponibilidade e histórico */}
-        {tab === 'meetings' && (
+        {tab === 'meetings' && isTabOn('meetings') && (
           <AgendaModule
             data={data}
             initialContactId={meetContactId}
@@ -3150,7 +3230,7 @@ export default function App() {
           />
         )}
 
-        {tab === 'proposals' && (
+        {tab === 'proposals' && isTabOn('proposals') && (
           <ProposalsModule
             proposals={data.proposals}
             contacts={data.contacts}
@@ -3171,7 +3251,7 @@ export default function App() {
           />
         )}
 
-        {tab === 'connections' && (
+        {tab === 'connections' && isTabOn('connections') && (
           <ConnectionsHub
             subTab={systemSubTab}
             onSubTabChange={setSystemSubTab}
@@ -3187,7 +3267,7 @@ export default function App() {
           />
         )}
 
-        {tab === 'customers' && (
+        {tab === 'customers' && isTabOn('customers') && (
           <CustomersModule
             data={data}
             reload={loadBootstrap}
@@ -3206,7 +3286,7 @@ export default function App() {
           />
         )}
 
-        {tab === 'operations' && (
+        {tab === 'operations' && isTabOn('operations') && (
           <OperationsRoom
             data={data}
             allAgentSkills={allAgentSkills}
@@ -3228,10 +3308,9 @@ export default function App() {
           />
         )}
 
-        {tab === 'pedagio' && <PedagioModule />}
         {showAutoReply && <AutoReplyPanel onClose={() => setShowAutoReply(false)} onToast={showToast} />}
 
-        {tab === 'tracking' && (
+        {tab === 'tracking' && isTabOn('tracking') && (
           <TrackingModule
             toast={showToast}
             openChat={(id) => {

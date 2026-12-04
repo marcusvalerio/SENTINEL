@@ -1,0 +1,114 @@
+/*
+ * Piatã Atende — marca do Estúdio Piatã sobre o design system herdado do ZapFlow.
+ * Só redefine as variáveis de src/styles.css (não reescreve componentes).
+ * Fontes locais (SIL OFL 1.1, ver src/assets/fonts/OFL-*.txt): Funnel Display (títulos),
+ * Inter Tight (texto) e JetBrains Mono (números e códigos).
+ * Paleta: Deep Focus #0A0B1E · Movement #13217A · In Sync #3355FF · Flow #C4D1FF · Dial #F3F3F8 · off-white #F7F5F0.
+ */
+@font-face { font-family: "Funnel Display"; src: url("./assets/fonts/FunnelDisplay-Var-latin.woff2") format("woff2"); font-weight: 300 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Funnel Display"; src: url("./assets/fonts/FunnelDisplay-Var-latin-ext.woff2") format("woff2"); font-weight: 300 800; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter Tight"; src: url("./assets/fonts/InterTight-Var-latin.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter Tight"; src: url("./assets/fonts/InterTight-Var-latin-ext.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; src: url("./assets/fonts/JetBrainsMono-Var-latin.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; src: url("./assets/fonts/JetBrainsMono-Var-latin-ext.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  --deep-focus: #0a0b1e;
+  --movement: #13217a;
+  --in-sync: #3355ff;
+  --flow: #c4d1ff;
+  --dial: #f3f3f8;
+  --off-white: #f7f5f0;
+
+  --fundo: #f7f5f0;
+  --sidebar-bg: #f3f3f8;
+  --superficie: #ffffff;
+  --rebaixo: #eceae3;
+  --hover: #f3f3f8;
+
+  --tinta-1: #0a0b1e;
+  --tinta-2: #4a4b63;
+  --tinta-3: #66688a;
+
+  --linha: #dadbe6;
+  --linha-forte: #b9bbcc;
+
+  --acao: #3355ff;
+  --acao-hover: #13217a;
+  --acao-suave: #e1e7ff;
+  --acao-texto: #ffffff;
+
+  --pastel-azul: #c4d1ff;
+  --pastel-azul-soft: #eaeeff;
+  --pastel-azul-ink: #13217a;
+  --pastel-lilas: #f1c9f7;
+  --pastel-lilas-soft: #fbeefd;
+  --pastel-lilas-ink: #5b1a66;
+  --pastel-coral: #fcc4ad;
+  --pastel-coral-soft: #fff0ea;
+  --pastel-coral-ink: #7a2706;
+
+  --azul-eletrico: #3355ff;
+  --lima: #c4d1ff;
+
+  --ok: #0e5029;
+  --ok-suave: #cef5e3;
+  --alerta: #7a2706;
+  --alerta-suave: #f6e7bf;
+  --erro: #8a0e1b;
+  --erro-suave: #fde1e1;
+  --info: #2c4380;
+  --info-suave: #e1e7ff;
+
+  --fonte-titulo: 'Funnel Display', 'Inter Tight', system-ui, -apple-system, sans-serif;
+  --fonte-texto: 'Inter Tight', system-ui, -apple-system, sans-serif;
+  --fonte-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --sombra-card: 0 1px 0 rgba(10, 11, 30, 0.06);
+  --sombra-elevada: 0 12px 32px -12px rgba(10, 11, 30, 0.28);
+  --sombra-flutuante: 0 16px 40px -10px rgba(19, 33, 122, 0.32);
+}
+
+[data-theme='dark'] {
+  --fundo: #0a0b1e;
+  --sidebar-bg: #0d0f26;
+  --superficie: #14162e;
+  --rebaixo: #1b1e3a;
+  --hover: #20234a;
+
+  --tinta-1: #f3f3f8;
+  --tinta-2: #a9abc4;
+  --tinta-3: #8285a3;
+
+  --linha: #262944;
+  --linha-forte: #3a3e63;
+
+  --acao: #3d5eff;
+  --acao-hover: #5c78ff;
+  --acao-suave: #18237a;
+  --acao-texto: #ffffff;
+
+  --pastel-azul: #1a2257;
+  --pastel-azul-soft: #141a45;
+  --pastel-azul-ink: #c4d1ff;
+
+  --azul-eletrico: #8fa6ff;
+  --lima: #c4d1ff;
+
+  --ok: #8ee6b5;
+  --ok-suave: #12321f;
+  --alerta: #f5cf7a;
+  --alerta-suave: #3a2a10;
+  --erro: #ffb3b8;
+  --erro-suave: #3d1a1d;
+  --info: #9fdcf5;
+  --info-suave: #13304a;
+
+  --sombra-card: 0 1px 0 #000000;
+  --sombra-elevada: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  --sombra-flutuante: 0 18px 42px -8px rgba(0, 0, 0, 0.75);
+}
+
+h1, h2, h3, .screen-title, .brand-word {
+  font-family: var(--fonte-titulo);
+}

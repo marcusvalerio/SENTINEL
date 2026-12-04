@@ -3,7 +3,8 @@ import { getSetting, setSetting } from './db.mjs';
 import { getDecryptedConnectionConfig } from './garimpo-system.mjs';
 import { sendWhatsAppText as sendBaileysText, getWhatsAppStatus } from './baileys.mjs';
 
-// Segredo do webhook: vai na URL cadastrada no gateway (?token=) ou no header X-ZapFlow-Token.
+// Segredo do webhook: vai no header X-Atende-Token (recomendado). Por compatibilidade ainda aceita
+// ?token= na URL e o header antigo X-ZapFlow-Token, mas token na URL fica em log de proxy.
 // Sem ele (ou sem a assinatura da Meta), qualquer um que alcançasse o servidor injetava mensagens
 // e fazia o número conectado responder para qualquer telefone.
 export function getWebhookToken() {
@@ -16,7 +17,7 @@ export function getWebhookToken() {
 }
 
 function hasValidWebhookToken(req) {
-  const provided = String(req.query?.token || req.headers['x-zapflow-token'] || '');
+  const provided = String(req.headers['x-atende-token'] || req.headers['x-zapflow-token'] || req.query?.token || '');
   const t = getWebhookToken();
   const a = Buffer.from(provided);
   const b = Buffer.from(t);
@@ -218,6 +219,11 @@ export function registerWhatsAppWebhookRoutes(app, { onIncomingMessage }) {
       const sig = req.headers['x-hub-signature-256'];
       // Aceita a assinatura da Meta (com o App Secret configurado) OU o token do webhook. Antes, sem o
       // header de assinatura, nada era conferido.
+      // Com App Secret configurado, payload no formato da Meta (entry[]) só entra assinado:
+      // o token sozinho não basta para se passar pela Meta.
+      if (cfg.appSecret && !sig && Array.isArray(req.body?.entry)) {
+        return res.status(401).json({ error: 'App Secret da Meta configurado: o header X-Hub-Signature-256 é obrigatório.' });
+      }
       let signedByMeta = false;
       if (cfg.appSecret && sig && req.body) {
         const expected = 'sha256=' + crypto.createHmac('sha256', cfg.appSecret).update(req.rawBody || Buffer.from(JSON.stringify(req.body))).digest('hex');

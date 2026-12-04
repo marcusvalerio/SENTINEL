@@ -44,6 +44,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
   const [step, setStep] = useState<1 | 2>(1);
   const [previewDone, setPreviewDone] = useState(false);
   const [aceitouTermos, setAceitouTermos] = useState(false);
+  const [setupToken, setSetupToken] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -87,6 +88,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
   const handleNextStep = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!preview && !setupToken.trim()) return setError('Informe o token de instalação (aparece no log do servidor).');
     if (name.trim().length < 2) return setError('Informe seu nome completo.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Informe um e-mail válido.');
     if (password.length < 8 || !/[A-Za-zÀ-ÿ]/.test(password) || !/\d/.test(password)) {
@@ -109,6 +111,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          setupToken: setupToken.trim(),
           name: name.trim(),
           email: email.trim(),
           password,
@@ -124,7 +127,10 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
         }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || `Erro HTTP ${res.status}`);
+      if (!res.ok) {
+        if (json.code === 'SETUP_TOKEN_INVALID') setStep(1);
+        throw new Error(json.error || `Erro HTTP ${res.status}`);
+      }
       onAuthenticated(json.user, { firstSetup: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Falha ao criar conta.');
@@ -142,13 +148,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
       { id: 'pix', label: 'Checkout / Pix', sub: 'Recebimento direto', icon: <CreditCard size={15} />, state: '' },
     ];
     return (
-      <div className="onb-overlay is-setup" role="main" aria-label="Instalação do ZapFlow">
+      <div className="onb-overlay is-setup" role="main" aria-label="Instalação do Atende">
         <div className="onb-shell">
           <aside className="onb-rail">
             <div className="onb-rail-top">
               <span className="onb-brand">
                 <ZapFlowLogo size={28} />
-                <strong>ZapFlow OS</strong>
+                <strong>Piatã Atende</strong>
               </span>
               <p className="onb-rail-desc">Primeiro a conta e o perfil da empresa. Depois WhatsApp, IA e Pix, cada um pode ser pulado e ajustado em Conexões.</p>
             </div>
@@ -176,7 +182,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
                   <strong>Modo visualização.</strong>{' '}
                   {previewDone
                     ? 'Tudo certo: numa instalação nova, aqui a conta seria criada e o onboarding seguiria para o WhatsApp. Nada foi salvo.'
-                    : 'É assim que a instalação aparece para quem abre o ZapFlow pela primeira vez. Nada do que você digitar aqui é salvo.'}{' '}
+                    : 'É assim que a instalação aparece para quem abre o Atende pela primeira vez. Nada do que você digitar aqui é salvo.'}{' '}
                   <a href="/">Voltar ao painel</a>
                 </div>
               )}
@@ -193,14 +199,28 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             {error && <div className="auth-error" role="alert">{error}</div>}
 
             <label className="auth-field">
+              <span>Token de instalação</span>
+              <input
+                className="input mono"
+                placeholder="Copie do log do servidor ou de ATENDE_SETUP_TOKEN"
+                value={setupToken}
+                onChange={(e) => setSetupToken(e.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+                required={!preview}
+                autoFocus
+              />
+              <small className="auth-hint">Só quem tem acesso ao servidor consegue criar o administrador.</small>
+            </label>
+
+            <label className="auth-field">
               <span>Seu nome</span>
               <input
                 className="input"
-                placeholder="Ex.: Matheus Mongarde"
+                placeholder="Ex.: Ana Souza"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                autoFocus
               />
             </label>
 
@@ -390,7 +410,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             <ZapFlowLogo size={34} />
           </div>
           <div>
-            <strong>ZapFlow OS</strong>
+            <strong>Piatã Atende</strong>
             <span>{initialized ? 'Acesso protegido' : 'Instalação inicial segura'}</span>
           </div>
           <span className="auth-sec-pill" title="Sessão HttpOnly, hash scrypt, proteção CSRF e anti-força-bruta">
@@ -445,7 +465,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             </label>
 
             <button type="submit" className="btn btn-acao auth-submit" disabled={busy}>
-              <Lock size={14} /> {busy ? 'Verificando…' : 'Entrar no ZapFlow'}
+              <Lock size={14} /> {busy ? 'Verificando…' : 'Entrar no Atende'}
             </button>
           </form>
         ) : null}

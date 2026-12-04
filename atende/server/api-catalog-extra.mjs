@@ -657,7 +657,7 @@ export const EXTRA_API_CATALOG = [
     method: 'GET',
     url: 'https://httpbin.org/ip',
     sampleInput: '',
-    description: 'IP de saída do ZapFlow — debug de webhook/whitelist.',
+    description: 'IP de saída do Atende — debug de webhook/whitelist.',
   },
   {
     id: 'cat_cloudflare_trace',

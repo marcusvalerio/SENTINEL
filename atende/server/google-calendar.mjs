@@ -1,5 +1,5 @@
 // ============================================================================
-// ZapFlow OS — Integração Oficial Google Calendar & Google Meet + Agenda Engine
+// Piatã Atende — Integração Oficial Google Calendar & Google Meet + Agenda Engine
 // OAuth2 oficial, seleção de calendário, sincronização bidirecional (syncToken),
 // disponibilidade sem conflitos, criação real de Google Meet (nunca links
 // fictícios), reagendamento preservando link, cancelamento, histórico completo,
@@ -760,7 +760,7 @@ async function notifyContactAboutMeeting({ meeting, contact, kind, linkChanged =
       uid('msg'),
       contact.id,
       'ai',
-      'Agenda · ZapFlow',
+      'Agenda · Atende',
       text,
       JSON.stringify({ meetingId: meeting.id, kind, meetUrl: meeting.meet_url || null, ...wa }),
       now
@@ -868,7 +868,7 @@ export async function createMeeting(payload = {}, { actor = 'owner' } = {}) {
       const calId = encodeURIComponent(cfg.selectedCalendarId || 'primary');
       const evBody = {
         summary: title,
-        description: [payload.notes || '', `Cliente: ${contact.name} (${contact.phone})`, `Ref ZapFlow: ${id}`].filter(Boolean).join('\n'),
+        description: [payload.notes || '', `Cliente: ${contact.name} (${contact.phone})`, `Ref Atende: ${id}`].filter(Boolean).join('\n'),
         start: { dateTime: timing.startIso, timeZone: cfg.automation.timezone || 'America/Sao_Paulo' },
         end: { dateTime: timing.endIso, timeZone: cfg.automation.timezone || 'America/Sao_Paulo' },
         attendees: attendees.map((a) => ({ email: a.email, ...(a.displayName ? { displayName: a.displayName } : {}) })),
@@ -1044,7 +1044,7 @@ export async function updateMeeting(meetingId, patch = {}, { actor = 'owner' } =
       const calId = encodeURIComponent(cur.google_calendar_id || cfg.selectedCalendarId || 'primary');
       const gBody = {
         summary: nextTitle,
-        description: [nextNotes, contact ? `Cliente: ${contact.name} (${contact.phone})` : '', `Ref ZapFlow: ${cur.id}`].filter(Boolean).join('\n'),
+        description: [nextNotes, contact ? `Cliente: ${contact.name} (${contact.phone})` : '', `Ref Atende: ${cur.id}`].filter(Boolean).join('\n'),
         start: { dateTime: timing.startIso, timeZone: cfg.automation.timezone || 'America/Sao_Paulo' },
         end: { dateTime: timing.endIso, timeZone: cfg.automation.timezone || 'America/Sao_Paulo' },
         attendees: nextAttendees.map((a) => ({ email: a.email, ...(a.displayName ? { displayName: a.displayName } : {}) })),
@@ -1216,7 +1216,7 @@ export async function cancelMeeting(meetingId, { reason = '', actor = 'owner', s
 }
 
 // ============================================================================
-// Sincronização Bidirecional (Google Calendar -> ZapFlow) com syncToken + Dedup
+// Sincronização Bidirecional (Google Calendar -> Atende) com syncToken + Dedup
 // ============================================================================
 
 export async function syncFromGoogleCalendar({ fullResync = false } = {}) {
