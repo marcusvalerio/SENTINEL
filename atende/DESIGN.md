@@ -18,7 +18,9 @@ raio_controle: 8px
 raio_card: 12px
 ---
 
-# DESIGN.md — ZapFlow OS
+# DESIGN.md — Piatã Atende (herdado do ZapFlow OS)
+
+> **Piatã Atende:** a marca Piatã é aplicada em `src/brand-piata.css`, que redefine as variáveis de `src/styles.css` (fundo off-white `#F7F5F0`, ação In Sync `#3355FF`, tinta Deep Focus `#0A0B1E`, Funnel Display nos títulos, Inter Tight no texto, temas claro e escuro). O restante descreve o design system herdado.
 
 ## 1. A Ficha
 - **O que é:** CRM local-first de WhatsApp com prontuário vivo do cliente, fluxograma visual de agentes, pacotes por nicho e servidor MCP.
