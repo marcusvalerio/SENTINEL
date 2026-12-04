@@ -41,7 +41,9 @@ img,svg,canvas{display:block}
 @media(min-width:960px){.nav{inset:20px 28px auto}.nav-links{display:flex}}
 
 /* traveling til */
-#til{position:fixed;left:0;top:0;z-index:60;background:var(--sync);transform-origin:0 0;pointer-events:none;will-change:transform;width:100px;height:10px}
+#til{position:fixed;left:0;top:0;z-index:60;height:5px;pointer-events:none;width:48px}
+.push{display:flex;gap:3px}.push i{flex:1 1 0;min-width:4px;border-radius:2px}
+.hero-push{width:132px;height:8px;margin:18px auto 0}
 
 /* scenes */
 .scene{position:relative}
@@ -95,11 +97,11 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%}
 .blk ul{list-style:none;border-top:1.5px solid currentColor}
 .blk li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:16px 0;border-bottom:1.5px solid currentColor;font:600 clamp(1.25rem,4.6vw,1.9rem)/1.1 var(--fd);letter-spacing:-.02em}
 .blk li small{font:500 .85rem/1.2 var(--fi);letter-spacing:0;opacity:.85;text-align:right}
-.seam{height:64px;background:repeating-linear-gradient(180deg,var(--sync) 0 5px,var(--touch) 5px 9px)}
+.seam{height:64px;background:repeating-linear-gradient(180deg,var(--sync) 0 5px,var(--deep) 5px 9px)}
 .frentes-h{background:var(--off);padding:120px 22px 70px}
 .frentes-h h2{font:700 clamp(2.6rem,11vw,8rem)/.9 var(--fd);letter-spacing:-.045em}
 .frentes-h p{max-width:46ch;margin-top:20px;font-size:1.08rem;color:#2e3048}
-@media(min-width:960px){#frentes .duo{display:grid;grid-template-columns:1fr 64px 1fr}.seam{height:auto;background:repeating-linear-gradient(90deg,var(--sync) 0 6px,var(--touch) 6px 10px)}.blk{padding:140px 5vw 90px}.frentes-h{padding:160px 7vw 90px}}
+@media(min-width:960px){#frentes .duo{display:grid;grid-template-columns:1fr 64px 1fr}.seam{height:auto;background:repeating-linear-gradient(90deg,var(--sync) 0 6px,var(--deep) 6px 10px)}.blk{padding:140px 5vw 90px}.frentes-h{padding:160px 7vw 90px}}
 
 /* SCANNER */
 #proc{height:150vh;background:var(--off)}
@@ -115,7 +117,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%}
 .proc-dim p,.proc-dim .lbl{visibility:hidden}.proc-dim .proc-row{border-color:#d6d8e3}
 .proc-lit{color:var(--deep);clip-path:inset(0 0 calc(100% - var(--scan,0%)) 0)}
 .scanbar{position:absolute;left:0;right:0;height:70px;top:var(--scan,0%);transform:translateY(-50%);z-index:4;pointer-events:none;
- background:repeating-linear-gradient(180deg,transparent 0 3px,rgba(51,85,255,.9) 3px 5px),linear-gradient(90deg,var(--glow),var(--sync),var(--touch));
+ background:repeating-linear-gradient(180deg,transparent 0 3px,rgba(51,85,255,.9) 3px 5px),linear-gradient(90deg,var(--flow),var(--sync),var(--mov));
  -webkit-mask:linear-gradient(180deg,transparent,#000 40%,#000 60%,transparent);mask:linear-gradient(180deg,transparent,#000 40%,#000 60%,transparent);opacity:.85;mix-blend-mode:multiply}
 @media(min-width:960px){.proc-h{left:7vw;right:7vw;top:110px}.proc-list{inset:170px 7vw 50px}.proc-row{grid-template-columns:80px 1fr 34ch}.proc-row p{grid-column:3;grid-row:1}.proc-row .lbl{grid-column:3;grid-row:2}.proc-row b{grid-row:1/3}}
 @media(max-width:700px){.proc-row p{font-size:.9rem;line-height:1.35}.proc-row .lbl{display:none}}
@@ -218,12 +220,21 @@ details p{padding:0 0 20px;max-width:62ch;color:#33354d}
 .mail{margin-top:18px;font:600 1rem/1 var(--fi);display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;text-decoration-color:var(--sync)}
 .mail-note{font-size:.8rem;color:#4a4c63}
 @media(min-width:960px){.cta-c{padding:80px 22vw}}
-footer{background:var(--deep);color:#cfd3ee;padding:60px 22px 40px;display:grid;gap:24px}
-footer svg{width:150px}
-footer nav{display:flex;flex-wrap:wrap;gap:4px 20px}
-footer nav a{display:inline-flex;min-height:44px;align-items:center;text-decoration:none}
-footer small{color:#a9add0}
-@media(min-width:960px){footer{padding:70px 7vw 50px;grid-template-columns:1fr auto;align-items:end}}
+.slant{position:relative;height:52vh;min-height:320px;overflow:hidden;background:var(--deep)}
+.slant-in{position:absolute;top:-10%;bottom:-10%;left:-30%;right:-30%;display:flex;will-change:transform}
+.slant-in i{flex:1 0 auto;transform:skewX(-9deg);margin-left:-1px}
+.slant-cap{position:absolute;left:0;right:0;top:0;height:56px;background:var(--off);border-radius:0 0 36px 36px;margin:0 14px}
+footer{position:relative;overflow:hidden;background:var(--off);color:var(--deep);padding:70px 22px 0}
+.f-top{display:grid;gap:40px;grid-template-columns:1fr 1fr}
+.f-top>div{grid-column:1/-1}
+.f-logo{width:150px;margin-bottom:12px}
+footer small{color:#4a4c63;font-size:.9rem}
+footer h3{font:500 1rem/1 var(--fi);color:#5a5c73;margin-bottom:8px}
+footer nav{display:flex;flex-direction:column}
+footer nav a{display:inline-flex;min-height:44px;align-items:center;text-decoration:none;font-size:1.08rem}
+footer nav a:hover{color:var(--sync)}
+.f-word{display:block;width:108%;margin:60px -4% -12%;color:var(--deep);opacity:.06}
+@media(min-width:960px){footer{padding:90px 7vw 0}.f-top{grid-template-columns:2fr 1fr 1fr}.f-top>div{grid-column:auto}}
 
 /* reveal */
 .rv{opacity:0;transform:translateY(30px);transition:opacity 1s,transform 1s var(--ease)}
@@ -252,7 +263,7 @@ footer small{color:#a9add0}
 </head>
 <body>
 <a class="skip" href="#main">Pular para o conteúdo</a>
-<div id="til" aria-hidden="true"></div>
+<div id="til" class="push" aria-hidden="true"></div>
 <div class="cur" aria-hidden="true"></div>
 
 <header class="nav">
@@ -267,6 +278,7 @@ footer small{color:#a9add0}
   <canvas class="fx" id="cv-hero" aria-hidden="true"></canvas>
   <div class="hero-c" id="hero-c">
    <svg class="hero-logo" viewBox="-1 -876 3026 1156" role="img" aria-label="Estúdio Piatã"><path fill="currentColor" d="M108 240V-463H39V-600H181V-505H223Q253 -557 306.0 -584.5Q359 -612 433 -612Q524 -612 587.5 -573.5Q651 -535 684.5 -465.0Q718 -395 718 -300Q718 -205 685.5 -134.5Q653 -64 591.5 -26.0Q530 12 444 12Q376 12 325.5 -14.5Q275 -41 248 -90H244V240ZM409 -105Q493 -105 537.5 -157.0Q582 -209 582 -300Q582 -391 537.5 -443.0Q493 -495 409 -495Q334 -495 289.0 -452.0Q244 -409 244 -336V-264Q244 -191 289.0 -148.0Q334 -105 409 -105ZM872 0V-600H1008V0ZM1380 11Q1277 11 1217.5 -40.0Q1158 -91 1158 -174Q1158 -261 1218.0 -309.0Q1278 -357 1390 -357H1580V-382Q1580 -502 1444 -502Q1329 -502 1306 -419H1170Q1187 -512 1258.5 -562.0Q1330 -612 1445 -612Q1574 -612 1642.0 -552.5Q1710 -493 1710 -380V-137H1775V0H1634V-95H1592Q1561 -45 1508.0 -17.0Q1455 11 1380 11ZM1400 -95Q1451 -95 1492.0 -115.0Q1533 -135 1556.5 -168.5Q1580 -202 1580 -243V-262H1397Q1287 -262 1287 -180Q1287 -140 1317.0 -117.5Q1347 -95 1400 -95ZM2090 0Q2035 0 2004.5 -28.0Q1974 -56 1974 -113V-494H1866V-600H1975V-780H2109V-600H2258V-494H2110V-107H2273V0ZM2590 11Q2487 11 2427.5 -40.0Q2368 -91 2368 -174Q2368 -261 2428.0 -309.0Q2488 -357 2600 -357H2790V-382Q2790 -502 2654 -502Q2539 -502 2516 -419H2380Q2397 -512 2468.5 -562.0Q2540 -612 2655 -612Q2784 -612 2852.0 -552.5Q2920 -493 2920 -380V-137H2985V0H2844V-95H2802Q2771 -45 2718.0 -17.0Q2665 11 2590 11ZM2610 -95Q2661 -95 2702.0 -115.0Q2743 -135 2766.5 -168.5Q2790 -202 2790 -243V-262H2607Q2497 -262 2497 -180Q2497 -140 2527.0 -117.5Q2557 -95 2610 -95ZM872 -700V-836H1008V-700Z"/><path class="lt" id="logo-til" d="M2428 -700V-836H2925V-700Z"/></svg>
+   <div class="push hero-push" aria-hidden="true"></div>
    <p class="eyebrow hero-eb">Estúdio de estratégia e sistemas</p>
    <h1 class="h-hero" id="h1"><span class="ln"><span>Marca que</span></span><span class="ln"><span>vende.</span></span><span class="ln"><span><em>Sistema</em></span></span><span class="ln"><span><em>que roda.</em></span></span></h1>
    <p class="hero-p">Marketing de estratégia e software sob medida no mesmo estúdio. Quem pensa a sua marca senta na mesma mesa de quem constrói o sistema que segura as vendas.</p>
@@ -427,10 +439,14 @@ footer small{color:#a9add0}
 </section>
 </main>
 
+<div class="slant" id="slant" aria-hidden="true"><div class="slant-in" id="slant-in"></div><div class="slant-cap"></div></div>
 <footer>
- <div><svg viewBox="-1 -876 3026 1156" role="img" aria-label="Estúdio Piatã"><path fill="#F7F5F0" d="M108 240V-463H39V-600H181V-505H223Q253 -557 306.0 -584.5Q359 -612 433 -612Q524 -612 587.5 -573.5Q651 -535 684.5 -465.0Q718 -395 718 -300Q718 -205 685.5 -134.5Q653 -64 591.5 -26.0Q530 12 444 12Q376 12 325.5 -14.5Q275 -41 248 -90H244V240ZM409 -105Q493 -105 537.5 -157.0Q582 -209 582 -300Q582 -391 537.5 -443.0Q493 -495 409 -495Q334 -495 289.0 -452.0Q244 -409 244 -336V-264Q244 -191 289.0 -148.0Q334 -105 409 -105ZM872 0V-600H1008V0ZM1380 11Q1277 11 1217.5 -40.0Q1158 -91 1158 -174Q1158 -261 1218.0 -309.0Q1278 -357 1390 -357H1580V-382Q1580 -502 1444 -502Q1329 -502 1306 -419H1170Q1187 -512 1258.5 -562.0Q1330 -612 1445 -612Q1574 -612 1642.0 -552.5Q1710 -493 1710 -380V-137H1775V0H1634V-95H1592Q1561 -45 1508.0 -17.0Q1455 11 1380 11ZM1400 -95Q1451 -95 1492.0 -115.0Q1533 -135 1556.5 -168.5Q1580 -202 1580 -243V-262H1397Q1287 -262 1287 -180Q1287 -140 1317.0 -117.5Q1347 -95 1400 -95ZM2090 0Q2035 0 2004.5 -28.0Q1974 -56 1974 -113V-494H1866V-600H1975V-780H2109V-600H2258V-494H2110V-107H2273V0ZM2590 11Q2487 11 2427.5 -40.0Q2368 -91 2368 -174Q2368 -261 2428.0 -309.0Q2488 -357 2600 -357H2790V-382Q2790 -502 2654 -502Q2539 -502 2516 -419H2380Q2397 -512 2468.5 -562.0Q2540 -612 2655 -612Q2784 -612 2852.0 -552.5Q2920 -493 2920 -380V-137H2985V0H2844V-95H2802Q2771 -45 2718.0 -17.0Q2665 11 2590 11ZM2610 -95Q2661 -95 2702.0 -115.0Q2743 -135 2766.5 -168.5Q2790 -202 2790 -243V-262H2607Q2497 -262 2497 -180Q2497 -140 2527.0 -117.5Q2557 -95 2610 -95ZM872 -700V-836H1008V-700Z"/><path fill="#3355FF" d="M2428 -700V-836H2925V-700Z"/></svg><p style="margin-top:14px;max-width:36ch">Estratégia e sistemas no mesmo estúdio.</p></div>
- <nav aria-label="Rodapé"><a href="#frentes">Frentes</a><a href="#proc">Processo</a><a href="#erp">ERP Piatã</a><a href="#entregas">Entregas</a><a href="mailto:contato@estudiopiata.com.br">E-mail</a></nav>
- <small>© 2026 Estúdio Piatã</small>
+ <div class="f-top">
+  <div><svg class="f-logo" viewBox="-1 -876 3026 1156" role="img" aria-label="Estúdio Piatã"><path fill="#0A0B1E" d="M108 240V-463H39V-600H181V-505H223Q253 -557 306.0 -584.5Q359 -612 433 -612Q524 -612 587.5 -573.5Q651 -535 684.5 -465.0Q718 -395 718 -300Q718 -205 685.5 -134.5Q653 -64 591.5 -26.0Q530 12 444 12Q376 12 325.5 -14.5Q275 -41 248 -90H244V240ZM409 -105Q493 -105 537.5 -157.0Q582 -209 582 -300Q582 -391 537.5 -443.0Q493 -495 409 -495Q334 -495 289.0 -452.0Q244 -409 244 -336V-264Q244 -191 289.0 -148.0Q334 -105 409 -105ZM872 0V-600H1008V0ZM1380 11Q1277 11 1217.5 -40.0Q1158 -91 1158 -174Q1158 -261 1218.0 -309.0Q1278 -357 1390 -357H1580V-382Q1580 -502 1444 -502Q1329 -502 1306 -419H1170Q1187 -512 1258.5 -562.0Q1330 -612 1445 -612Q1574 -612 1642.0 -552.5Q1710 -493 1710 -380V-137H1775V0H1634V-95H1592Q1561 -45 1508.0 -17.0Q1455 11 1380 11ZM1400 -95Q1451 -95 1492.0 -115.0Q1533 -135 1556.5 -168.5Q1580 -202 1580 -243V-262H1397Q1287 -262 1287 -180Q1287 -140 1317.0 -117.5Q1347 -95 1400 -95ZM2090 0Q2035 0 2004.5 -28.0Q1974 -56 1974 -113V-494H1866V-600H1975V-780H2109V-600H2258V-494H2110V-107H2273V0ZM2590 11Q2487 11 2427.5 -40.0Q2368 -91 2368 -174Q2368 -261 2428.0 -309.0Q2488 -357 2600 -357H2790V-382Q2790 -502 2654 -502Q2539 -502 2516 -419H2380Q2397 -512 2468.5 -562.0Q2540 -612 2655 -612Q2784 -612 2852.0 -552.5Q2920 -493 2920 -380V-137H2985V0H2844V-95H2802Q2771 -45 2718.0 -17.0Q2665 11 2590 11ZM2610 -95Q2661 -95 2702.0 -115.0Q2743 -135 2766.5 -168.5Q2790 -202 2790 -243V-262H2607Q2497 -262 2497 -180Q2497 -140 2527.0 -117.5Q2557 -95 2610 -95ZM872 -700V-836H1008V-700Z"/><path fill="#3355FF" d="M2428 -700V-836H2925V-700Z"/></svg><small>© 2026 Estúdio Piatã · Estratégia e sistemas</small></div>
+  <nav aria-label="Estúdio"><h3>Estúdio</h3><a href="#frentes">Frentes</a><a href="#proc">Processo</a><a href="#erp">ERP Piatã</a><a href="#entregas">Entregas</a></nav>
+  <nav aria-label="Contato"><h3>Contato</h3><a href="#contato">WhatsApp</a><a href="mailto:contato@estudiopiata.com.br">E-mail</a></nav>
+ </div>
+ <svg class="f-word" viewBox="-1 -876 3026 1156" aria-hidden="true"><path fill="currentColor" d="M108 240V-463H39V-600H181V-505H223Q253 -557 306.0 -584.5Q359 -612 433 -612Q524 -612 587.5 -573.5Q651 -535 684.5 -465.0Q718 -395 718 -300Q718 -205 685.5 -134.5Q653 -64 591.5 -26.0Q530 12 444 12Q376 12 325.5 -14.5Q275 -41 248 -90H244V240ZM409 -105Q493 -105 537.5 -157.0Q582 -209 582 -300Q582 -391 537.5 -443.0Q493 -495 409 -495Q334 -495 289.0 -452.0Q244 -409 244 -336V-264Q244 -191 289.0 -148.0Q334 -105 409 -105ZM872 0V-600H1008V0ZM1380 11Q1277 11 1217.5 -40.0Q1158 -91 1158 -174Q1158 -261 1218.0 -309.0Q1278 -357 1390 -357H1580V-382Q1580 -502 1444 -502Q1329 -502 1306 -419H1170Q1187 -512 1258.5 -562.0Q1330 -612 1445 -612Q1574 -612 1642.0 -552.5Q1710 -493 1710 -380V-137H1775V0H1634V-95H1592Q1561 -45 1508.0 -17.0Q1455 11 1380 11ZM1400 -95Q1451 -95 1492.0 -115.0Q1533 -135 1556.5 -168.5Q1580 -202 1580 -243V-262H1397Q1287 -262 1287 -180Q1287 -140 1317.0 -117.5Q1347 -95 1400 -95ZM2090 0Q2035 0 2004.5 -28.0Q1974 -56 1974 -113V-494H1866V-600H1975V-780H2109V-600H2258V-494H2110V-107H2273V0ZM2590 11Q2487 11 2427.5 -40.0Q2368 -91 2368 -174Q2368 -261 2428.0 -309.0Q2488 -357 2600 -357H2790V-382Q2790 -502 2654 -502Q2539 -502 2516 -419H2380Q2397 -512 2468.5 -562.0Q2540 -612 2655 -612Q2784 -612 2852.0 -552.5Q2920 -493 2920 -380V-137H2985V0H2844V-95H2802Q2771 -45 2718.0 -17.0Q2665 11 2590 11ZM2610 -95Q2661 -95 2702.0 -115.0Q2743 -135 2766.5 -168.5Q2790 -202 2790 -243V-262H2607Q2497 -262 2497 -180Q2497 -140 2527.0 -117.5Q2557 -95 2610 -95ZM872 -700V-836H1008V-700Z"/><path fill="currentColor" d="M2428 -700V-836H2925V-700Z"/></svg>
 </footer>
 
 <script>
@@ -454,7 +470,7 @@ function scene(id,draw,host){const cv=document.getElementById(id);if(!cv)return;
 function stripePat(ctx,dpr,bg,per,th){const c=document.createElement('canvas');c.width=1;c.height=Math.max(2,Math.round(per*dpr));const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,1,Math.max(1,Math.round(th*dpr)));return ctx.createPattern(c,'repeat')}
 
 // HERO + CTA: grand stepped striped columns
-const GR=[[C.glow,C.mov],[C.touch,C.sync],[C.flow,C.sync],[C.glow,C.flow],[C.sync,C.mov],[C.touch,C.glow],[C.flow,C.mov],[C.glow,C.sync]];
+const GR=[[C.flow,C.mov],[C.sync,C.deep],[C.flow,C.sync],[C.mov,C.deep],[C.dial,C.sync],[C.sync,C.mov],[C.flow,C.mov],[C.sync,C.deep],[C.glow,C.sync],[C.flow,C.deep],[C.sync,C.mov],[C.dial,C.mov]];
 function makeCols(n){sd=11;const a=[];for(let i=0;i<n;i++)a.push({j:rnd(),g:GR[i%GR.length],ph:rnd()*6});return a}
 function steps(s,t,p,opt){const {ctx,w,h,dpr}=s;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  if(!s.pat)s.pat=stripePat(ctx,dpr,C.off,5,1.4);
@@ -514,24 +530,27 @@ const mt=$('#mani-t');const hl=(mt.dataset.hl||'').split(',');
 mt.innerHTML=mt.textContent.trim().split(/\s+/).map(w=>`<span class="w${hl.includes(w)?' hl':''}">${w}</span> `).join('');
 const mw=$$('#mani-t .w');$('.proc-dim').innerHTML=$('#proc-lit').innerHTML;
 // strips for ERP assemble
-const SC=[C.sync,C.flow,C.glow,C.touch,C.mov,C.sync,C.flow,C.deep];
+const SC=[C.sync,C.flow,C.mov,C.deep,C.sync,C.flow,C.mov,C.sync,C.deep,C.glow];
 $$('.strips').forEach((el,j)=>{const n=j?18:22;for(let i=0;i<n;i++){const s=document.createElement('i');s.style.background=SC[(i*3+j)%SC.length];s.style.setProperty('--o',i%2?'100%':'0');s.dataset.d=((i*7)%n)/n;el.appendChild(s)}});
 const strips=$$('.strips i');
+{const si=$('#slant-in');const G=['linear-gradient(180deg,#13217A,#3355FF)','linear-gradient(180deg,#3355FF,#C4D1FF)','linear-gradient(180deg,#13217A,#3355FF 60%,#C4D1FF)','linear-gradient(180deg,#C4D1FF,#3355FF)'];
+ [7,10,5,12,8,6,11,7,9,5,10,8,6,9].forEach((w,i)=>{const b=document.createElement('i');b.style.width=w+'%';b.style.background=i%2?G[(i>>1)%G.length]:'#0A0B1E';si.appendChild(b)})}
 // reveal
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in','go');io.unobserve(e.target)}}),{threshold:.15});
 $$('.rv,.card,.wipe').forEach(e=>io.observe(e));
 
-// traveling til: logo tilde -> scroll progress bar
-const til=$('#til'),lt=$('#logo-til');
-function tilUpd(){const r=lt.getBoundingClientRect();const doc=clamp(scrollY/(document.documentElement.scrollHeight-H));
- const hp=RM?1:clamp(scrollY/(H*.6));const e=ease(hp);
- const x=lerp(r.left,0,e),y=lerp(r.top,0,e),ww=lerp(r.width,Math.max(W*doc,24),e),hh=lerp(r.height,4,e);
- til.style.transform=`translate(${x}px,${y}px) scale(${ww/100},${hh/10})`;lt.style.opacity=hp>0?0:1;til.style.opacity=hp>0||!RM?1:0}
-
+// pushing bars group (signature)
+const PC=[C.sync,C.mov,C.flow,C.deep,C.sync];
+const groups=$$('.push').map((g,gi)=>{const n=gi?5:4;const bs=[];for(let i=0;i<n;i++){const b=document.createElement('i');b.style.background=(gi&&i==3)?C.glow:PC[(i+gi)%PC.length];g.appendChild(b);bs.push({el:b,w:1+((i*7)%3)*.5,t:1})}return {bs,next:0}});
+function pushUpd(t){groups.forEach(g=>{if(t>g.next){g.next=t+900+Math.random()*1300;const k=Math.floor(Math.random()*g.bs.length);g.bs.forEach((b,i)=>b.t=i==k?3.2:.6+Math.random()*.9)}
+ g.bs.forEach(b=>{b.w+=(b.t-b.w)*(RM?1:.06);b.el.style.flexGrow=b.w.toFixed(3)})})}
+const til=$('#til');
+function tilUpd(){const doc=clamp(scrollY/(document.documentElement.scrollHeight-H));til.style.width=Math.max(48,W*doc)+'px'}
 let last=0;
 function frame(t){ptr.x+= (ptr.tx-ptr.x)*.08;ptr.y+=(ptr.ty-ptr.y)*.08;
  for(const s of scenes)if(s.vis)s.draw(s,t);
- tilUpd();
+ tilUpd();pushUpd(t);
+ const sl=$('#slant').getBoundingClientRect();if(sl.bottom>0&&sl.top<H)$('#slant-in').style.transform=`translateX(${((sl.top/H)-.5)*-8}%)`;
  if(!RM){
   // manifesto words light by scroll
   const mp=prog($('#mani'));const k=clamp((mp-.08)/.75)*mw.length;mw.forEach((w,i)=>w.classList.toggle('on',i<k));
@@ -557,7 +576,7 @@ const mag=$('#mag');if(!RM&&mag){const b=mag.firstElementChild;
  mag.style.padding='30px';mag.style.margin='-30px'}
 
 addEventListener('resize',()=>{W=innerWidth;H=innerHeight;scenes.forEach(s=>s.resize())});
-if(RM){strips.forEach(s=>s.style.setProperty('--k',1));for(const s of scenes)s.draw(s,0);tilUpd();addEventListener('scroll',tilUpd,{passive:true});addEventListener('resize',()=>scenes.forEach(s=>s.draw(s,0)))}
+if(RM){strips.forEach(s=>s.style.setProperty('--k',1));for(const s of scenes)s.draw(s,0);tilUpd();pushUpd(1);addEventListener('scroll',tilUpd,{passive:true});addEventListener('resize',()=>scenes.forEach(s=>s.draw(s,0)))}
 else requestAnimationFrame(frame);
 requestAnimationFrame(()=>document.body.classList.add('loaded'));
 })();
