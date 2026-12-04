@@ -233,7 +233,7 @@ Object.assign(views, {
     const item = (a) => {
       const u = a.usuario_id ? { id: a.usuario_id, nome: a.usuario_nome } : null;
       return `<li class="linha-bt ativ ${a.acao === 'login_falha' ? 'falha' : ''}">${u ? avatar(u) : `<span class="av" data-t="0" aria-hidden="true">${ic('alerta')}</span>`}
-        <span><span class="ativ-t"><b>${esc(u ? primeiroNome(u.nome) : 'Alguém')}</b> ${esc(ACAO[a.acao] || a.acao.replace(/_/g, ' '))}</span>${a.resumo ? `<span class="sub">${esc(a.resumo)}</span>` : ''}</span>
+        <span><span class="ativ-t"><b>${esc(u ? primeiroNome(u.nome) : 'Alguém')}</b> ${esc(ACAO[a.acao] || a.acao.replace(/_/g, ' '))}</span>${a.resumo && !(a.acao === 'login' && a.resumo === 'senha') ? `<span class="sub">${esc(a.resumo)}</span>` : ''}</span>
         <time class="num" datetime="${esc(a.criado_em)}">${esc(a.criado_em.slice(11, 16))}</time></li>`;
     };
     const dias = Object.keys(porDia);
