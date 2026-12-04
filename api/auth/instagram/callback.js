@@ -18,9 +18,9 @@ export async function GET(request) {
   const code = (p.get('code') || '').replace(/#_$/, '');
   if (!code) return pagina('Faltou o código', 'Abra o login do Instagram de novo.', 400);
 
-  // state opcional "fluxo:<nome>" define o que o bot faz nessa conta (padrão: cortex)
+  // state "fluxo:<nome>" define o roteiro do robô nessa conta. Sem state: conta conectada, robô calado.
   const pedido = (p.get('state') || '').match(/^fluxo:([a-z0-9_-]+)$/)?.[1];
-  const fluxo = pedido && FLUXOS[pedido] ? pedido : 'cortex';
+  const fluxo = pedido && FLUXOS[pedido] ? pedido : null;
 
   try {
     const redirectUri = `${url.origin}${url.pathname}`;
@@ -29,7 +29,7 @@ export async function GET(request) {
     await sql()`INSERT INTO ig_contas (ig_user_id, username, token_cifrado, token_expira_em, fluxo)
       VALUES (${t.igUserId}, ${t.username}, ${cifrar(t.token)}, now() + make_interval(secs => ${Number(t.expiraEmSeg) || 0}), ${fluxo})
       ON CONFLICT (ig_user_id) DO UPDATE SET username = EXCLUDED.username, token_cifrado = EXCLUDED.token_cifrado,
-        token_expira_em = EXCLUDED.token_expira_em, atualizado_em = now()`;
+        token_expira_em = EXCLUDED.token_expira_em, fluxo = COALESCE(EXCLUDED.fluxo, ig_contas.fluxo), atualizado_em = now()`;
     let aviso = '';
     try { await assinarWebhook(t.token); } catch (e) { aviso = ` (Não consegui ativar o webhook automaticamente: ${esc(e.message)})`; }
     return pagina('Instagram conectado', `A conta <b>@${esc(t.username)}</b> está ligada ao bot. Pode fechar esta página.${aviso}`);

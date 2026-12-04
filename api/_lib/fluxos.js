@@ -1,8 +1,8 @@
 /**
  * Fluxos de conversa por conta do Instagram. Cada conta conectada aponta para um fluxo (coluna ig_contas.fluxo).
- * Para outra conta/cliente: crie um fluxo aqui e marque a conta com o nome dele.
+ * Para outra conta/cliente: crie um fluxo aqui e conecte a conta com state=fluxo:<nome>. Contas sem fluxo só recebem, o robô não responde.
  */
-import { EMAIL_RE, onboarding } from './onboarding.js';
+import { EMAIL_RE, onboarding } from './cortex.js';
 
 const PERGUNTAS = {
   nome: 'Bora! Pra começar, qual é o teu nome?',

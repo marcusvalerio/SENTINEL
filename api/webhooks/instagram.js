@@ -36,8 +36,8 @@ export async function POST(request) {
 async function conta(contaId) {
   const [c] = await sql()`SELECT ig_user_id, username, token_cifrado, fluxo, ativo FROM ig_contas WHERE ig_user_id = ${contaId}`;
   if (c) return c.ativo ? { id: c.ig_user_id, fluxo: c.fluxo, token: decifrar(c.token_cifrado) } : null;
-  // Conta única configurada por variável (antes de conectar pelo login): usa o fluxo Cortex.
-  if (process.env.INSTAGRAM_ACCESS_TOKEN) return { id: contaId, fluxo: 'cortex', token: process.env.INSTAGRAM_ACCESS_TOKEN };
+  // Conta configurada só por variável (antes de conectar pelo login). Roteiro em INSTAGRAM_FLUXO (padrão: cortex).
+  if (process.env.INSTAGRAM_ACCESS_TOKEN) return { id: contaId, fluxo: process.env.INSTAGRAM_FLUXO || 'cortex', token: process.env.INSTAGRAM_ACCESS_TOKEN };
   return null;
 }
 

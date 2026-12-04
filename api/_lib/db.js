@@ -1,4 +1,4 @@
-/** Banco do bot (Neon/Postgres). Separado do SQLite do ERP. */
+/** Banco do robô do Instagram (Neon "piata"). Separado do SQLite do ERP e dos bancos dos clientes. */
 import { neon } from '@neondatabase/serverless';
 
 let _sql = null;
@@ -6,8 +6,8 @@ let _pronto = null;
 
 export function sql() {
   if (!_sql) {
-    const url = process.env.CORTEX_DATABASE_URL;
-    if (!url) throw new Error('CORTEX_DATABASE_URL não configurada');
+    const url = process.env.PIATA_DATABASE_URL;
+    if (!url) throw new Error('PIATA_DATABASE_URL não configurada');
     _sql = neon(url);
   }
   return _sql;
@@ -26,7 +26,7 @@ async function criarTabelas() {
     username text,
     token_cifrado text NOT NULL,
     token_expira_em timestamptz,
-    fluxo text NOT NULL DEFAULT 'cortex',
+    fluxo text,
     ativo boolean NOT NULL DEFAULT true,
     criado_em timestamptz NOT NULL DEFAULT now(),
     atualizado_em timestamptz NOT NULL DEFAULT now())`;
@@ -41,22 +41,9 @@ async function criarTabelas() {
   await q`CREATE TABLE IF NOT EXISTS ig_mensagens_processadas (
     mid text PRIMARY KEY,
     recebido_em timestamptz NOT NULL DEFAULT now())`;
-  await q`CREATE TABLE IF NOT EXISTS cortex_barbearias (
-    id text PRIMARY KEY,
-    nome text NOT NULL,
-    dono_nome text NOT NULL,
-    email_dono text NOT NULL,
-    whatsapp text NOT NULL,
-    num_barbeiros integer NOT NULL CHECK (num_barbeiros >= 1),
-    instagram_username text,
-    plano text NOT NULL CHECK (plano IN ('BASIC','PRO')),
-    trial_ate timestamptz NOT NULL,
-    status text NOT NULL DEFAULT 'trial',
-    criado_em timestamptz NOT NULL DEFAULT now())`;
-  await q`CREATE UNIQUE INDEX IF NOT EXISTS cortex_barbearias_email ON cortex_barbearias (lower(email_dono))`;
-  await q`CREATE UNIQUE INDEX IF NOT EXISTS cortex_barbearias_insta ON cortex_barbearias (lower(instagram_username)) WHERE instagram_username IS NOT NULL`;
-  await q`CREATE TABLE IF NOT EXISTS cortex_leads (
+  await q`CREATE TABLE IF NOT EXISTS leads_instagram (
     id bigserial PRIMARY KEY,
+    fluxo text NOT NULL,
     nome text,
     nome_barbearia text,
     email_dono text,
@@ -67,9 +54,11 @@ async function criarTabelas() {
     plano_inicial text,
     status text NOT NULL,
     origem text NOT NULL DEFAULT 'instagram_dm',
-    barbearia_id text REFERENCES cortex_barbearias(id),
+    ref_externa text,
+    dados jsonb NOT NULL DEFAULT '{}'::jsonb,
     ig_conta_id text,
     ig_sender_id text,
     erro text,
     criado_em timestamptz NOT NULL DEFAULT now())`;
+  await q`CREATE INDEX IF NOT EXISTS leads_instagram_email ON leads_instagram (lower(email_dono))`;
 }
