@@ -160,7 +160,7 @@ function grafico(meses, previstoAtual) {
     const x = i * passo + (passo - larg) / 2; const atual = i === meses.length - 1; const h = base - y(m.v);
     const [ano, mes] = m.mes.split('-');
     const prev = atual && previstoAtual > m.v ? `<rect x="${x}" y="${y(previstoAtual).toFixed(1)}" width="${larg}" height="${(base - y(previstoAtual)).toFixed(1)}" style="fill:none;stroke:var(--acento-ui);stroke-dasharray:3 3;stroke-width:1"/>` : '';
-    return `${prev}<rect class="barra ${atual ? 'atual' : ''}" style="--i:${i};fill:url(#${atual ? 'gAtu' : 'gNeu'})" mask="url(#mL1)" x="${x}" y="${(base - h).toFixed(1)}" width="${larg}" height="${Math.max(h, 0.5).toFixed(1)}" rx="2"/>
+    return `${prev}<rect class="barra ${atual ? 'atual' : ''}" style="--i:${i};fill:url(#${atual ? 'gAtu' : 'gNeu'})" mask="url(#mL1)" x="${x}" y="${(base - h).toFixed(1)}" width="${larg}" height="${Math.max(h, 0.5).toFixed(1)}"/>${m.v ? `<rect class="barra til-cap ${atual ? 'atual' : ''}" style="--i:${i}" x="${x}" y="${(base - h).toFixed(1)}" width="${larg}" height="4"/>` : ''}
       <text class="v" x="${x + larg / 2}" y="${(y(Math.max(m.v, atual ? previstoAtual || 0 : 0)) - 8).toFixed(1)}" text-anchor="middle">${m.v ? brlCurto(m.v) : '—'}</text>
       <text x="${x + larg / 2}" y="${H - 8}" text-anchor="middle">${MESES[Number(mes) - 1]}${mes === '01' ? ' ' + ano.slice(2) : ''}</text>`;
   }).join('');

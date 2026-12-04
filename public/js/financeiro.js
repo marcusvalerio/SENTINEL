@@ -39,7 +39,7 @@ Object.assign(views, {
     const atual = f.meses.find((m) => m.tipo === 'atual');
     const ult = f.meses.at(-1);
     return cab('Fluxo de caixa', 'Entradas e saídas por mês: realizado até aqui, previsto daqui para frente.', `<button onclick="caixaInicial(${f.caixa_inicial})">${ic('lapis')}Saldo inicial</button>`) +
-      `<section class="kpis fluxo-kpis">
+      `<section class="kpis fluxo-kpis palco">
         <div><small>Saldo hoje</small><b class="num ${f.saldo_hoje < 0 ? 'neg' : ''}">${brl(f.saldo_hoje)}</b><span class="sub">em caixa, pelo que foi pago e recebido</span></div>
         <div><small>Fim de ${MESES_LONGOS[Number(atual.mes.slice(5)) - 1]}</small><b class="num ${atual.saldo < 0 ? 'neg' : ''}">${brl(atual.saldo)}${delta(atual.saldo - f.saldo_hoje, 'em relação a hoje')}</b><span class="sub">se tudo em aberto for pago/recebido</span></div>
         <div><small>Projeção ${MESES[Number(ult.mes.slice(5)) - 1]}/${ult.mes.slice(2, 4)}</small><b class="num ${ult.saldo < 0 ? 'neg' : ''}">${brl(ult.saldo)}${delta(ult.saldo - f.saldo_hoje, 'em relação a hoje')}</b><span class="sub">com contratos e despesas recorrentes</span></div>
@@ -79,7 +79,7 @@ function filtroContas(v) { views._cpst = v; render(true); }
 /** Barras agrupadas (entradas × saídas) + linha de saldo. Projeção com contorno tracejado. */
 function graficoFluxo(meses) {
   const estreito = innerWidth < 761;
-  const W = estreito ? 360 : 760, H = 300, topo = 24, base = H - 34, larg = estreito ? 12 : 22, gap = 3;
+  const W = estreito ? 360 : 760, H = 300, topo = 24, base = H - 34, larg = estreito ? 16 : 30, gap = 2;
   const vals = meses.flatMap((m) => [m.entradas + m.a_receber, m.saidas + m.a_pagar]);
   const saldos = meses.map((m) => m.saldo);
   // barras na faixa de baixo (escala dos fluxos); saldo na faixa de cima (escala própria)
@@ -92,7 +92,7 @@ function graficoFluxo(meses) {
   const barras = meses.map((m, i) => {
     const cx = i * passo + passo / 2; const proj = m.tipo !== 'realizado';
     const ent = m.entradas + m.a_receber, sai = m.saidas + m.a_pagar;
-    const b = (v, x, cls) => `<rect class="barra ${cls} ${proj ? 'proj' : ''}" style="--i:${i};fill:url(#${cls === 'ent' ? 'gEnt' : 'gSai'})" mask="url(#${cls === 'ent' ? 'mL1' : 'mL2'})" x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${larg}" height="${Math.max(0.5, base - y(v)).toFixed(1)}" rx="1.5"/>`;
+    const b = (v, x, cls) => `<rect class="barra ${cls} ${proj ? 'proj' : ''}" style="--i:${i};fill:url(#${cls === 'ent' ? 'gEnt' : 'gSai'})" mask="url(#${cls === 'ent' ? 'mL1' : 'mL2'})" x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${larg}" height="${Math.max(0.5, base - y(v)).toFixed(1)}"/>${v > 0 ? `<rect class="barra til-cap ${cls}" style="--i:${i}" x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${larg}" height="4"/>` : ''}`;
     return b(ent, cx - larg - gap / 2, 'ent') + b(sai, cx + gap / 2, 'sai') +
       `<text x="${cx}" y="${H - 12}" text-anchor="middle" class="${m.tipo === 'atual' ? 'atual' : ''}">${MESES[Number(m.mes.slice(5)) - 1]}${m.mes.endsWith('-01') ? ' ' + m.mes.slice(2, 4) : ''}</text>`;
   }).join('');

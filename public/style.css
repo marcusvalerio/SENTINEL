@@ -1020,7 +1020,7 @@ body { font-variant-numeric: tabular-nums }
 #nav .cont, .linha-bt .cont, .canal .cont { border-radius: 4px; font-family: var(--f-mono); font-weight: 700; letter-spacing: -.01em }
 
 /* Subnav (celular) e abas do projeto: til que desliza por baixo do item ativo */
-.subnav, .abas-proj { position: relative }
+.abas-proj { position: relative }
 .abas-proj { border-bottom: 1px solid var(--linha); gap: 0 }
 .abas-proj a { min-height: 44px; border-bottom: 0 !important; font-weight: 550 }
 .abas-proj a.on { font-weight: 700; color: var(--tinta) }
@@ -1074,16 +1074,7 @@ body { font-variant-numeric: tabular-nums }
 .esqueleto i { animation: none; opacity: .7; background: color-mix(in srgb, var(--tinta) 7%, transparent) }
 @keyframes til-vai { from { transform: translateX(0) } to { transform: translateX(min(60vw, 320px)) } }
 
-/* ---------- Campos de listras (decorativos) ---------- */
-.cab.ola { position: relative; isolation: isolate }
-.cab.ola::before { content: ""; position: absolute; z-index: -1; right: 0; bottom: 0; width: min(42%, 340px); height: 100%; pointer-events: none;
-  background: linear-gradient(180deg, var(--afterglow, #F1C9F7), var(--flow, #C4D1FF) 55%, var(--acento-ui));
-  -webkit-mask: var(--listras-v), linear-gradient(#000 0 0) 0 100% / 14% 34% no-repeat, linear-gradient(#000 0 0) 18% 100% / 14% 58% no-repeat, linear-gradient(#000 0 0) 36% 100% / 14% 100% no-repeat, linear-gradient(#000 0 0) 54% 100% / 14% 72% no-repeat, linear-gradient(#000 0 0) 72% 100% / 14% 46% no-repeat, linear-gradient(#000 0 0) 90% 100% / 10% 24% no-repeat;
-  -webkit-mask-composite: source-in, source-over, source-over, source-over, source-over, source-over;
-  mask: var(--listras-v), linear-gradient(#000 0 0) 0 100% / 14% 34% no-repeat, linear-gradient(#000 0 0) 18% 100% / 14% 58% no-repeat, linear-gradient(#000 0 0) 36% 100% / 14% 100% no-repeat, linear-gradient(#000 0 0) 54% 100% / 14% 72% no-repeat, linear-gradient(#000 0 0) 72% 100% / 14% 46% no-repeat, linear-gradient(#000 0 0) 90% 100% / 10% 24% no-repeat;
-  mask-composite: intersect, add, add, add, add, add; opacity: .85 }
-.login-arte::before { content: ""; position: absolute; inset: 12% 0 22% 0; background: linear-gradient(180deg, transparent, var(--flow, #C4D1FF) 60%, var(--dial, #F3F3F8)); -webkit-mask: var(--listras-v); mask: var(--listras-v); opacity: .55; pointer-events: none }
-.vazio-l::before { content: ""; display: block; width: 56px; height: 18px; margin-bottom: var(--e-2); background: linear-gradient(90deg, var(--flow, #C4D1FF), var(--afterglow, #F1C9F7)); -webkit-mask: var(--listras-v); mask: var(--listras-v) }
+/* ---------- Campos de listras: ver "Palcos" no fim do arquivo ---------- */
 
 /* ---------- Celular ---------- */
 @media (max-width: 760px) {
@@ -1096,7 +1087,6 @@ body { font-variant-numeric: tabular-nums }
   .seg button { min-height: 40px }
   .hoje-fin .fig-l b { font-size: 24px }
   .kpis b { font-size: 28px }
-  .cab.ola::before { top: 0; bottom: auto; width: 34%; height: 30px; opacity: .6 }
   .delta { font-size: 11px; padding: 2px 5px }
 }
 @media (pointer: coarse) { .seg button { min-height: 44px } }
@@ -1115,10 +1105,102 @@ body { font-variant-numeric: tabular-nums }
 }
 
 /* ---------- Til orgânico: barras com comprimentos variados; sem o "equalizador" do Início ---------- */
-.cab.ola::before { display: none !important }
 .secao h2::before { width: var(--til-w, 20px) }
 .secao:nth-of-type(5n+1) { --til-w: 26px } .secao:nth-of-type(5n+2) { --til-w: 14px } .secao:nth-of-type(5n+3) { --til-w: 34px }
 .secao:nth-of-type(5n+4) { --til-w: 18px } .secao:nth-of-type(5n) { --til-w: 22px }
 .hoje-fin .fig-l:nth-child(4n+2) small::before, .kpis > div:nth-child(4n+2) small::before { width: 10px }
 .hoje-fin .fig-l:nth-child(4n+3) small::before, .kpis > div:nth-child(4n+3) small::before { width: 30px }
 .hoje-fin .fig-l:nth-child(4n) small::before, .kpis > div:nth-child(4n) small::before { width: 18px }
+
+/* ==========================================================================
+   Palcos — listras como estrutura, não textura (Banca 2, 2ª passada).
+   Colunas em degrau, cheias de listras horizontais em gradiente; cartões
+   sólidos por cima. Uma receita só: --degraus (fundo) + --listras-v (máscara).
+   ========================================================================== */
+:root {
+  --c-a: linear-gradient(180deg, var(--afterglow, #F1C9F7), var(--acento-ui));
+  --c-b: linear-gradient(180deg, var(--flow, #C4D1FF), var(--movement, #13217A));
+  --c-c: linear-gradient(180deg, var(--human-touch, #FCC4AD), var(--afterglow, #F1C9F7) 55%, var(--acento-ui));
+  --c-d: linear-gradient(180deg, var(--acento-ui), var(--movement, #13217A));
+  /* degraus que sobem para a direita; alturas irregulares de propósito */
+  --degraus:
+    var(--c-b) 0 100% / 12.6% 22% no-repeat, var(--c-c) 14.286% 100% / 12.6% 34% no-repeat,
+    var(--c-a) 28.571% 100% / 12.6% 41% no-repeat, var(--c-b) 42.857% 100% / 12.6% 55% no-repeat,
+    var(--c-c) 57.143% 100% / 12.6% 63% no-repeat, var(--c-d) 71.429% 100% / 12.6% 78% no-repeat,
+    var(--c-a) 85.714% 100% / 12.6% 88% no-repeat, var(--c-b) 100% 100% / 12.5% 100% no-repeat;
+  --listras-g: repeating-linear-gradient(180deg, #000 0 4px, transparent 4px 7px);
+}
+.palco { position: relative; isolation: isolate; border-radius: var(--r-lg); overflow: hidden;
+  background: var(--dial, #F3F3F8); padding: var(--e-8) var(--e-8) var(--e-6); margin-bottom: var(--e-8) }
+.palco::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0 28%; pointer-events: none;
+  background: var(--degraus); -webkit-mask: var(--listras-g); mask: var(--listras-g);
+  transform-origin: bottom; animation: palco-sobe 900ms var(--til-curva) both }
+@keyframes palco-sobe { from { transform: scaleY(.6); opacity: 0 } }
+
+/* Início: saudação grande no alto, números em cartões brancos sobre as listras */
+.palco-ola { padding-top: var(--e-10); min-height: 340px; display: grid; align-content: space-between; gap: var(--e-10) }
+.palco-ola.so-ola { min-height: 220px }
+.palco-ola .cab.ola { margin: 0; border: 0; padding: 0 }
+.palco-ola .cab.ola h1 { font-size: clamp(40px, 5.2vw, 72px); line-height: .98; letter-spacing: -.045em; max-width: 12ch }
+.palco-ola .cab.ola::after { display: none }
+.palco .hoje-fin { background: none !important; box-shadow: none !important; padding: 0 !important; -webkit-backdrop-filter: none; backdrop-filter: none }
+.palco .hoje-fin, .palco.kpis { border-top: 0; margin-bottom: 0; gap: var(--e-3) }
+.palco .hoje-fin .fig-l, .palco.kpis > div { background: var(--superficie); border: 0 !important; border-radius: var(--r-md);
+  padding: var(--e-5) !important; box-shadow: 0 1px 0 rgb(10 11 30 / .06), 0 12px 32px -18px rgb(19 33 122 / .35);
+  transition: transform var(--d-base) var(--til-curva) }
+.palco .hoje-fin .fig-l:hover { transform: translateY(-3px) }
+.palco .hoje-fin .fig-l b, .palco.kpis b { font-size: clamp(28px, 2.6vw, 40px) }
+
+/* Financeiro: KPIs sobre um campo listrado inteiro */
+.palco.kpis { padding: 112px var(--e-6) var(--e-6); border-bottom: 0 }
+.palco.kpis::before { inset: 0 }
+
+/* Projeto: faixa de cabeçalho em degrau do lado direito */
+.quadro-topo + .cab { position: relative; isolation: isolate; padding: var(--e-8) var(--e-6); border-radius: var(--r-lg); background: var(--dial, #F3F3F8); overflow: hidden }
+.quadro-topo + .cab::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0 52%; background: var(--degraus); -webkit-mask: var(--listras-g); mask: var(--listras-g); pointer-events: none }
+.quadro-topo + .cab .acoes-cab { position: relative }
+.quadro-topo + .cab .acoes-cab button:not(.pri) { background: var(--superficie) }
+
+/* Gráficos: barras largas com o til sólido no topo */
+.grafico .til-cap { fill: var(--movement, #13217A) }
+.grafico .til-cap.sai { fill: var(--human-touch-medio, #E8875F) }
+.grafico .til-cap:not(.atual):not(.ent):not(.sai) { fill: var(--linha-forte) }
+
+/* Vazio: composição grande de degraus */
+.vazio-l { position: relative; padding-top: 104px !important }
+.vazio-l::before { content: ""; position: absolute; left: 0; top: var(--e-2); width: min(100%, 320px); height: 84px;
+  background: var(--degraus); -webkit-mask: var(--listras-g); mask: var(--listras-g); opacity: .9 }
+
+/* Login: Stria — colunas em degrau, do chão ao teto, emoldurando o painel */
+.login-arte { background: var(--deep-focus, #0A0B1E) !important; place-items: start !important; padding: var(--e-12) !important }
+.login-arte::after { display: none }
+.login-arte::before { content: ""; position: absolute; inset: 0; background: var(--degraus); -webkit-mask: var(--listras-g); mask: var(--listras-g);
+  transform-origin: bottom; animation: palco-sobe 1100ms var(--til-curva) both }
+.login-arte img { position: relative; z-index: 1; width: 96px !important; border-radius: 22%; box-shadow: none }
+.login { position: relative }
+.login form { position: relative; z-index: 1 }
+
+/* Escuro: o campo vira Deep Focus; listras continuam com o azul forte */
+:root[data-theme="dark"] .palco, :root[data-theme="dark"] .quadro-topo + .cab { background: #10122C }
+:root[data-theme="dark"] .palco .hoje-fin .fig-l, :root[data-theme="dark"] .palco.kpis > div { box-shadow: 0 0 0 1px var(--linha), 0 16px 40px -20px rgb(0 0 0 / .8) }
+
+@media (max-width: 760px) {
+  .palco { padding: var(--e-6) var(--e-4) var(--e-4); margin-inline: calc(-1 * var(--e-1)) }
+  .palco::before { inset: 0 }
+  .palco-ola { min-height: 0; gap: var(--e-8); padding-top: var(--e-8) }
+  .palco-ola::before { --degraus: var(--c-b) 0 100% / 25.2% 38% no-repeat, var(--c-c) 33.333% 100% / 25.2% 52% no-repeat, var(--c-a) 66.667% 100% / 25.2% 66% no-repeat, var(--c-d) 100% 100% / 25% 80% no-repeat; background: var(--degraus) }
+  .palco-ola .cab.ola h1 { font-size: 40px }
+  .palco .hoje-fin { grid-template-columns: 1fr 1fr }
+  .palco .hoje-fin .fig-l { padding: var(--e-4) !important }
+  .palco .hoje-fin .fig-l b, .palco.kpis b { font-size: 24px }
+  .palco.kpis { padding-top: var(--e-10) }
+  .quadro-topo + .cab { margin-top: var(--e-4); padding: var(--e-6) var(--e-4) }
+  .quadro-topo + .cab::before { inset: 0 0 0 40%; opacity: .55 }
+  .login-arte { height: 220px !important }
+  .login-arte { padding: var(--e-5) !important }
+  .login-arte img { width: 64px !important }
+}
+@media (prefers-reduced-motion: reduce) {
+  .palco::before, .login-arte::before { animation: none }
+  .palco .hoje-fin .fig-l { transition: none }
+}

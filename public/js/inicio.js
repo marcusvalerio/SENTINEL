@@ -18,14 +18,14 @@ Object.assign(views, {
       : `<p class="muted vazio-l">Tudo lido. <a href="#chat">Abrir o chat</a></p>`) : '';
     const pagar = f?.pagar_semana.length ? `${secao('A pagar nos próximos 7 dias', '<a href="#pagar">Todas</a>')}<ul class="lista-simples">${f.pagar_semana.map((c) => `<li><a class="linha-bt" href="#pagar"><span><b>${esc(c.descricao)}</b><span class="sub">${esc(c.fornecedor_nome || '')}</span></span><span class="num ${c.vencimento < hoje() ? 'atraso-v' : ''}">${dtCurta(c.vencimento)}</span><b class="num">${brl(c.valor)}</b></a></li>`).join('')}</ul>` : '';
     const prazos = d.prazos.length ? `${secao('Entregas de projeto', '<a href="#projetos">Projetos</a>')}<ul class="lista-simples">${d.prazos.map((p) => `<li><a class="linha-bt" href="#quadro/${p.id}"><span><b>${esc(p.nome)}</b><span class="sub">${esc(p.cliente_nome || 'Interno')}</span></span><span class="prazo ${classePrazo(p.prazo)}">${ic('calendario')}${prazoRel(p.prazo)}</span></a></li>`).join('')}</ul>` : '';
-    return `<div class="cab ola"><div><p class="sub">${esc(hojeExtenso())}</p><h1>${saudacao()}, ${esc(primeiroNome(EU.nome))}.</h1></div></div>
+    return `<section class="palco palco-ola${blocoFin ? '' : ' so-ola'}"><div class="cab ola"><div><p class="sub">${esc(hojeExtenso())}</p><h1>${saudacao()}, ${esc(primeiroNome(EU.nome))}.</h1></div></div>${blocoFin}</section>
       <nav class="atalhos" aria-label="Ações rápidas">${[
         pode('financeiro') && ['#hoje', 'hoje', `Cobrar hoje${f?.cobrar_hoje.n ? ` (${f.cobrar_hoje.n})` : ''}`],
         ['#tarefas', 'lista', 'Minhas tarefas'],
         pode('comercial') ? ['javascript:novaProposta()', 'documento', 'Nova proposta'] : ['#projetos', 'projetos', 'Projetos'],
         ['#chat', 'chat', `Abrir chat${d.chat?.total ? ` (${d.chat.total})` : ''}`],
         !pode('financeiro') && ['#conta', 'pessoa', 'Minha conta'],
-      ].filter(Boolean).slice(0, 4).map(([href, i, t]) => `<a class="atalho" href="${href}"><span class="a-ic">${ic(i)}</span><span class="a-rot">${esc(t)}</span></a>`).join('')}</nav>${blocoFin}
+      ].filter(Boolean).slice(0, 4).map(([href, i, t]) => `<a class="atalho" href="${href}"><span class="a-ic">${ic(i)}</span><span class="a-rot">${esc(t)}</span></a>`).join('')}</nav>
       <div class="duo inicio-duo">
         <section>${secao('Minhas tarefas', `<a href="#tarefas">${d.tarefas_total} no total</a>`)}${tarefas}${prazos}</section>
         <section>${d.chat ? secao('Mensagens não lidas', `<a href="#chat">${d.chat.total ? d.chat.total + ' nova(s)' : 'Chat'}</a>`) + chat : ''}${pagar}
