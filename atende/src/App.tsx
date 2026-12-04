@@ -1973,9 +1973,11 @@ export default function App() {
                         <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 11px', fontSize: 12.5 }} onClick={() => handleFollowup(selectedContact.id)} disabled={draftingFollowup} title="Monta uma mensagem de follow-up no campo abaixo para você revisar antes de enviar">
                           <Sparkles size={14} /> {draftingFollowup ? 'Escrevendo…' : 'Follow-up'}
                         </button>
+{isModuleOn('propostas') && (
                         <button className="btn btn-acao" type="button" style={{ minHeight: 34, padding: '4px 13px', fontSize: 12.5 }} onClick={() => handleGenerateProposal(selectedContact.id, selectedContact.recommended_product_id)}>
                           <FileText size={14} /> Proposta
                         </button>
+                        )}
                         <button
                           className="topbar-circle-btn"
                           type="button"
@@ -2263,9 +2265,11 @@ export default function App() {
                       <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title="Agendar Meet" onClick={() => { setTab('meetings'); setMeetContactId(selectedContact.id); setShowNewMeetForm(true); }}>
                         <Video size={15} />
                       </button>
+{isModuleOn('propostas') && (
                       <button className="btn btn-acao" type="button" style={{ minHeight: 36, fontSize: 12.5, padding: '4px 10px' }} onClick={() => handleGenerateProposal(selectedContact.id, selectedContact.recommended_product_id)}>
                         Gerar proposta
                       </button>
+                      )}
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
