@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Piatã ERP: comercial, projetos, financeiro e automações | Estúdio Piatã</title>
+<meta name="description" content="Piatã ERP, o sistema do Estúdio Piatã: funil comercial, projetos com a marca do cliente, financeiro e cobrança, chat da equipe, automações de Instagram e WhatsApp e acessos seguros.">
+<meta name="theme-color" content="#13217A">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0A0B1E;--mov:#13217A;--sync:#3355FF;--dial:#F3F3F8;--flow:#C4D1FF;--off:#F7F5F0;--lt:#8FA6FF;
+--fd:"Funnel Display",system-ui,sans-serif;--fi:"Inter Tight",system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.1,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font-family:var(--fi);background:var(--off);color:var(--deep);overflow-x:clip;-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit}svg{display:block}
+.skip{position:absolute;left:-999px;top:8px;z-index:100;background:var(--deep);color:#fff;padding:12px 16px}.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--sync);outline-offset:3px}
+.eyebrow{font:600 .78rem/1 var(--fi);letter-spacing:.16em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;min-height:52px;padding:0 24px;border-radius:999px;font:600 1rem/1 var(--fi);text-decoration:none;border:0;cursor:pointer;transition:background .3s,color .3s}
+.btn-p{background:var(--sync);color:#fff}.btn-p:hover{background:var(--mov)}
+.btn-w{background:#fff;color:var(--mov)}.btn-w:hover{background:var(--flow)}
+.btn-g{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn .ar{display:inline-block;width:18px;height:4px;background:currentColor;border-radius:2px;transition:transform .3s var(--ease);transform-origin:0 50%}
+.btn:hover .ar{transform:scaleX(1.5)}
+.lbl{display:inline-block;font:600 .66rem/1 var(--fi);letter-spacing:.12em;text-transform:uppercase;padding:5px 8px;border-radius:4px;background:var(--dial);color:#3b3d55}
+
+/* nav */
+.nav{position:fixed;inset:12px 12px auto;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.nav>*{pointer-events:auto}
+.nav-logo{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:999px;background:rgba(247,245,240,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-decoration:none;font:600 .85rem/1 var(--fi)}
+.nav-logo svg{height:18px;width:auto}
+.nav-logo span{display:none;color:#3b3d55}
+.nav-r{display:flex;gap:6px;align-items:center}
+.nav-r a.back{display:none;min-height:48px;align-items:center;padding:0 16px;border-radius:999px;background:rgba(247,245,240,.92);text-decoration:none;font:500 .92rem/1 var(--fi)}
+.nav .btn{min-height:48px;padding:0 18px;font-size:.95rem}
+.nav .btn-g{background:rgba(247,245,240,.92);color:var(--deep);box-shadow:inset 0 0 0 1.5px var(--deep)}
+@media(min-width:760px){.nav{inset:20px 28px auto}.nav-logo span{display:inline}.nav-r a.back{display:inline-flex}}
+
+/* hero */
+.hero{background:var(--mov);color:var(--off);padding:120px 22px 0;overflow:hidden}
+.hero-in{max-width:1240px;margin:0 auto}
+.hero .eyebrow{color:var(--lt)}
+.hero h1{font:700 clamp(3rem,13vw,8rem)/.9 var(--fd);letter-spacing:-.05em;margin-top:16px}
+.hero h1 .til{display:inline-block;width:.5em;height:.12em;background:var(--lt);border-radius:.03em;vertical-align:.62em;margin-left:.08em}
+.hero p.lead{max-width:44ch;margin-top:22px;font-size:1.1rem;color:#dfe4ff}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.hero-cta .note{flex-basis:100%;font-size:.85rem;color:#c9d2ff}
+.hero-shot{margin-top:56px;transform:translateY(40px);opacity:0;transition:transform 1.2s var(--ease),opacity 1s}
+.loaded .hero-shot{transform:translateY(0);opacity:1}
+@media(min-width:960px){.hero{padding:170px 7vw 0}.hero-top{display:grid;grid-template-columns:1.3fr 1fr;gap:60px;align-items:end}.hero p.lead{margin-top:0}}
+
+/* desktop mockup */
+.desk{background:var(--off);color:var(--deep);border-radius:16px 16px 0 0;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+.desk-top{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--dial);font:500 .8rem/1 var(--fi);color:#4a4c63}
+.desk-top i{width:10px;height:10px;border-radius:50%;background:#d0d2de}
+.desk-top span{margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.desk-top .lbl{margin-left:auto;background:#fff}
+.desk-b{display:grid;grid-template-columns:170px 1fr;min-height:380px}
+.side{background:var(--deep);color:#cfd3ee;padding:18px 12px;font-size:.85rem;display:flex;flex-direction:column;gap:4px}
+.side b{display:block;padding:9px 10px;border-radius:8px;font-weight:500}
+.side b.on{background:var(--sync);color:#fff}
+.dmain{padding:20px;display:grid;gap:12px;grid-template-columns:repeat(4,1fr);align-content:start}
+.kpi{background:var(--dial);border-radius:12px;padding:14px}
+.kpi small{display:block;font-size:.75rem;color:#4a4c63}
+.kpi strong{display:block;font:700 1.45rem/1.1 var(--fd);margin-top:6px}
+.panel{background:var(--dial);border-radius:12px;padding:14px}
+.panel>small{display:block;font-size:.75rem;color:#4a4c63;margin-bottom:10px}
+@media(max-width:759px){.desk-b{grid-template-columns:1fr;min-height:0}.side{display:none}.dmain{grid-template-columns:1fr 1fr;padding:14px;gap:10px}.kpi strong{font-size:1.2rem}.dmain .wide{grid-column:1/-1}.dmain .hide-m{display:none}}
+
+/* shared UI bits inside mockups */
+.card{background:#fff;border-radius:10px;padding:10px 12px;font-size:.8rem;line-height:1.35;border-left:4px solid var(--sync)}
+.card b{display:block;font-weight:600;font-size:.84rem}
+.card span{color:#4a4c63}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.col>small{font:600 .7rem/1 var(--fi);letter-spacing:.08em;text-transform:uppercase;color:#4a4c63;padding:4px 2px}
+.tag{display:inline-block;font:600 .68rem/1 var(--fi);padding:4px 7px;border-radius:999px;background:#e3e8ff;color:#1b2c99;margin-top:6px}
+.tag.ok{background:#dff3e6;color:#14502b}.tag.at{background:#fbecd2;color:#6b4300}
+.list{list-style:none;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;background:#fff;border-radius:10px;padding:10px 12px;font-size:.82rem}
+.list li b{font-weight:600}.list li .v{font-weight:600;text-align:right}
+.list li .tag{margin:0;justify-self:end}
+.list li small{color:#4a4c63}
+
+/* modules */
+.mods{padding:110px 22px 40px;max-width:1240px;margin:0 auto}
+.mods>h2{font:700 clamp(2.4rem,9vw,6rem)/.92 var(--fd);letter-spacing:-.045em;max-width:14ch}
+.mods>p{max-width:52ch;margin-top:18px;font-size:1.06rem;color:#2e3048}
+.mod{display:grid;gap:26px;padding:70px 0;border-bottom:1.5px solid var(--deep)}
+.mod:last-child{border-bottom:0}
+.mod .n{font:600 .85rem/1 var(--fi);color:#3b3d55}
+.mod h3{font:700 clamp(2rem,6vw,3.4rem)/.95 var(--fd);letter-spacing:-.04em;margin:12px 0 14px}
+.mod p{max-width:46ch;color:#2e3048}
+.mod ul.pts{list-style:none;margin-top:18px;border-top:1.5px solid var(--deep)}
+.mod ul.pts li{padding:12px 0;border-bottom:1.5px solid #c9cbd8;font-weight:500}
+.shot{position:relative;background:var(--dial);border-radius:18px;padding:18px;min-width:0}
+.shot>.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font:600 .9rem/1 var(--fd)}
+@media(min-width:960px){.mods{padding:160px 7vw 60px}.mod{grid-template-columns:5fr 7fr;gap:60px;align-items:center;padding:90px 0}.mod.flip .txt{order:2}}
+
+/* strip reveal (fixed-width strips, only scaleX) */
+.asm{position:relative}
+.asm .strips{position:absolute;inset:-2px;z-index:3;display:flex;flex-direction:column;pointer-events:none;border-radius:18px;overflow:hidden}
+.asm .strips i{flex:1;transform-origin:var(--o,0) 50%;transform:scaleX(calc(1 - var(--k,0)))}
+
+/* brand board */
+.brand{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw{display:flex;gap:6px;margin-top:8px}.sw i{width:28px;height:28px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.font-s{font:700 1.6rem/1 var(--fd);letter-spacing:-.03em}
+
+/* chat */
+.chat{display:flex;flex-direction:column;gap:8px}
+.bub{max-width:82%;background:#fff;border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:.82rem;line-height:1.35}
+.bub b{display:block;font-size:.72rem;color:#3b3d55;margin-bottom:2px}
+.bub.me{align-self:flex-end;background:var(--sync);color:#fff;border-radius:14px 14px 4px 14px}
+.bub.me b{color:#dfe4ff}
+.bub em{font-style:normal;font-weight:600;color:#1b2c99}.bub.me em{color:#fff;text-decoration:underline}
+.day{align-self:center;font-size:.72rem;color:#4a4c63;background:#fff;padding:4px 10px;border-radius:999px}
+
+/* automations */
+.flow{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;font-size:.84rem}
+.step .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:700 .8rem/1 var(--fi);color:#fff;background:var(--deep)}
+.step .ic.ig{background:var(--sync)}.step .ic.wa{background:#1f6b3a}
+.step b{display:block;font-weight:600}.step span{color:#4a4c63;font-size:.78rem}
+.arrow{width:2px;height:14px;background:var(--deep);margin-left:33px}
+
+/* access */
+.otp{display:flex;gap:6px;margin-top:8px}.otp i{width:34px;height:42px;border-radius:8px;background:#fff;display:grid;place-items:center;font:700 1.1rem/1 var(--fd);font-style:normal;box-shadow:inset 0 0 0 1.5px #c9cbd8}
+.otp i.f{box-shadow:inset 0 0 0 2px var(--sync)}
+
+/* entrar */
+#entrar{background:var(--deep);color:var(--off);padding:100px 22px}
+.ent-in{max-width:1240px;margin:0 auto;display:grid;gap:40px}
+#entrar h2{font:700 clamp(2.4rem,9vw,5.4rem)/.92 var(--fd);letter-spacing:-.045em;max-width:12ch}
+#entrar p{max-width:44ch;margin-top:16px;color:#cfd3ee}
+.login{background:var(--off);color:var(--deep);border-radius:20px;padding:26px 22px;max-width:420px;width:100%}
+.login h3{font:700 1.5rem/1 var(--fd);letter-spacing:-.02em}
+.login label{display:block;font-size:.85rem;font-weight:600;margin:18px 0 6px}
+.login input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid #9a9db3;background:#fff;padding:0 14px;font:500 1rem var(--fi);color:var(--deep)}
+.login input:disabled{background:var(--dial);color:#4a4c63}
+.login .btn{width:100%;margin-top:20px}
+.login .btn[aria-disabled=true]{background:#4a4c63;cursor:not-allowed}
+.login .hint{margin-top:14px;font-size:.85rem;color:#3b3d55}
+@media(min-width:960px){#entrar{padding:150px 7vw}.ent-in{grid-template-columns:1fr 420px;align-items:center}}
+
+footer{background:var(--off);padding:60px 22px 40px}
+.f-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;align-items:center}
+.f-in svg{width:120px}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+footer nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500}
+footer nav a:hover{color:var(--sync)}
+footer small{color:#4a4c63;flex-basis:100%}
+@media(min-width:960px){footer{padding:70px 7vw 50px}}
+
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+ .rv,.hero-shot{opacity:1;transform:none}
+ .asm .strips{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<header class="nav">
+ <a class="nav-logo" href="/" aria-label="Estúdio Piatã, voltar ao início"><svg viewBox="-1 -876 3026 1156" aria-hidden="true"><path fill="#0A0B1E" d="M108 240V-463H39V-600H181V-505H223Q253 -557 306.0 -584.5Q359 -612 433 -612Q524 -612 587.5 -573.5Q651 -535 684.5 -465.0Q718 -395 718 -300Q718 -205 685.5 -134.5Q653 -64 591.5 -26.0Q530 12 444 12Q376 12 325.5 -14.5Q275 -41 248 -90H244V240ZM409 -105Q493 -105 537.5 -157.0Q582 -209 582 -300Q582 -391 537.5 -443.0Q493 -495 409 -495Q334 -495 289.0 -452.0Q244 -409 244 -336V-264Q244 -191 289.0 -148.0Q334 -105 409 -105ZM872 0V-600H1008V0ZM1380 11Q1277 11 1217.5 -40.0Q1158 -91 1158 -174Q1158 -261 1218.0 -309.0Q1278 -357 1390 -357H1580V-382Q1580 -502 1444 -502Q1329 -502 1306 -419H1170Q1187 -512 1258.5 -562.0Q1330 -612 1445 -612Q1574 -612 1642.0 -552.5Q1710 -493 1710 -380V-137H1775V0H1634V-95H1592Q1561 -45 1508.0 -17.0Q1455 11 1380 11ZM1400 -95Q1451 -95 1492.0 -115.0Q1533 -135 1556.5 -168.5Q1580 -202 1580 -243V-262H1397Q1287 -262 1287 -180Q1287 -140 1317.0 -117.5Q1347 -95 1400 -95ZM2090 0Q2035 0 2004.5 -28.0Q1974 -56 1974 -113V-494H1866V-600H1975V-780H2109V-600H2258V-494H2110V-107H2273V0ZM2590 11Q2487 11 2427.5 -40.0Q2368 -91 2368 -174Q2368 -261 2428.0 -309.0Q2488 -357 2600 -357H2790V-382Q2790 -502 2654 -502Q2539 -502 2516 -419H2380Q2397 -512 2468.5 -562.0Q2540 -612 2655 -612Q2784 -612 2852.0 -552.5Q2920 -493 2920 -380V-137H2985V0H2844V-95H2802Q2771 -45 2718.0 -17.0Q2665 11 2590 11ZM2610 -95Q2661 -95 2702.0 -115.0Q2743 -135 2766.5 -168.5Q2790 -202 2790 -243V-262H2607Q2497 -262 2497 -180Q2497 -140 2527.0 -117.5Q2557 -95 2610 -95ZM872 -700V-836H1008V-700Z"/><path fill="#3355FF" d="M2428 -700V-836H2925V-700Z"/></svg><span>ERP</span></a>
+ <div class="nav-r"><a class="back" href="/">Voltar ao estúdio</a><a class="btn btn-g" href="#entrar">Entrar</a><a class="btn btn-p" href="https://claude.ai/artifact/Vg2MGVdBdK2cohWY6gJbsb" target="_blank" rel="noopener">Demonstração</a></div>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="h1">
+ <div class="hero-in">
+  <div class="hero-top">
+   <div>
+    <p class="eyebrow">Produto do Estúdio Piatã</p>
+    <h1 id="h1">Piatã ERP</h1>
+   </div>
+   <div>
+    <p class="lead">O sistema que roda o nosso estúdio: do primeiro contato no funil ao pagamento confirmado. Comercial, projetos, financeiro, chat da equipe e automações de Instagram e WhatsApp num lugar só, feito para usar no celular.</p>
+    <div class="hero-cta">
+     <a class="btn btn-w" href="https://claude.ai/artifact/Vg2MGVdBdK2cohWY6gJbsb" target="_blank" rel="noopener">Ver demonstração <span class="ar"></span><span class="sr" style="position:absolute;left:-9999px">(abre em nova aba)</span></a>
+     <a class="btn btn-g" href="#entrar">Entrar</a>
+     <span class="note">A demonstração abre em nova aba, com dados de exemplo.</span>
+    </div>
+   </div>
+  </div>
+  <div class="hero-shot">
+   <div class="desk" role="img" aria-label="Tela de exemplo do Piatã ERP: visão geral com valores a receber, leads, projetos e quadro de tarefas">
+    <div class="desk-top"><i></i><i></i><i></i><span>Piatã ERP · Início</span><span class="lbl">exemplo</span></div>
+    <div class="desk-b">
+     <div class="side"><b class="on">Início</b><b>Comercial</b><b>Projetos</b><b>Financeiro</b><b>Chat</b><b>Automações</b><b>Equipe</b></div>
+     <div class="dmain">
+      <div class="kpi"><small>A receber no mês</small><strong>R$ 18,4k</strong></div>
+      <div class="kpi"><small>Leads abertos</small><strong>14</strong></div>
+      <div class="kpi hide-m"><small>Projetos ativos</small><strong>6</strong></div>
+      <div class="kpi hide-m"><small>Cobrar hoje</small><strong>3</strong></div>
+      <div class="panel wide" style="grid-column:1/-1">
+       <small>Projetos · dados de exemplo</small>
+       <div class="cols">
+        <div class="col"><small>A fazer</small><div class="card"><b>Roteiro dos reels</b><span>Clínica Modelo</span></div></div>
+        <div class="col"><small>Fazendo</small><div class="card"><b>Identidade visual</b><span>Padaria Exemplo</span></div></div>
+        <div class="col"><small>Feito</small><div class="card" style="border-color:#1f6b3a"><b>Proposta enviada</b><span>Loja Fictícia</span></div></div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="mods" aria-labelledby="mods-h">
+ <p class="eyebrow rv">Módulos</p>
+ <h2 id="mods-h" class="rv" style="margin-top:14px">Tudo que o estúdio faz, num sistema só.</h2>
+ <p class="rv">Cada módulo nasceu de uma necessidade real da nossa operação. Todos os nomes, valores e mensagens das telas abaixo são exemplos.</p>
+
+ <article class="mod">
+  <div class="txt rv"><span class="n">01 · Comercial</span><h3>Funil que não esquece ninguém.</h3><p>Cada lead entra no funil com origem, valor estimado e próximo passo. Arraste entre etapas, gere a proposta e veja o que está parado.</p>
+   <ul class="pts"><li>Etapas do funil em quadro</li><li>Propostas e próximos passos</li><li>Origem do lead: Instagram, WhatsApp, indicação</li></ul></div>
+  <div class="asm"><div class="shot" role="img" aria-label="Exemplo do funil comercial em quadro com três etapas">
+   <div class="top">Funil comercial <span class="lbl">exemplo</span></div>
+   <div class="cols">
+    <div class="col"><small>Novo</small><div class="card"><b>Café Exemplo</b><span>via Instagram</span></div><div class="card"><b>Studio Teste</b><span>indicação</span></div></div>
+    <div class="col"><small>Proposta</small><div class="card"><b>Clínica Modelo</b><span>R$ 4.800</span><br><span class="tag at">aguardando</span></div></div>
+    <div class="col"><small>Fechado</small><div class="card" style="border-color:#1f6b3a"><b>Loja Fictícia</b><span>R$ 3.200</span><br><span class="tag ok">ganho</span></div></div>
+   </div>
+  </div><div class="strips" aria-hidden="true"></div></div>
+ </article>
+
+ <article class="mod flip">
+  <div class="txt rv"><span class="n">02 · Projetos</span><h3>Quadro de projetos com a marca do cliente.</h3><p>Tarefas em quadro, prazos e responsáveis. Cada cliente tem a sua "marca do cliente": cores, fontes, logo e tom de voz à mão de quem produz.</p>
+   <ul class="pts"><li>Quadro por projeto, com "mover para…" acessível</li><li>Marca do cliente sempre ao lado</li><li>Prazos e responsáveis</li></ul></div>
+  <div class="asm"><div class="shot" role="img" aria-label="Exemplo da marca do cliente com cores, tipografia e tom de voz">
+   <div class="top">Marca do cliente · Padaria Exemplo <span class="lbl">exemplo</span></div>
+   <div class="brand">
+    <div class="card" style="border-left:0"><b>Cores</b><div class="sw"><i style="background:#7A2E1F"></i><i style="background:#F2E3C6"></i><i style="background:#2B2B2B"></i></div></div>
+    <div class="card" style="border-left:0"><b>Tipografia</b><div class="font-s">Aa Bb</div></div>
+    <div class="card" style="border-left:0;grid-column:1/-1"><b>Tom de voz</b><span>Acolhedor, de bairro, sem gírias. Fala "a gente".</span></div>
+    <div class="card" style="grid-column:1/-1"><b>Próxima tarefa: posts da semana</b><span>Responsável: Ana · prazo sexta</span></div>
+   </div>
+  </div><div class="strips" aria-hidden="true"></div></div>
+ </article>
+
+ <article class="mod">
+  <div class="txt rv"><span class="n">03 · Financeiro e cobrança</span><h3>Quem pagou, quem vence, quem cobrar hoje.</h3><p>Contas a receber e a pagar, fluxo de caixa e uma fila "Cobrar hoje" com o lembrete pronto para enviar pelo WhatsApp.</p>
+   <ul class="pts"><li>Fila Cobrar hoje</li><li>Lembrete de vencimento por WhatsApp</li><li>Fluxo de caixa e resultado do mês</li></ul></div>
+  <div class="asm"><div class="shot" role="img" aria-label="Exemplo da fila Cobrar hoje com três cobranças">
+   <div class="top">Cobrar hoje <span class="lbl">exemplo</span></div>
+   <ul class="list">
+    <li><b>Padaria Exemplo</b><span class="v">R$ 1.200</span><small>vencia ontem</small><span class="tag ok">pago</span></li>
+    <li><b>Clínica Modelo</b><span class="v">R$ 2.450</span><small>vence hoje</small><span class="tag">lembrete enviado</span></li>
+    <li><b>Loja Fictícia</b><span class="v">R$ 890</span><small>vence em 3 dias</small><span class="tag at">agendado</span></li>
+   </ul>
+  </div><div class="strips" aria-hidden="true"></div></div>
+ </article>
+
+ <article class="mod flip">
+  <div class="txt rv"><span class="n">04 · Chat da equipe</span><h3>A conversa fica junto do trabalho.</h3><p>Canais por projeto, mensagens diretas, @menções e divisor de "Novas". Sem perder decisão em grupo de mensagens pessoal.</p>
+   <ul class="pts"><li>Canais por projeto e mensagens diretas</li><li>@menções e links clicáveis</li><li>Histórico paginado</li></ul></div>
+  <div class="asm"><div class="shot" role="img" aria-label="Exemplo de conversa no chat da equipe">
+   <div class="top"># padaria-exemplo <span class="lbl">exemplo</span></div>
+   <div class="chat">
+    <span class="day">Hoje</span>
+    <div class="bub"><b>Ana</b>Subi as artes da semana no projeto.</div>
+    <div class="bub"><b>Rafa</b><em>@Bia</em> consegue revisar a legenda do carrossel?</div>
+    <div class="bub me"><b>Você</b>Aprovado. Pode agendar para quinta.</div>
+   </div>
+  </div><div class="strips" aria-hidden="true"></div></div>
+ </article>
+
+ <article class="mod">
+  <div class="txt rv"><span class="n">05 · Automações</span><h3>Instagram e WhatsApp respondendo junto.</h3><p>Comentou ou mandou direct com uma palavra-chave? O sistema responde, registra o lead no funil e avisa a equipe. Lembretes de cobrança saem sozinhos no WhatsApp.</p>
+   <ul class="pts"><li>Respostas automáticas no Instagram</li><li>Lead criado no funil</li><li>Mensagens de WhatsApp agendadas</li></ul></div>
+  <div class="asm"><div class="shot" role="img" aria-label="Exemplo de automação: comentário no Instagram vira resposta, lead e aviso">
+   <div class="top">Automação · "orçamento" <span class="lbl">exemplo</span></div>
+   <div class="flow">
+    <div class="step"><span class="ic ig">IG</span><div><b>Comentário com "orçamento"</b><span>Quando alguém comenta num post</span></div></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="step"><span class="ic ig">DM</span><div><b>Responde no direct</b><span>Mensagem com o link do formulário</span></div></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="step"><span class="ic">+</span><div><b>Cria o lead no funil</b><span>Etapa "Novo", origem Instagram</span></div></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="step"><span class="ic wa">WA</span><div><b>Avisa a equipe</b><span>Mensagem no WhatsApp do responsável</span></div></div>
+   </div>
+  </div><div class="strips" aria-hidden="true"></div></div>
+ </article>
+
+ <article class="mod flip">
+  <div class="txt rv"><span class="n">06 · Acessos e segurança</span><h3>Cada pessoa entra com o que precisa.</h3><p>A equipe libera o acesso com uma senha provisória, trocada no primeiro login. Verificação em 2 etapas e registro da atividade de cada pessoa.</p>
+   <ul class="pts"><li>Senha provisória no primeiro acesso</li><li>Verificação em 2 etapas</li><li>Atividade da equipe registrada</li></ul></div>
+  <div class="asm"><div class="shot" role="img" aria-label="Exemplo da tela de equipe com acessos e verificação em duas etapas">
+   <div class="top">Equipe e acessos <span class="lbl">exemplo</span></div>
+   <ul class="list">
+    <li><b>Ana · Design</b><span class="tag ok">2 etapas ativa</span><small>última atividade: moveu "Posts da semana"</small></li>
+    <li><b>Rafa · Social</b><span class="tag at">senha provisória</span><small>precisa trocar no primeiro acesso</small></li>
+   </ul>
+   <div class="card" style="margin-top:8px;border-left:0"><b>Código de verificação</b><span>Digite o código do seu aplicativo autenticador.</span><div class="otp" aria-hidden="true"><i>4</i><i>8</i><i>1</i><i class="f"></i><i></i><i></i></div></div>
+  </div><div class="strips" aria-hidden="true"></div></div>
+ </article>
+</section>
+
+<section id="entrar" aria-labelledby="en-h">
+ <div class="ent-in">
+  <div class="rv">
+   <p class="eyebrow" style="color:var(--lt)">Entrar</p>
+   <h2 id="en-h" style="margin-top:14px">Já faz parte da equipe?</h2>
+   <p>O acesso ao Piatã ERP é liberado pela equipe do estúdio. Quer o sistema na sua empresa? Veja a demonstração ou fale com a gente.</p>
+   <div class="hero-cta"><a class="btn btn-w" href="https://claude.ai/artifact/Vg2MGVdBdK2cohWY6gJbsb" target="_blank" rel="noopener">Ver demonstração <span class="ar"></span></a><a class="btn btn-g" href="mailto:contato@estudiopiata.com.br">Falar com o estúdio</a></div>
+  </div>
+  <form class="login rv" onsubmit="return false" aria-describedby="hint">
+   <h3>Entrar no Piatã ERP</h3>
+   <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" disabled placeholder="voce@empresa.com.br">
+   <label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" disabled>
+   <a class="btn btn-p" role="button" aria-disabled="true" href="#entrar">Entrar</a>
+   <p class="hint" id="hint">Acesso liberado pela equipe. O login abre aqui em breve.</p>
+  </form>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="f-in">
+  <svg viewBox="-1 -876 3026 1156" role="img" aria-label="Estúdio Piatã"><path fill="#0A0B1E" d="M108 240V-463H39V-600H181V-505H223Q253 -557 306.0 -584.5Q359 -612 433 -612Q524 -612 587.5 -573.5Q651 -535 684.5 -465.0Q718 -395 718 -300Q718 -205 685.5 -134.5Q653 -64 591.5 -26.0Q530 12 444 12Q376 12 325.5 -14.5Q275 -41 248 -90H244V240ZM409 -105Q493 -105 537.5 -157.0Q582 -209 582 -300Q582 -391 537.5 -443.0Q493 -495 409 -495Q334 -495 289.0 -452.0Q244 -409 244 -336V-264Q244 -191 289.0 -148.0Q334 -105 409 -105ZM872 0V-600H1008V0ZM1380 11Q1277 11 1217.5 -40.0Q1158 -91 1158 -174Q1158 -261 1218.0 -309.0Q1278 -357 1390 -357H1580V-382Q1580 -502 1444 -502Q1329 -502 1306 -419H1170Q1187 -512 1258.5 -562.0Q1330 -612 1445 -612Q1574 -612 1642.0 -552.5Q1710 -493 1710 -380V-137H1775V0H1634V-95H1592Q1561 -45 1508.0 -17.0Q1455 11 1380 11ZM1400 -95Q1451 -95 1492.0 -115.0Q1533 -135 1556.5 -168.5Q1580 -202 1580 -243V-262H1397Q1287 -262 1287 -180Q1287 -140 1317.0 -117.5Q1347 -95 1400 -95ZM2090 0Q2035 0 2004.5 -28.0Q1974 -56 1974 -113V-494H1866V-600H1975V-780H2109V-600H2258V-494H2110V-107H2273V0ZM2590 11Q2487 11 2427.5 -40.0Q2368 -91 2368 -174Q2368 -261 2428.0 -309.0Q2488 -357 2600 -357H2790V-382Q2790 -502 2654 -502Q2539 -502 2516 -419H2380Q2397 -512 2468.5 -562.0Q2540 -612 2655 -612Q2784 -612 2852.0 -552.5Q2920 -493 2920 -380V-137H2985V0H2844V-95H2802Q2771 -45 2718.0 -17.0Q2665 11 2590 11ZM2610 -95Q2661 -95 2702.0 -115.0Q2743 -135 2766.5 -168.5Q2790 -202 2790 -243V-262H2607Q2497 -262 2497 -180Q2497 -140 2527.0 -117.5Q2557 -95 2610 -95ZM872 -700V-836H1008V-700Z"/><path fill="#3355FF" d="M2428 -700V-836H2925V-700Z"/></svg>
+  <nav aria-label="Rodapé"><a href="/">Estúdio Piatã</a><a href="/#frentes">O que fazemos</a><a href="https://claude.ai/artifact/Vg2MGVdBdK2cohWY6gJbsb" target="_blank" rel="noopener">Demonstração</a><a href="mailto:contato@estudiopiata.com.br">Contato</a></nav>
+  <small>© 2026 Estúdio Piatã · Piatã ERP. Telas desta página com dados de exemplo.</small>
+ </div>
+</footer>
+
+<script>
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+$$('.rv').forEach(e=>io.observe(e));
+requestAnimationFrame(()=>document.body.classList.add('loaded'));
+if(RM){$$('.rv').forEach(e=>e.classList.add('in'));return}
+// strip reveal: fixed-width horizontal strips that only scale (no sideways push)
+const SC=['#3355FF','#C4D1FF','#13217A','#0A0B1E','#3355FF','#13217A','#C4D1FF','#0A0B1E'];
+const groups=$$('.asm').map((a,j)=>{const el=a.querySelector('.strips');const n=14;const ss=[];
+ for(let i=0;i<n;i++){const s=document.createElement('i');s.style.background=SC[(i*3+j)%SC.length];s.style.setProperty('--o',i%2?'100%':'0');el.appendChild(s);ss.push({el:s,d:((i*5)%n)/n,k:-1})}
+ return {a,ss,vis:false}});
+const vo=new IntersectionObserver(es=>es.forEach(e=>{const g=groups.find(g=>g.a===e.target);if(g)g.vis=e.isIntersecting}),{rootMargin:'100px'});
+groups.forEach(g=>vo.observe(g.a));
+function frame(){const H=innerHeight;
+ for(const g of groups){if(!g.vis)continue;const r=g.a.getBoundingClientRect();const p=clamp((H-r.top)/(H*.75));
+  for(const s of g.ss){const k=+ease(clamp(p*1.6-s.d*.6)).toFixed(3);if(k!==s.k){s.k=k;s.el.style.setProperty('--k',k)}}}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
