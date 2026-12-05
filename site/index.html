@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Estúdio Piatã: estratégia de marketing, redes sociais e sistemas</title>
-<meta name="description" content="Estúdio brasileiro de marketing estratégico e sistemas: estratégia de marketing, gestão de redes sociais e sistemas sob medida. Criadores do Piatã ERP.">
+<meta name="description" content="Estúdio brasileiro de marketing estratégico e sistemas: estratégia de marketing, gestão de redes sociais e sistemas sob medida.">
 <meta name="theme-color" content="#0A0B1E">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -123,6 +123,20 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%}
 @media(min-width:960px){.proc-h{left:7vw;right:7vw;top:110px}.proc-list{inset:170px 7vw 50px}.proc-row{grid-template-columns:80px 1fr 34ch}.proc-row p{grid-column:3;grid-row:1}.proc-row .lbl{grid-column:3;grid-row:2}.proc-row b{grid-row:1/3}}
 @media(max-width:700px){.proc-row p{font-size:.9rem;line-height:1.35}.proc-row .lbl{display:none}}
 
+/* sistemas (logos passando) */
+#sistemas{padding:110px 0 120px;overflow:hidden;border-top:1.5px solid rgba(10,11,30,.12)}
+.si-top{padding:0 22px;margin-bottom:56px}
+#sistemas h2{font:700 clamp(2.3rem,5.6vw,4.6rem)/.95 var(--fd);letter-spacing:-.04em}
+#sistemas h2 em{font-style:normal;color:#3355FF}
+.mq{display:flex;width:max-content;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq-t{display:flex;gap:clamp(48px,8vw,120px);padding:0 clamp(24px,4vw,60px);margin:0;list-style:none;animation:mq 38s linear infinite}
+.mq:hover .mq-t{animation-play-state:paused}
+.mq-t li{display:flex;align-items:baseline;gap:.35em;white-space:nowrap;color:#0A0B1E}
+.lg-n{font:700 clamp(2rem,4.4vw,3.4rem)/1 var(--fd);letter-spacing:-.05em}
+.lg-t{font:500 clamp(.8rem,1.2vw,1rem)/1 var(--fb,inherit);letter-spacing:.14em;text-transform:uppercase;color:#3355FF}
+@keyframes mq{to{transform:translateX(-100%)}}
+@media(min-width:960px){.si-top{padding:0 7vw}#sistemas{padding:150px 0}}
+@media(prefers-reduced-motion:reduce){.mq{width:auto;flex-wrap:wrap;-webkit-mask:none;mask:none}.mq-t{animation:none;flex-wrap:wrap;row-gap:28px}.mq-t[aria-hidden]{display:none}}
 /* ERP */
 #erp{position:relative;background:var(--mov);color:var(--off);padding:120px 22px 120px;overflow:hidden}
 #erp h2{font:700 clamp(2.5rem,6.4vw,5.6rem)/.92 var(--fd);letter-spacing:-.045em;max-width:15ch}
@@ -254,7 +268,7 @@ footer nav a:hover{color:var(--sync)}
 
 <header class="nav">
  <a class="nav-logo" href="#hero" aria-label="Estúdio Piatã, início"><svg viewBox="-1 -876 3026 1156" aria-hidden="true"><path fill="#0A0B1E" d="M108 240V-463H39V-600H181V-505H223Q253 -557 306.0 -584.5Q359 -612 433 -612Q524 -612 587.5 -573.5Q651 -535 684.5 -465.0Q718 -395 718 -300Q718 -205 685.5 -134.5Q653 -64 591.5 -26.0Q530 12 444 12Q376 12 325.5 -14.5Q275 -41 248 -90H244V240ZM409 -105Q493 -105 537.5 -157.0Q582 -209 582 -300Q582 -391 537.5 -443.0Q493 -495 409 -495Q334 -495 289.0 -452.0Q244 -409 244 -336V-264Q244 -191 289.0 -148.0Q334 -105 409 -105ZM872 0V-600H1008V0ZM1380 11Q1277 11 1217.5 -40.0Q1158 -91 1158 -174Q1158 -261 1218.0 -309.0Q1278 -357 1390 -357H1580V-382Q1580 -502 1444 -502Q1329 -502 1306 -419H1170Q1187 -512 1258.5 -562.0Q1330 -612 1445 -612Q1574 -612 1642.0 -552.5Q1710 -493 1710 -380V-137H1775V0H1634V-95H1592Q1561 -45 1508.0 -17.0Q1455 11 1380 11ZM1400 -95Q1451 -95 1492.0 -115.0Q1533 -135 1556.5 -168.5Q1580 -202 1580 -243V-262H1397Q1287 -262 1287 -180Q1287 -140 1317.0 -117.5Q1347 -95 1400 -95ZM2090 0Q2035 0 2004.5 -28.0Q1974 -56 1974 -113V-494H1866V-600H1975V-780H2109V-600H2258V-494H2110V-107H2273V0ZM2590 11Q2487 11 2427.5 -40.0Q2368 -91 2368 -174Q2368 -261 2428.0 -309.0Q2488 -357 2600 -357H2790V-382Q2790 -502 2654 -502Q2539 -502 2516 -419H2380Q2397 -512 2468.5 -562.0Q2540 -612 2655 -612Q2784 -612 2852.0 -552.5Q2920 -493 2920 -380V-137H2985V0H2844V-95H2802Q2771 -45 2718.0 -17.0Q2665 11 2590 11ZM2610 -95Q2661 -95 2702.0 -115.0Q2743 -135 2766.5 -168.5Q2790 -202 2790 -243V-262H2607Q2497 -262 2497 -180Q2497 -140 2527.0 -117.5Q2557 -95 2610 -95ZM872 -700V-836H1008V-700Z"/><path fill="#3355FF" d="M2428 -700V-836H2925V-700Z"/></svg></a>
- <nav class="nav-links" aria-label="Seções"><a href="#frentes">O que fazemos</a><a href="#proc">Como trabalhamos</a><a href="#erp">Piatã ERP</a><a href="#contato">Contato</a></nav>
+ <nav class="nav-links" aria-label="Seções"><a href="#frentes">O que fazemos</a><a href="#proc">Como trabalhamos</a><a href="#sistemas">Sistemas</a><a href="#contato">Contato</a></nav>
  <a class="btn btn-p" href="#contato">Conversar</a>
 </header>
 
@@ -335,46 +349,12 @@ footer nav a:hover{color:var(--sync)}
  </div>
 </section>
 
-<section id="erp" aria-labelledby="erp-h">
- <p class="eyebrow rv" style="color:#8FA6FF">Produtos · Piatã ERP</p>
- <h2 id="erp-h" class="rv" style="margin-top:14px">O sistema que usamos é o que <em>construímos.</em></h2>
- <p class="erp-p rv">O Piatã ERP roda o nosso próprio estúdio: funil comercial, projetos, financeiro, cobrança, chat da equipe e automações de Instagram e WhatsApp. É a mesma base que oferecemos e adaptamos para clientes. Os dados da tela são de exemplo.</p>
- <div class="erp-cta rv"><a class="btn btn-p" href="/erp">Conhecer o Piatã ERP <span class="ar"></span></a></div>
- <div class="stage" id="stage">
-  <div class="asm" id="asm-d">
-   <div class="desk" role="img" aria-label="Tela ilustrativa do ERP Piatã no computador, com indicadores, gráfico de receita e quadro de tarefas">
-    <div class="desk-top"><i></i><i></i><i></i><span>erp.piata · Visão geral</span><span class="lbl">exemplo</span></div>
-    <div class="desk-b">
-     <div class="side"><b class="on">Visão geral</b><b>Comercial</b><b>Projetos</b><b>Financeiro</b><b>Chat</b><b>Automações</b></div>
-     <div class="main">
-      <div class="kpi"><small>A receber no mês</small><strong>R$ 18,4k</strong><em>exemplo</em></div>
-      <div class="kpi"><small>Leads abertos</small><strong>14</strong><em>exemplo</em></div>
-      <div class="kpi"><small>Projetos ativos</small><strong>6</strong><em>exemplo</em></div>
-      <div class="kpi"><small>Cobranças hoje</small><strong>3</strong><em>exemplo</em></div>
-      <div class="chart"><small>Cobrar hoje · exemplo</small><ul class="rows"><li><b>Padaria Exemplo</b><span>R$ 1.200</span><i class="ok">pago</i></li><li><b>Clínica Modelo</b><span>R$ 2.450</span><i>lembrete enviado</i></li><li><b>Loja Fictícia</b><span>R$ 890</span><i>vence hoje</i></li></ul></div>
-      <div class="kan"><small>A fazer</small><span>Roteiro dos reels</span><small>Fazendo</small><span>Identidade · Clínica Modelo</span><small>Feito</small><span style="border-color:#2a9d55">Proposta enviada</span></div>
-     </div>
-    </div>
-   </div>
-   <div class="strips" aria-hidden="true"></div>
-  </div>
-  <div class="asm" id="asm-p">
-   <div class="phone" role="img" aria-label="Tela ilustrativa do ERP Piatã no celular, com valor recebido e mensagens de cobrança">
-    <div class="ph-s">
-     <div class="hd">Hoje <span class="lbl">exemplo</span></div>
-     <div class="ph-big"><small>Recebido hoje</small><strong>R$ 1.200</strong><small>dado de exemplo</small></div>
-     <div class="msg"><b>Cobrança · WhatsApp <i>pago</i></b>Lembrete enviado antes do vencimento.</div>
-     <div class="msg"><b>Instagram · direct <i>respondido</i></b>Resposta automática com o link do orçamento.</div>
-     <div class="msg"><b>Chat da equipe</b>Ana: aprovei as artes da semana.</div>
-    </div>
-   </div>
-   <div class="strips" aria-hidden="true"></div>
-  </div>
- </div>
- <div class="erp-f">
-  <div class="rv"><b>Do lead ao caixa</b><p>Funil comercial, projetos com a marca do cliente, financeiro e cobrança no mesmo lugar.</p></div>
-  <div class="rv"><b>Feito para o celular</b><p>Dono e equipe acompanham projetos, chat e cobrança de onde estiverem.</p></div>
-  <div class="rv"><b>Seguro por padrão</b><p>Acesso liberado pela equipe, senha provisória, verificação em 2 etapas e registro de atividade.</p></div>
+<section id="sistemas" aria-labelledby="si-h">
+ <div class="si-top"><p class="eyebrow rv">Sistemas que criamos</p>
+ <h2 id="si-h" class="rv" style="margin-top:14px">Produtos que saíram <em>daqui.</em></h2></div>
+ <div class="mq" role="region" aria-label="Sistemas criados pelo estúdio">
+  <ul class="mq-t"><li><span class="lg-n">atlas</span><span class="lg-t">ERP</span></li><li><span class="lg-n">orion</span><span class="lg-t">WMS</span></li><li><span class="lg-n">pace</span><span class="lg-t">dieta</span></li><li><span class="lg-n">evofit</span></li><li><span class="lg-n">fluxo</span><span class="lg-t">finanças</span></li></ul>
+  <ul class="mq-t" aria-hidden="true"><li><span class="lg-n">atlas</span><span class="lg-t">ERP</span></li><li><span class="lg-n">orion</span><span class="lg-t">WMS</span></li><li><span class="lg-n">pace</span><span class="lg-t">dieta</span></li><li><span class="lg-n">evofit</span></li><li><span class="lg-n">fluxo</span><span class="lg-t">finanças</span></li></ul>
  </div>
 </section>
 
@@ -388,7 +368,7 @@ footer nav a:hover{color:var(--sync)}
    <li><b>Campanhas</b><p>Conceito criativo, roteiro, peças para redes e mídia.</p></li>
    <li><b>Gestão de redes sociais</b><p>Calendário, produção de conteúdo, atendimento e relatório mensal.</p></li></ul></div>
   <div class="rv"><h3>Sistemas e operação</h3><ul>
-   <li><b>Piatã ERP</b><p>Comercial, projetos, financeiro, chat e automações. <a href="/erp">Ver o produto</a>.</p></li>
+   <li><b>Sistemas sob medida</b><p>ERP, gestão de estoque, finanças e apps feitos para a operação de cada cliente.</p></li>
    <li><b>Cobrança via WhatsApp</b><p>Lembretes, boletos e confirmações enviados sozinhos.</p></li>
    <li><b>Automações</b><p>Fluxos que eliminam retrabalho entre planilha, e-mail e sistema.</p></li>
    <li><b>Painéis e integrações</b><p>Indicadores em tempo real e conexão com as ferramentas que você já usa.</p></li></ul></div>
@@ -400,7 +380,6 @@ footer nav a:hover{color:var(--sync)}
  <div class="rv">
   <details><summary>Preciso contratar todas as frentes?</summary><p>Não. Dá para começar só pela estratégia, só pelas redes ou só pelo sistema. A vantagem de ter tudo no mesmo estúdio é que uma decisão não desfaz a outra.</p></details>
   <details><summary>Vocês trabalham com qualquer porte de empresa?</summary><p>Trabalhamos melhor com negócios que já vendem e sentem a operação apertar: muita planilha, cobrança manual, marca que não acompanha o que a empresa virou.</p></details>
-  <details><summary>O Piatã ERP é pronto ou feito do zero?</summary><p>É um produto pronto, que já roda no nosso estúdio. Para cada cliente adaptamos módulos, telas e integrações ao fluxo da operação.</p></details>
   <details><summary>Como começa?</summary><p>Uma conversa por e-mail. Se fizer sentido, propomos um diagnóstico com escopo e prazo definidos.</p></details>
  </div>
 </section>
@@ -423,7 +402,7 @@ footer nav a:hover{color:var(--sync)}
  <div class="f-top">
   <div><svg class="f-logo" viewBox="-1 -876 3026 1156" role="img" aria-label="Estúdio Piatã"><path fill="#0A0B1E" d="M108 240V-463H39V-600H181V-505H223Q253 -557 306.0 -584.5Q359 -612 433 -612Q524 -612 587.5 -573.5Q651 -535 684.5 -465.0Q718 -395 718 -300Q718 -205 685.5 -134.5Q653 -64 591.5 -26.0Q530 12 444 12Q376 12 325.5 -14.5Q275 -41 248 -90H244V240ZM409 -105Q493 -105 537.5 -157.0Q582 -209 582 -300Q582 -391 537.5 -443.0Q493 -495 409 -495Q334 -495 289.0 -452.0Q244 -409 244 -336V-264Q244 -191 289.0 -148.0Q334 -105 409 -105ZM872 0V-600H1008V0ZM1380 11Q1277 11 1217.5 -40.0Q1158 -91 1158 -174Q1158 -261 1218.0 -309.0Q1278 -357 1390 -357H1580V-382Q1580 -502 1444 -502Q1329 -502 1306 -419H1170Q1187 -512 1258.5 -562.0Q1330 -612 1445 -612Q1574 -612 1642.0 -552.5Q1710 -493 1710 -380V-137H1775V0H1634V-95H1592Q1561 -45 1508.0 -17.0Q1455 11 1380 11ZM1400 -95Q1451 -95 1492.0 -115.0Q1533 -135 1556.5 -168.5Q1580 -202 1580 -243V-262H1397Q1287 -262 1287 -180Q1287 -140 1317.0 -117.5Q1347 -95 1400 -95ZM2090 0Q2035 0 2004.5 -28.0Q1974 -56 1974 -113V-494H1866V-600H1975V-780H2109V-600H2258V-494H2110V-107H2273V0ZM2590 11Q2487 11 2427.5 -40.0Q2368 -91 2368 -174Q2368 -261 2428.0 -309.0Q2488 -357 2600 -357H2790V-382Q2790 -502 2654 -502Q2539 -502 2516 -419H2380Q2397 -512 2468.5 -562.0Q2540 -612 2655 -612Q2784 -612 2852.0 -552.5Q2920 -493 2920 -380V-137H2985V0H2844V-95H2802Q2771 -45 2718.0 -17.0Q2665 11 2590 11ZM2610 -95Q2661 -95 2702.0 -115.0Q2743 -135 2766.5 -168.5Q2790 -202 2790 -243V-262H2607Q2497 -262 2497 -180Q2497 -140 2527.0 -117.5Q2557 -95 2610 -95ZM872 -700V-836H1008V-700Z"/><path fill="#3355FF" d="M2428 -700V-836H2925V-700Z"/></svg><small>© 2026 Estúdio Piatã · Marketing estratégico e sistemas</small></div>
   <nav aria-label="Estúdio"><h3>Estúdio</h3><a href="#frentes">O que fazemos</a><a href="#proc">Como trabalhamos</a><a href="#entregas">Entregas</a><a href="#contato">Contato</a></nav>
-  <nav aria-label="Produtos"><h3>Produtos</h3><a href="/erp">Piatã ERP</a><a href="mailto:contato@estudiopiata.com.br">E-mail</a></nav>
+  <nav aria-label="Contato"><h3>Contato</h3><a href="mailto:contato@estudiopiata.com.br">E-mail</a></nav>
  </div>
  <svg class="f-word" viewBox="-1 -876 3026 1156" aria-hidden="true"><path fill="currentColor" d="M108 240V-463H39V-600H181V-505H223Q253 -557 306.0 -584.5Q359 -612 433 -612Q524 -612 587.5 -573.5Q651 -535 684.5 -465.0Q718 -395 718 -300Q718 -205 685.5 -134.5Q653 -64 591.5 -26.0Q530 12 444 12Q376 12 325.5 -14.5Q275 -41 248 -90H244V240ZM409 -105Q493 -105 537.5 -157.0Q582 -209 582 -300Q582 -391 537.5 -443.0Q493 -495 409 -495Q334 -495 289.0 -452.0Q244 -409 244 -336V-264Q244 -191 289.0 -148.0Q334 -105 409 -105ZM872 0V-600H1008V0ZM1380 11Q1277 11 1217.5 -40.0Q1158 -91 1158 -174Q1158 -261 1218.0 -309.0Q1278 -357 1390 -357H1580V-382Q1580 -502 1444 -502Q1329 -502 1306 -419H1170Q1187 -512 1258.5 -562.0Q1330 -612 1445 -612Q1574 -612 1642.0 -552.5Q1710 -493 1710 -380V-137H1775V0H1634V-95H1592Q1561 -45 1508.0 -17.0Q1455 11 1380 11ZM1400 -95Q1451 -95 1492.0 -115.0Q1533 -135 1556.5 -168.5Q1580 -202 1580 -243V-262H1397Q1287 -262 1287 -180Q1287 -140 1317.0 -117.5Q1347 -95 1400 -95ZM2090 0Q2035 0 2004.5 -28.0Q1974 -56 1974 -113V-494H1866V-600H1975V-780H2109V-600H2258V-494H2110V-107H2273V0ZM2590 11Q2487 11 2427.5 -40.0Q2368 -91 2368 -174Q2368 -261 2428.0 -309.0Q2488 -357 2600 -357H2790V-382Q2790 -502 2654 -502Q2539 -502 2516 -419H2380Q2397 -512 2468.5 -562.0Q2540 -612 2655 -612Q2784 -612 2852.0 -552.5Q2920 -493 2920 -380V-137H2985V0H2844V-95H2802Q2771 -45 2718.0 -17.0Q2665 11 2590 11ZM2610 -95Q2661 -95 2702.0 -115.0Q2743 -135 2766.5 -168.5Q2790 -202 2790 -243V-262H2607Q2497 -262 2497 -180Q2497 -140 2527.0 -117.5Q2557 -95 2610 -95ZM872 -700V-836H1008V-700Z"/><path fill="currentColor" d="M2428 -700V-836H2925V-700Z"/></svg>
 </footer>
@@ -524,7 +503,7 @@ function frame(t){ptr.x+= (ptr.tx-ptr.x)*.08;ptr.y+=(ptr.ty-ptr.y)*.08;
   // scanner
   const pp=prog($('#proc'));document.documentElement.style.setProperty('--scan',(clamp((pp-.05)/.85)*104).toFixed(2)+'%');
   // erp assemble
-  const ep=clamp((H-$('#stage').getBoundingClientRect().top)/(H*.85));
+  const st=$('#stage');const ep=st?clamp((H-st.getBoundingClientRect().top)/(H*.85)):0;
   strips.forEach(s=>{s.style.setProperty('--k',ease(clamp(ep*1.6-+s.dataset.d*.6)).toFixed(3))});
   // cursor
   if(cur){cx+=(mx-cx)*.22;cy+=(my-cy)*.22;cur.style.transform=`translate(${cx-15}px,${cy-4}px)`}
