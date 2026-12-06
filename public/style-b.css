@@ -280,11 +280,11 @@ html.vb .menu button.danger, html.vb .menu button.danger .ic { color: var(--peri
 @media (max-width: 760px) {
   html.vb .login-arte { display: none !important }
   html.vb .login form { box-shadow: none !important; border-radius: 0 !important; background: none !important }
-  html.vb .quadro { margin-inline: -18px }
+  html.vb .quadro { margin-inline: -18px; max-width: none }
   html.vb .quadro-rolagem { padding-inline: 18px; scroll-padding-inline: 18px }
   /* Barra inferior: ícone com pílula suave atrás no ativo */
   html.vb #nav a .ic, html.vb #mais .ic { width: 24px; height: 24px }
-  html.vb #nav > .til-ind { display: block; top: 4px; width: 60px; height: 34px; border-radius: 17px; background: var(--rebaixo); z-index: 0 }
+  html.vb #nav > .til-ind { display: block; top: 1px; width: 58px; height: 34px; border-radius: 17px; background: var(--rebaixo); z-index: 0 }
   html.vb #nav a, html.vb #mais { position: relative; z-index: 1 }
 }
 
@@ -361,3 +361,6 @@ html.vb #nav .cont.muda, html.vb .col-n.muda { display: inline-grid }
   html.vb *, html.vb *::before, html.vb *::after { animation: none !important; transition: none !important }
   html.vb :is(button, .btn, .atalho):active { transform: none }
 }
+/* Destaque do caixa: sem campo pastel chapado, a cor fica só no número */
+html.vb .hoje-fin .fig-l:first-child { background: transparent !important }
+html.vb .hoje-fin .fig-l:first-child:hover { background: var(--rebaixo) !important }
