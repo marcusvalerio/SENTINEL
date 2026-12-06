@@ -1233,3 +1233,7 @@ dialog .acts-col .btn, dialog .acts-col button { flex: 1 }
   .filtros-ativ label { min-width: calc(50% - var(--e-3)) }
   .filtros-ativ .seg { width: 100% } .filtros-ativ .seg button { flex: 1 }
 }
+
+/* Sem barras de listras (pedido do dono): os campos ficam lisos até a banca propor o substituto. */
+.palco::before, .quadro-topo + .cab::before, .vazio-l::before, .login-arte::before { display: none !important }
+.vazio-l { padding-top: var(--e-6) !important }
