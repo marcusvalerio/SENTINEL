@@ -364,3 +364,30 @@ html.vb #nav .cont.muda, html.vb .col-n.muda { display: inline-grid }
 /* Destaque do caixa: sem campo pastel chapado, a cor fica só no número */
 html.vb .hoje-fin .fig-l:first-child { background: transparent !important }
 html.vb .hoje-fin .fig-l:first-child:hover { background: var(--rebaixo) !important }
+
+/* =====================================================================
+   Ícones "Bolha" (v3): traço 2, contorno ↔ preenchido no ativo, micro-animação ao tocar.
+   ===================================================================== */
+html.vb .ic { stroke-width: 2 }
+html.vb #nav a.on .ic, html.vb #nav a.area.on .ic { stroke-width: 2 }
+.ic-nav { overflow: visible; --ic-corte: var(--fundo) }
+.ic-nav .ic-a .s { fill: currentColor; stroke: currentColor; stroke-width: 2 }
+.ic-nav .ic-a .k { stroke: var(--ic-corte) }
+html.vb #nav a.on { --ic-corte: var(--superficie) }
+@media (max-width: 760px) { html.vb #nav a.on, html.vb #mais.on { --ic-corte: var(--rebaixo) } }
+.ic-nav .b, .ic-nav rect { transform-box: fill-box }
+@media (prefers-reduced-motion: no-preference) {
+  .ic-nav.toca { animation: ic-toque 360ms var(--mov-curva, ease-out) }
+  .ic-nav.toca[data-n="inicio"] { animation-name: ic-pula; transform-origin: 50% 100% }
+  .ic-nav.toca[data-n="chat"] { animation-name: ic-balanca; transform-origin: 25% 90% }
+  .ic-nav.toca[data-n="projetos"] .b, .ic-nav.toca[data-n="financeiro"] .b { transform-origin: 50% 100%; animation: ic-barra 380ms var(--mov-curva, ease-out) both }
+  .ic-nav.toca .b:nth-of-type(2) { animation-delay: 40ms } .ic-nav.toca .b:nth-of-type(3) { animation-delay: 80ms }
+  .ic-nav.toca[data-n="grade"] rect { transform-origin: 50% 50%; animation: ic-quad 340ms var(--mov-curva, ease-out) both }
+  .ic-nav.toca[data-n="grade"] rect:nth-of-type(2), .ic-nav.toca[data-n="grade"] rect:nth-of-type(3) { animation-delay: 40ms }
+  .ic-nav.toca[data-n="grade"] rect:nth-of-type(4) { animation-delay: 80ms }
+}
+@keyframes ic-toque { 40% { transform: scale(.86) } 75% { transform: scale(1.06) } }
+@keyframes ic-pula { 30% { transform: scale(1.08, .86) } 60% { transform: translateY(-4px) scale(.96, 1.06) } 85% { transform: translateY(0) scale(1.03, .97) } }
+@keyframes ic-balanca { 25% { transform: rotate(-12deg) } 55% { transform: rotate(8deg) } 80% { transform: rotate(-3deg) } }
+@keyframes ic-barra { 0% { transform: scaleY(.2) } 65% { transform: scaleY(1.15) } }
+@keyframes ic-quad { 40% { transform: scale(.7) } 75% { transform: scale(1.1) } }

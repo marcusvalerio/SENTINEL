@@ -121,9 +121,22 @@ const IC_ATIVO = {
   config: '<path d="M4 7.5h7M19 7.5h1M4 16.5h1M13 16.5h7"/><circle class="s" cx="15" cy="7.5" r="3.25"/><circle class="s" cx="9" cy="16.5" r="3.25"/>',
   mais: '<circle class="s" cx="5.5" cy="12" r="2"/><circle class="s" cx="12" cy="12" r="2"/><circle class="s" cx="18.5" cy="12" r="2"/>',
 };
+// Ícones de navegação "Bolha" (v3): traço 2, cantos bem redondos, par contorno/preenchido.
+// B = forma-base (vira sólida no ativo, classe s), K = detalhes (no ativo viram "cortes" na cor --ic-corte).
+const NAV_IC = {
+  inicio: ['<path C d="M4 10.6c0-.6.3-1.2.8-1.6l5.9-4.6a2 2 0 0 1 2.6 0l5.9 4.6c.5.4.8 1 .8 1.6v6.9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>', '<path class="k" d="M10 16.25h4"/>'],
+  projetos: ['<rect C x="3.5" y="3.5" width="17" height="17" rx="5.5"/>', '<path class="k b" d="M9 8v8"/><path class="k b" d="M15 8v4.5"/>'],
+  financeiro: ['<rect C x="3.5" y="3.5" width="17" height="17" rx="5.5"/>', '<path class="k b" d="M8 16v-2.5"/><path class="k b" d="M12 16V8"/><path class="k b" d="M16 16v-5"/>'],
+  chat: ['<path C d="M12 3.75c4.6 0 8.25 3.2 8.25 7.25S16.6 18.25 12 18.25c-1 0-2-.15-2.9-.45l-3.6 1.85a.6.6 0 0 1-.85-.68l.75-3A6.9 6.9 0 0 1 3.75 11c0-4.05 3.65-7.25 8.25-7.25z"/>', '<path class="k" d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>'],
+  grade: ['<rect C x="3.5" y="3.5" width="7" height="7" rx="2.75"/><rect C x="13.5" y="3.5" width="7" height="7" rx="2.75"/><rect C x="3.5" y="13.5" width="7" height="7" rx="2.75"/><rect C x="13.5" y="13.5" width="7" height="7" rx="3.5"/>', ''],
+  comercial: ['<path C d="M5.2 4.5h13.6a1.5 1.5 0 0 1 1.15 2.46L14.5 13.5v4.9a1.5 1.5 0 0 1-.83 1.34l-2 1A1.5 1.5 0 0 1 9.5 19.4v-5.9L4.05 6.96A1.5 1.5 0 0 1 5.2 4.5z"/>', ''],
+  config: ['<circle C cx="15" cy="7.5" r="2.75"/><circle C cx="9" cy="16.5" r="2.75"/>', '<path d="M4 7.5h7.25M19.75 7.5H20M4 16.5h1.25M12.75 16.5H20"/>'],
+};
+for (const [n, [b, k]] of Object.entries(NAV_IC)) { IC[n] = b.replaceAll(' C ', ' ') + k; IC_ATIVO[n] = b.replaceAll(' C ', ' class="s" ') + k; }
 const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 /** Ícone de navegação: contorno e versão ativa sobrepostos (o CSS troca com um esmaecer curto). */
-const icNav = (n) => (IC_ATIVO[n] ? `<svg class="ic ic-nav" viewBox="0 0 24 24" aria-hidden="true"><g class="ic-o">${IC[n]}</g><g class="ic-a">${IC_ATIVO[n]}</g></svg>` : ic(n));
+let TOQUE = { n: '', t: 0 };
+const icNav = (n) => (IC_ATIVO[n] ? `<svg class="ic ic-nav ${TOQUE.n === n && Date.now() - TOQUE.t < 350 ? 'toca' : ''}" data-n="${n}" viewBox="0 0 24 24" aria-hidden="true"><g class="ic-o">${IC[n]}</g><g class="ic-a">${IC_ATIVO[n]}</g></svg>` : ic(n));
 
 /** Status: forma + texto (nunca só cor). */
 const ROTULO = {
@@ -342,7 +355,7 @@ function montarNav() {
     const subs = telasVisiveis(a);
     const sub = a.id === atual && subs.length > 1 ? `<div class="subs">${subs.map(([t, nome]) => `<a href="#${t}" class="${t === v || (t === 'projetos' && (v === 'quadro' || v === 'marca')) ? 'on' : ''}" ${t === v ? 'aria-current="page"' : ''}>${esc(nome)}${t === 'hoje' ? contador(CONT.hoje, 'cobranças') : ''}</a>`).join('')}</div>` : '';
     return `<a href="#${subs[0][0]}" data-area="${a.id}" class="area ${a.id === atual ? 'on' : ''} ${areasBarra().includes(a) ? '' : 'extra'}" ${a.id === atual ? 'aria-current="true"' : ''}>${icNav(a.ic)}<span>${esc(a.nome)}</span>${contArea(a)}</a>${sub}`;
-  }).join('') + `<button id="mais" type="button" aria-expanded="false" aria-controls="folha-mais" onclick="alternarMais()">${icNav('mais')}<span>Mais</span></button>`;
+  }).join('') + `<button id="mais" type="button" class="${atual && !areasBarra().some((a) => a.id === atual) ? 'on' : ''}" aria-expanded="false" aria-controls="folha-mais" onclick="alternarMais()">${icNav('grade')}<span>Mais</span></button>`;
   numerosMudaram($('#nav'), 'a.area .cont', (el) => 'nav-' + el.parentElement.dataset.area);
   requestAnimationFrame(tilTudo);
   $('#eu-rodape').innerHTML = EU ? `<a href="#conta" class="eu">${avatar(EU)}<span><b>${esc(EU.nome)}</b><small>${esc({ admin: 'Admin', financeiro: 'Financeiro', membro: 'Membro' }[EU.papel])}</small></span></a>` : '';
@@ -403,7 +416,7 @@ const LARGAS = new Set(['quadro', 'funil']); const CHEIAS = new Set(['chat']);
 const TIL_POS = {};
 function tilIndicador(grupo, chave, eixo = 'x') {
   if (!grupo) return;
-  const on = grupo.querySelector(':scope > .on, :scope > a[aria-current]');
+  const on = [...grupo.querySelectorAll(':scope > .on, :scope > a[aria-current]')].find((e) => e.offsetWidth); // no celular, área "extra" ativa → o "Mais" visível
   let ind = grupo.querySelector(':scope > .til-ind');
   if (!on || !on.offsetWidth) { ind?.remove(); return; }
   if (eixo === 'x' && grupo.scrollWidth > grupo.clientWidth) grupo.scrollLeft = Math.max(0, on.offsetLeft - 24);
@@ -453,6 +466,13 @@ async function render(mesma = false) {
   } else $('#wa-badge').innerHTML = '';
 }
 window.onhashchange = () => render();
+/** Micro-animação do ícone ao tocar (CSS decide por data-n; respeita prefers-reduced-motion). */
+document.addEventListener('pointerdown', (e) => {
+  const svg = e.target.closest?.('#nav a, #mais')?.querySelector('.ic-nav'); if (!svg) return;
+  TOQUE = { n: svg.dataset.n, t: Date.now() };
+  svg.classList.remove('toca'); void svg.getBoundingClientRect(); svg.classList.add('toca');
+});
+document.addEventListener('animationend', (e) => { if (e.target.closest?.('.ic-nav.toca') && e.target.matches('.ic-nav')) e.target.classList.remove('toca'); }, true);
 /** Compatibilidade com a tela "Cobrar hoje" da carteira, que atualiza o contador direto. */
 Object.defineProperty(window, 'contHoje', { set(n) { CONT.hoje = n; montarNav(); } });
 
