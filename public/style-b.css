@@ -459,7 +459,8 @@ html.vb .acoes-cab { display: flex; flex-wrap: wrap; gap: var(--e-2) }
 
 /* Linhas de lista: a coluna de texto ganha o espaço, data e valor não encolhem */
 html.vb .linha-bt > span.num { display: inline; flex: none; white-space: nowrap }
-html.vb .linha-bt > span:first-child { flex: 1 1 auto }
+html.vb .linha-bt > span:first-child:not(.av):not(.cerq):not(.num):not(.cont):not(.tag) { flex: 1 1 auto }
+html.vb .linha-bt > :is(.av, .cerq) { flex: none }
 html.vb .linha-bt b { overflow-wrap: anywhere }
 html.vb .t-tit { flex: 1 1 auto }
 
@@ -521,3 +522,25 @@ html.vb body:has(#folha-mais:not([hidden])) #app > aside::before { opacity: 0 }
   html.vb #nav > a > span:not(.cont), html.vb #mais > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
   html.vb #app > aside { padding-inline: var(--e-2) }
 }
+/* DRE: total quebra em duas linhas no celular, margem não estoura */
+@media (max-width: 760px) {
+  html.vb .dre-l.total { flex-wrap: wrap; row-gap: var(--e-1) }
+  html.vb .dre-l.total small { flex-basis: 100%; text-align: right }
+}
+/* Variáveis da mensagem e caixas de marcar: alvo confortável */
+@media (pointer: coarse), (max-width: 1100px) {
+  html.vb .vars button { min-height: 36px }
+  html.vb .vars { gap: var(--e-2) }
+  html.vb label.chk { min-height: 44px; display: inline-flex; align-items: center; gap: var(--e-2) }
+  html.vb label.chk input { width: 20px; height: 20px }
+}
+/* Toast: largura pelo texto (não pela metade da tela) e um só ancoramento no celular */
+html.vb #toast { width: max-content; max-width: min(440px, calc(100vw - 2 * var(--e-4))); text-align: center; line-height: 1.4; padding: var(--e-3) var(--e-4) }
+@media (max-width: 760px) { html.vb #toast { top: auto; bottom: calc(88px + env(safe-area-inset-bottom)) } }
+/* Números do topo nunca quebram no meio */
+html.vb .hoje-fin .fig-l b { white-space: nowrap; overflow-wrap: normal }
+html.vb .hoje-fin .fig-l:first-child b { white-space: normal }
+@media (max-width: 760px) { html.vb .hoje-fin .fig-l:first-child b { font-size: clamp(26px, 9vw, 36px) !important } html.vb .hoje-fin .fig-l b { font-size: clamp(16px, 5vw, 20px) !important } }
+/* DRE: as linhas não encostam na borda da superfície */
+html.vb .dre { padding: var(--e-2) var(--e-5) var(--e-4) }
+@media (max-width: 760px) { html.vb .dre { padding-inline: var(--e-4) } html.vb #nav > a, html.vb #nav > #mais { padding-inline: 0 } }

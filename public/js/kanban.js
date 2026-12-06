@@ -64,9 +64,11 @@ function ativarKanban(raiz, { aoSoltar }) {
       if (!ativo) { if (Math.hypot(px - x0, py - y0) < 5) return; comecar(); }
       ev.preventDefault(); posicionar();
     };
+    let terminou = false;
     const fim = async (ev) => {
       alvoCaptura.removeEventListener('pointermove', mover); alvoCaptura.removeEventListener('pointerup', fim); alvoCaptura.removeEventListener('pointercancel', fim);
-      if (!ativo) return;
+      removeEventListener('pointerup', fim, true); removeEventListener('pointercancel', fim, true);
+      if (terminou || !ativo) return; terminou = true;
       cancelAnimationFrame(raf);
       raiz._acabouDeArrastar = true; setTimeout(() => { raiz._acabouDeArrastar = false; }, 50);
       const cancelado = ev.type === 'pointercancel';
@@ -89,6 +91,8 @@ function ativarKanban(raiz, { aoSoltar }) {
       atualizarContagens(raiz);
     };
     alvoCaptura.addEventListener('pointermove', mover); alvoCaptura.addEventListener('pointerup', fim); alvoCaptura.addEventListener('pointercancel', fim);
+    // rede de segurança: se a captura se perder, o soltar chega pela janela e nada fica "flutuando"
+    addEventListener('pointerup', fim, true); addEventListener('pointercancel', fim, true);
   }
 }
 function atualizarContagens(raiz) {
