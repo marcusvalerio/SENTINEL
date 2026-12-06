@@ -6,7 +6,7 @@
   "functions": {
     "api/**/*.js": {
       "maxDuration": 30,
-      "includeFiles": "{public,src}/**"
+      "includeFiles": "{public,src,brand}/**"
     }
   },
   "rewrites": [
