@@ -1,6 +1,6 @@
 /* =====================================================================
    Piatã — VERSÃO B ("Grafite").
-   Carregada só quando ?versao=b (localStorage piata_versao = 'b'), por cima
+   Sempre carregada (html.vb fixo no index.html), por cima
    de style.css. Tudo prefixado por html.vb para vencer a versão A.
    Princípios: papel e grafite, uma cor só (o azul do til) e só para o
    destaque da tela; superfícies sólidas, fios finos, nada de vidro,
@@ -219,7 +219,7 @@ html.vb .wa-badge > * { min-width: 0; overflow: hidden; text-overflow: ellipsis;
 html.vb .cartao.lead { grid-template-columns: 28px minmax(0, 1fr) 32px; gap: 0; padding-bottom: 0; align-items: start }
 @media (max-width: 760px) { html.vb .cartao.lead { grid-template-columns: 40px minmax(0, 1fr) 44px } }
 /* Quadros usam a largura toda do desktop */
-html.vb main:has(.quadro) { max-width: none; padding-right: 40px }
+@media (min-width: 761px) { html.vb main:has(.quadro) { max-width: none; padding-right: 40px } }
 /* Rodapé da lateral: status do WhatsApp não encosta no botão de tema */
 html.vb .rodape { flex-wrap: nowrap }
 html.vb .rodape-l { display: flex; align-items: center; flex: 1; min-width: 0 }
@@ -239,3 +239,125 @@ html.vb #nav .subs a { padding-left: 34px; color: var(--tinta-3) }
 html.vb #nav .subs a.on { background: transparent !important; color: var(--tinta); font-weight: 650 }
 /* WhatsApp no rodapé: só o ponto e o texto, sem cápsula */
 html.vb .wa-badge > * { background: none !important; padding: 0 !important; font-size: 13px }
+
+/* =====================================================================
+   Acertos finais de B
+   ===================================================================== */
+/* Ícones: traço mais encorpado, ativo preenchido */
+html.vb .ic { stroke-width: 1.9 }
+html.vb #nav a.on .ic, html.vb #nav a.area.on .ic { stroke-width: 1.9 }
+
+/* Nada estoura a largura da tela: só o quadro rola na horizontal */
+html.vb #app, html.vb body { overflow-x: clip }
+html.vb main { min-width: 0 }
+html.vb .quadro { margin-inline: 0; padding-inline: 0; max-width: 100% }
+html.vb .quadro-rolagem { max-width: 100% }
+
+/* Listas do Início: mesmo fio e mesmo canto (nenhum) de todas as listas */
+html.vb .tarefa, html.vb .linha-bt { border: 0; border-bottom: 1px solid var(--linha); border-radius: 0; background: none; box-shadow: none }
+html.vb .tarefas > li:last-child .tarefa, html.vb .lista-simples > li:last-child .linha-bt { border-bottom: 0 }
+html.vb .tarefa:hover, html.vb .linha-bt:hover { background: none; color: var(--tinta) }
+html.vb .tarefa:hover b, html.vb .linha-bt:hover b { text-decoration: underline; text-decoration-color: var(--linha-forte); text-underline-offset: 3px }
+html.vb .linha-bt .cont { background: var(--acento-ui); color: #fff }
+
+/* Rodapé da lateral: o status do WhatsApp ganha a linha inteira */
+html.vb .rodape-l { flex-wrap: wrap; row-gap: 2px }
+html.vb .rodape-l .wa-badge { flex: 1 1 100%; order: -1; min-height: 32px; padding: 0 6px; color: var(--tinta-2) }
+html.vb .rodape-l .wa-badge:empty { display: none }
+html.vb .rodape-l .tema, html.vb .rodape-l .tema-sair { margin-left: 0 }
+html.vb .wa-badge .tag { overflow: visible }
+
+/* Diálogos: sólidos, cabeçalho e rodapé sem faixa */
+html.vb dialog { border: 0; padding: 0 }
+html.vb dialog .acts { border-top: 0; padding-top: 0; justify-content: flex-end }
+html.vb .dlg-msg { background: var(--rebaixo); border: 0 }
+html.vb .menu { border: 0; padding: 6px; border-radius: 14px }
+html.vb .menu button { border-radius: 8px; min-height: 38px; gap: 10px; color: var(--tinta) }
+html.vb .menu button .ic { color: var(--tinta-3) }
+html.vb .menu button.danger, html.vb .menu button.danger .ic { color: var(--perigo) }
+
+/* Login: sem bloco decorativo no celular */
+@media (max-width: 760px) {
+  html.vb .login-arte { display: none !important }
+  html.vb .login form { box-shadow: none !important; border-radius: 0 !important; background: none !important }
+  html.vb .quadro { margin-inline: -18px }
+  html.vb .quadro-rolagem { padding-inline: 18px; scroll-padding-inline: 18px }
+  /* Barra inferior: ícone com pílula suave atrás no ativo */
+  html.vb #nav a .ic, html.vb #mais .ic { width: 24px; height: 24px }
+  html.vb #nav > .til-ind { display: block; top: 4px; width: 60px; height: 34px; border-radius: 17px; background: var(--rebaixo); z-index: 0 }
+  html.vb #nav a, html.vb #mais { position: relative; z-index: 1 }
+}
+
+/* =====================================================================
+   Motion "Grafite": uma curva, três tempos, só transform/opacity.
+   ===================================================================== */
+html.vb {
+  --mov-curva: cubic-bezier(.2, .8, .2, 1);
+  --d-rapida: 150ms; --d-base: 220ms; --d-lenta: 320ms;
+  --ease-saida: var(--mov-curva); --ease-padrao: var(--mov-curva); --ease-entrada: cubic-bezier(.4, 0, 1, 1);
+  --til-curva: var(--mov-curva); --til-tempo: 280ms;
+}
+/* Troca de tela: esmaece e sobe 6px, cascata curta (máx. 6 passos de 30ms) */
+html.vb .entra > * { animation: vb-entra var(--d-lenta) var(--mov-curva) both; animation-delay: calc(min(var(--i, 0), 6) * 30ms) }
+@keyframes vb-entra { from { opacity: 0; transform: translateY(6px) } }
+/* Cartões e linhas de lista entram em cascata dentro da tela */
+html.vb .entra :is(.lista-simples, .tarefas, .projs, .lista) > :nth-child(-n+8) { animation: vb-entra var(--d-lenta) var(--mov-curva) both }
+html.vb .entra :is(.lista-simples, .tarefas, .projs, .lista) > :nth-child(2) { animation-delay: 40ms }
+html.vb .entra :is(.lista-simples, .tarefas, .projs, .lista) > :nth-child(3) { animation-delay: 70ms }
+html.vb .entra :is(.lista-simples, .tarefas, .projs, .lista) > :nth-child(4) { animation-delay: 100ms }
+html.vb .entra :is(.lista-simples, .tarefas, .projs, .lista) > :nth-child(n+5) { animation-delay: 130ms }
+/* Carregando: estático, sem pulsar */
+html.vb .esqueleto i { animation: none; opacity: .7 }
+
+/* Pressão */
+html.vb :is(button, .btn, .atalho, .fig-l, .linha-bt, .tarefa, #nav a) { transition: transform var(--d-rapida) var(--mov-curva), background-color var(--d-rapida) var(--mov-curva), color var(--d-rapida) var(--mov-curva), box-shadow var(--d-rapida) var(--mov-curva) }
+html.vb :is(button, .btn, .atalho):active:not(:disabled) { transform: scale(.97) }
+html.vb :is(.fig-l, .linha-bt, .tarefa):active { transform: scale(.99) }
+@media (max-width: 760px) { html.vb #nav a:active .ic, html.vb #mais:active .ic { transform: scale(.9) } html.vb #nav .ic { transition: transform var(--d-rapida) var(--mov-curva) } }
+
+/* Navegação: o indicador (a pílula do item ativo) desliza */
+@media (min-width: 761px) {
+  html.vb #nav > .til-ind { display: block; left: 0; right: 0; width: auto; height: 38px; margin-top: 0; border-radius: 10px; background: var(--superficie);
+    box-shadow: 0 0 0 1px var(--linha), 0 1px 2px rgb(0 0 0 / .04); z-index: 0 }
+  html.vb #nav a, html.vb #mais { position: relative; z-index: 1 }
+  html.vb #nav a.on, html.vb #nav a.area.on { background: transparent; box-shadow: none }
+  html.vb #nav:not(:has(.til-ind)) a.area.on { background: var(--superficie); box-shadow: 0 0 0 1px var(--linha) }
+}
+
+/* Diálogos e menus */
+html.vb dialog[open] { animation: vb-dlg-in var(--d-base) var(--mov-curva) }
+html.vb dialog.fechando { animation: vb-dlg-out var(--d-rapida) var(--ease-entrada) forwards }
+@keyframes vb-dlg-in { from { opacity: 0; transform: translateY(10px) scale(.98) } }
+@keyframes vb-dlg-out { to { opacity: 0; transform: translateY(6px) scale(.98) } }
+@media (max-width: 760px) {
+  @keyframes vb-dlg-in { from { opacity: 0; transform: translateY(32px) } }
+  @keyframes vb-dlg-out { to { opacity: 0; transform: translateY(24px) } }
+}
+html.vb .menu { animation: vb-menu-in var(--d-rapida) var(--mov-curva) }
+@keyframes vb-menu-in { from { opacity: 0; transform: scale(.96) translateY(-4px) } }
+
+/* Toast */
+html.vb #toast { transform: translate(-50%, 12px) scale(.98); transition: opacity var(--d-base) var(--mov-curva), transform var(--d-base) var(--mov-curva) }
+html.vb #toast.on { transform: translate(-50%, 0) scale(1) }
+@media (max-width: 760px) { html.vb #toast { bottom: calc(84px + env(safe-area-inset-bottom)) } }
+
+/* Arrastar cartão: levanta, inclina pouco, pousa */
+html.vb .cartao.fantasma { box-shadow: 0 0 0 1px var(--linha-forte), 0 18px 40px -12px rgb(18 18 20 / .35) }
+html.vb .cartao.origem { opacity: .3; box-shadow: 0 0 0 1px var(--linha-forte) }
+html.vb .col.alvo { box-shadow: inset 0 0 0 1.5px var(--acento-ui) }
+
+/* Check de tarefa */
+html.vb label.chk input { accent-color: var(--acento-ui) }
+html.vb label.chk input:checked { animation: vb-check var(--d-base) var(--mov-curva) }
+@keyframes vb-check { 0% { transform: scale(.8) } 60% { transform: scale(1.08) } }
+html.vb .chk-lista label { transition: color var(--d-base) var(--mov-curva) }
+
+/* Número que muda */
+html.vb .muda { display: inline-block; animation: vb-num var(--d-base) var(--mov-curva) }
+html.vb #nav .cont.muda, html.vb .col-n.muda { display: inline-grid }
+@keyframes vb-num { from { opacity: 0; transform: translateY(4px) } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.vb *, html.vb *::before, html.vb *::after { animation: none !important; transition: none !important }
+  html.vb :is(button, .btn, .atalho):active { transform: none }
+}

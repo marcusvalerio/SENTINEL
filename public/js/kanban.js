@@ -50,7 +50,13 @@ function ativarKanban(raiz, { aoSoltar }) {
       const irmaos = [...lista.querySelectorAll('.cartao:not(.origem)')];
       const antes = irmaos.find((c) => { const r = c.getBoundingClientRect(); return py < r.top + r.height / 2; }) || null;
       if (card.parentElement === lista && (antes ? card.nextElementSibling === antes : !card.nextElementSibling || card.nextElementSibling === lista.querySelector('.add-cartao'))) return;
+      // FLIP: os vizinhos deslizam até o lugar novo em vez de pular
+      const vizinhos = semMovimento() ? [] : [...raiz.querySelectorAll('.cartao:not(.origem)')];
+      const r0 = new Map(vizinhos.map((c) => [c, c.getBoundingClientRect().top]));
       lista.insertBefore(card, antes || lista.querySelector('.add-cartao'));
+      vizinhos.forEach((c) => { const dy = r0.get(c) - c.getBoundingClientRect().top; if (!dy) return;
+        c.style.transition = 'none'; c.style.transform = `translateY(${dy}px)`; void c.offsetWidth;
+        c.style.transition = 'transform 200ms var(--mov-curva, ease-out)'; c.style.transform = ''; });
       $$('.col', raiz).forEach((c) => c.classList.toggle('alvo', c.contains(card)));
     }
     const mover = (ev) => {
@@ -86,7 +92,7 @@ function ativarKanban(raiz, { aoSoltar }) {
   }
 }
 function atualizarContagens(raiz) {
-  $$('.col', raiz).forEach((c) => { const n = c.querySelectorAll('.cartao').length; const el = c.querySelector('.col-n'); if (el) el.textContent = n; });
+  $$('.col', raiz).forEach((c) => { const n = c.querySelectorAll('.cartao').length; const el = c.querySelector('.col-n'); if (el && el.textContent !== String(n)) { el.textContent = n; pulsoNum(el); } });
 }
 /** Move um cartão no DOM sem arrastar (usado por "Mover para…"), com pouso animado. */
 function moverNoDom(raiz, id, col) {

@@ -11,7 +11,10 @@ body { margin: 0; font: 400 var(--t-md)/1.5 var(--f-ui); background: var(--fundo
 a { color: inherit; text-decoration-color: var(--linha-forte); text-underline-offset: 3px }
 a:hover { text-decoration-color: currentColor }
 :focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: var(--r-sm) }
-.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round }
+.ic .s { fill: currentColor; stroke: none }
+.ic-nav g { transition: opacity var(--d-base) var(--ease-padrao) } .ic-nav .ic-a { opacity: 0 } .on > .ic-nav .ic-a, #mais.on .ic-nav .ic-a { opacity: 1 } .on > .ic-nav .ic-o, #mais.on .ic-nav .ic-o { opacity: 0 }
+.ic-nav .ic-a .s { stroke: currentColor; stroke-width: .5 }
 .num, td.n, .fig { font-variant-numeric: lining-nums }
 /* Algarismos tabulares só onde há coluna para alinhar (os sinais . , da fonte ficam largos no tnum) */
 td.n, th.n { font-feature-settings: "tnum" 0 }

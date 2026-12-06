@@ -20,6 +20,11 @@ const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matche
   const ajusta = () => c.classList.toggle('pausa', document.hidden || mq.matches);
   document.addEventListener('visibilitychange', ajusta); mq.addEventListener?.('change', ajusta); ajusta();
 })();
+/** Número que muda: o valor novo sobe 4px e aparece (só transform/opacity). */
+function pulsoNum(el) { if (!el || semMovimento()) return; el.classList.remove('muda'); void el.offsetWidth; el.classList.add('muda'); }
+const NUM_ANT = {};
+/** Marca, entre uma pintura e outra, os números que mudaram (chave → texto). */
+function numerosMudaram(raiz, sel, chave) { $$(sel, raiz).forEach((el, i) => { const k = chave(el, i); const t = el.textContent; if (k in NUM_ANT && NUM_ANT[k] !== t) pulsoNum(el); NUM_ANT[k] = t; }); }
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 /** Variação em sobrescrito ao lado de um número grande: sinal + seta + texto (nunca só cor). */
@@ -47,66 +52,78 @@ function prazoRel(p) {
 }
 const classePrazo = (p, feito) => (!p || feito ? '' : p < hoje() ? 'atrasado' : p <= somarDias(hoje(), 2) ? 'perto' : '');
 
-// ---------------- Ícones (SVG próprios, traço 1.6, grade 24) ----------------
+// ---------------- Ícones (desenho próprio "Grafite": grade 24, área viva 3–21, traço 1.75, pontas e cantos redondos) ----------------
+// .s = detalhe sólido. IC_ATIVO = versão preenchida usada no item ativo da navegação.
 const IC = {
-  inicio: '<path d="M4 10.5 12 4l8 6.5V20H14.5v-5.5h-5V20H4z"/>',
-  comercial: '<path d="M3.5 5h17l-6.5 8v6l-4 1.5V13z"/>',
-  projetos: '<rect x="3.5" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="16.5" y="4" width="4" height="13" rx="1"/>',
-  financeiro: '<path d="M4 19.5h16M6 16V11M10.5 16V7M15 16v-6M19.5 16V5"/>',
-  chat: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v10a1.5 1.5 0 0 1-1.5 1.5H9l-5 4V5.5Z"/><path d="M8 9h8M8 12.5h5"/>',
-  config: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
-  painel: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  clientes: '<rect x="3.5" y="7" width="17" height="13" rx="1.5"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2M3.5 12.5h17"/>',
-  planos: '<path d="M4 6h16M4 12h16M4 18h10"/>',
-  assinaturas: '<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M14.5 3.5V7.5h4M9 12h6M9 15.5h4"/>',
-  faturas: '<rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3 10h18M7 14.5h4"/>',
-  mensagens: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v10a1.5 1.5 0 0 1-1.5 1.5H9l-5 4V5.5Z"/>',
-  whatsapp: '<path d="M4 20.5 5.3 16A8.5 8.5 0 1 1 8.4 19l-4.4 1.5Z"/><path d="M9 9.2c0 3 2.8 5.8 5.8 5.8l1.2-1.6-2-1-1 .8a4.3 4.3 0 0 1-2.2-2.2l.8-1-1-2L9 9.2Z"/>',
-  ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
-  hoje: '<path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5L21 3Z"/>',
-  mais: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  inicio: '<path d="M4 10.2 12 4l8 6.2V19a1.5 1.5 0 0 1-1.5 1.5h-3.5V15a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>',
+  comercial: '<path d="M4 5h16l-6 7.5V18l-4 2.5v-8z"/>',
+  projetos: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M9.5 4v16M15 4v16M6.5 8h0M12.2 8h0M17.8 8h0"/>',
+  financeiro: '<path d="M4 20h16"/><rect x="5" y="12" width="3.5" height="5" rx="1"/><rect x="10.25" y="8" width="3.5" height="9" rx="1"/><rect x="15.5" y="4.5" width="3.5" height="12.5" rx="1"/>',
+  chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.2a.5.5 0 0 1-.8-.4V17h0A1 1 0 0 1 4 16z"/>',
+  config: '<path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.5"/><circle cx="9" cy="16.5" r="2.5"/>',
+  painel: '<rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/>',
+  clientes: '<rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17M11 12.5v1.5h2v-1.5"/>',
+  planos: '<path d="M8.5 6.5h11.5M8.5 12h11.5M8.5 17.5h7"/><circle class="s" cx="4.75" cy="6.5" r="1.25"/><circle class="s" cx="4.75" cy="12" r="1.25"/><circle class="s" cx="4.75" cy="17.5" r="1.25"/>',
+  assinaturas: '<rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8 8.5h8M8 12h5M8 16.5c1-1.2 1.8-1.2 2.4 0s1.4 1.2 2.4 0"/>',
+  faturas: '<path d="M6 3.5h12a1 1 0 0 1 1 1v16l-2.3-1.5-2.4 1.5-2.3-1.5-2.3 1.5-2.4-1.5L5 20.5v-16a1 1 0 0 1 1-1z"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/>',
+  mensagens: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+  whatsapp: '<path d="M12 3.75a8.25 8.25 0 1 1-4.1 15.4L4 20.25l1.1-3.85A8.25 8.25 0 0 1 12 3.75z"/><path d="M9.2 8.5c0 3.4 2.9 6.3 6.3 6.3l.9-1.6-2-1-.9.8a4 4 0 0 1-2.5-2.5l.8-.9-1-2z"/>',
+  ajustes: '<path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.5"/><circle cx="9" cy="16.5" r="2.5"/>',
+  hoje: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle class="s" cx="12" cy="12" r="1.5"/>',
+  mais: '<circle class="s" cx="5.5" cy="12" r="1.6"/><circle class="s" cx="12" cy="12" r="1.6"/><circle class="s" cx="18.5" cy="12" r="1.6"/>',
   ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-  x: '<path d="M6 6l12 12M18 6 6 18"/>',
-  alerta: '<path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 10v4M12 17h.01"/>',
+  x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  alerta: '<path d="M10.3 4.9a2 2 0 0 1 3.4 0l7 12.1a2 2 0 0 1-1.7 3H5a2 2 0 0 1-1.7-3z"/><path d="M12 9.5v4"/><circle class="s" cx="12" cy="16.6" r="1.1"/>',
   mais_: '<path d="M12 5v14M5 12h14"/>',
-  busca: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
-  envio: '<path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5L21 3Z"/>',
-  olho: '<path d="M2.5 12C4.6 7.8 8 5.5 12 5.5s7.4 2.3 9.5 6.5c-2.1 4.2-5.5 6.5-9.5 6.5S4.6 16.2 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>',
-  voltar: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
-  seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-  vazio: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 13h5l1.5 2.5h4l1.5-2.5h5"/>',
-  importar: '<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4 16v3.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V16"/>',
-  pasta: '<path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.5l2 2.5H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z"/>',
-  baixar: '<path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/>',
-  lapis: '<path d="m14.5 5.5 4 4L8 20H4v-4L14.5 5.5Z"/>',
-  lixo: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
-  desligar: '<path d="M12 3v8"/><path d="M6.6 6.6a7.5 7.5 0 1 0 10.8 0"/>',
-  qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19h1.5M19 14h1.5"/>',
-  copiar: '<rect x="8" y="8" width="12.5" height="12.5" rx="2"/><path d="M16 8V5.5A2 2 0 0 0 14 3.5H5.5a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2H8"/>',
-  sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
-  lua: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
-  pausa: '<path d="M9 6v12M15 6v12"/>',
-  play: '<path d="M7 5v14l11-7z"/>',
-  sair: '<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 8l-4 4 4 4M6 12h10"/>',
-  moeda: '<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.9-1.4-1.4-2.5-1.4-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.9 2.5 2.1-1 2-2.5 2c-1.2 0-2.1-.5-2.6-1.4M12 6.5v1.3M12 16.2v1.3"/>',
-  alca: '<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',
-  calendario: '<rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-  lista: '<path d="m4 6.5 1.5 1.5L8.5 5M4 12.5 5.5 14l3-3M4 18.5 5.5 20l3-3M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5"/>',
-  balao: '<path d="M5 18.5 3.5 21l.5-4.3A7.5 7.5 0 1 1 7.6 19.6"/>',
-  pessoa: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',
-  pessoas: '<circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c.7-3.5 3.2-5.2 6.2-5.2s5.5 1.7 6.2 5.2M15.5 5.6a3.2 3.2 0 0 1 0 6M17.5 14.6c2 .6 3.3 2.2 3.8 4.9"/>',
-  cerquilha: '<path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/>',
-  cadeado: '<rect x="4.5" y="10.5" width="15" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
-  documento: '<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M14.5 3.5V7.5h4"/>',
-  setor: '<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/>',
-  fluxo: '<path d="M3.5 17.5 9 12l4 4 7.5-8.5"/><path d="M15.5 7.5h5v5"/>',
-  saida: '<path d="M12 4v16M6 14l6 6 6-6"/>',
-  escudo: '<path d="M12 3.5 19.5 6v5.5c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
-  aparelho: '<rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M10.5 18.5h3"/>',
-  atividade: '<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>',
-  fornecedor: '<path d="M3.5 9.5 5 4.5h14l1.5 5M3.5 9.5h17v1a3 3 0 0 1-5.7 1.3 3 3 0 0 1-5.6 0A3 3 0 0 1 3.5 10.5zM5 13v7.5h14V13"/>',
+  busca: '<circle cx="10.75" cy="10.75" r="6.25"/><path d="m15.5 15.5 4.5 4.5"/>',
+  envio: '<path d="M20.5 3.5 3.8 10.3a.6.6 0 0 0 0 1.1l6.4 2.4 2.4 6.4a.6.6 0 0 0 1.1 0z"/><path d="m10.2 13.8 4.3-4.3"/>',
+  olho: '<path d="M2.75 12C4.8 8 8.1 5.75 12 5.75S19.2 8 21.25 12C19.2 16 15.9 18.25 12 18.25S4.8 16 2.75 12z"/><circle cx="12" cy="12" r="3"/>',
+  voltar: '<path d="M19 12H5.5M11 6l-6 6 6 6"/>',
+  seta: '<path d="M5 12h13.5M13 6l6 6-6 6"/>',
+  vazio: '<path d="M3.5 13.5 6 5.8A2 2 0 0 1 7.9 4.5h8.2a2 2 0 0 1 1.9 1.3l2.5 7.7V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 13.5h4.5l1.5 2.5h5l1.5-2.5h4.5"/>',
+  importar: '<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M4 14v4a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-4"/>',
+  pasta: '<path d="M3.5 7A2.5 2.5 0 0 1 6 4.5h3.3a1.5 1.5 0 0 1 1.2.6l1.4 1.9H18A2.5 2.5 0 0 1 20.5 9.5V17a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17z"/>',
+  baixar: '<path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5"/><path d="M4 14v4a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-4"/>',
+  lapis: '<path d="M15.2 4.8a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="m13.5 6.5 3 3"/>',
+  lixo: '<path d="M4 6.5h16M9.5 6.5V4.5h5v2M6 6.5l.9 12.1a2 2 0 0 0 2 1.9h6.2a2 2 0 0 0 2-1.9L18 6.5M10 10.5v6M14 10.5v6"/>',
+  desligar: '<path d="M12 3.5v8"/><path d="M7 6.3a7.5 7.5 0 1 0 10 0"/>',
+  qr: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M14 14h2.5M20 14v2.5M14 17.5V20h3M20 20h0"/>',
+  copiar: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
+  sol: '<circle cx="12" cy="12" r="3.75"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/>',
+  lua: '<path d="M19.5 14.6A7.5 7.5 0 0 1 9.4 4.5a7.75 7.75 0 1 0 10.1 10.1z"/>',
+  pausa: '<rect x="6.5" y="5" width="3.5" height="14" rx="1.25"/><rect x="14" y="5" width="3.5" height="14" rx="1.25"/>',
+  play: '<path d="M7.5 5.9a1 1 0 0 1 1.5-.9l9.7 6.1a1 1 0 0 1 0 1.8L9 19a1 1 0 0 1-1.5-.9z"/>',
+  sair: '<path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10"/><path d="M15.5 8 19.5 12l-4 4M19.5 12H9.5"/>',
+  moeda: '<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.3a2.6 2.6 0 0 0-2.6-1.6c-1.5 0-2.6.8-2.6 2 0 2.8 5.3 1.6 5.3 4.4 0 1.2-1.1 2.1-2.7 2.1a2.8 2.8 0 0 1-2.7-1.6M12 6v1.7M12 16.2V18"/>',
+  alca: '<circle class="s" cx="9" cy="6" r="1.5"/><circle class="s" cx="15" cy="6" r="1.5"/><circle class="s" cx="9" cy="12" r="1.5"/><circle class="s" cx="15" cy="12" r="1.5"/><circle class="s" cx="9" cy="18" r="1.5"/><circle class="s" cx="15" cy="18" r="1.5"/>',
+  calendario: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v3.5M16 3v3.5"/><circle class="s" cx="8.5" cy="14.5" r="1.1"/>',
+  lista: '<path d="m4 7 1.6 1.6L8.5 5.6M4 15.5l1.6 1.6 2.9-3M11.5 7.2h8.5M11.5 15.7h8.5"/>',
+  balao: '<path d="M12 4c4.7 0 8.5 3.3 8.5 7.4s-3.8 7.4-8.5 7.4c-.9 0-1.8-.1-2.6-.4L5 20.3l.9-3.6A7 7 0 0 1 3.5 11.4C3.5 7.3 7.3 4 12 4z"/>',
+  pessoa: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.25a7.5 7.5 0 0 1 15 0"/>',
+  pessoas: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.75 19.5a6.25 6.25 0 0 1 12.5 0M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14a6.3 6.3 0 0 1 3.25 5.5"/>',
+  cerquilha: '<path d="M10 4 8 20M16 4l-2 16M4.5 9h15.5M4 15h15.5"/>',
+  cadeado: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle class="s" cx="12" cy="15.5" r="1.3"/>',
+  documento: '<path d="M13.5 3.5H7A2.5 2.5 0 0 0 4.5 6v12A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5V9.5z"/><path d="M13.5 3.5V8a1.5 1.5 0 0 0 1.5 1.5h4.5"/>',
+  setor: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="3.5"/>',
+  fluxo: '<path d="M3.5 17 9 11.5l3.5 3.5 8-8"/><path d="M15.5 7h5v5"/>',
+  saida: '<path d="M12 4v15M6.5 13.5 12 19l5.5-5.5"/>',
+  escudo: '<path d="M12 3.5 19 6v5.6c0 4.3-2.9 7.6-7 8.9-4.1-1.3-7-4.6-7-8.9V6z"/><path d="m9 12 2.1 2.1L15 10.2"/>',
+  aparelho: '<rect x="6.5" y="2.75" width="11" height="18.5" rx="2.5"/><path d="M10.5 18h3"/>',
+  atividade: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  fornecedor: '<path d="M4 9.5 5.3 5.2a1 1 0 0 1 1-.7h11.4a1 1 0 0 1 1 .7L20 9.5M4 9.5h16v.7a2.7 2.7 0 0 1-5.3.6 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 10.2zM5.5 13v5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-5"/>',
+};
+const IC_ATIVO = {
+  inicio: '<path class="s" d="M11.4 3.5a1 1 0 0 1 1.2 0l7.9 6.1a1.3 1.3 0 0 1 .5 1V19a2 2 0 0 1-2 2h-4V15.5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1V21h-4a2 2 0 0 1-2-2v-8.4a1.3 1.3 0 0 1 .5-1z"/>',
+  comercial: '<path class="s" d="M4.6 4.25h14.8a1 1 0 0 1 .8 1.6l-5.45 6.9V18a1 1 0 0 1-.47.85l-3.5 2.2A1 1 0 0 1 9.25 20.2v-7.45L3.8 5.85a1 1 0 0 1 .8-1.6z"/>',
+  projetos: '<path class="s" d="M6 3.25h2.75v17.5H6A3.25 3.25 0 0 1 2.75 17.5v-11A3.25 3.25 0 0 1 6 3.25zM10.25 3.25h3.5v17.5h-3.5zM15.25 3.25H18a3.25 3.25 0 0 1 3.25 3.25v11A3.25 3.25 0 0 1 18 20.75h-2.75z"/>',
+  financeiro: '<path d="M4 20h16"/><rect class="s" x="4.5" y="11.5" width="4.5" height="6" rx="1.25"/><rect class="s" x="9.75" y="7.5" width="4.5" height="10" rx="1.25"/><rect class="s" x="15" y="4" width="4.5" height="13.5" rx="1.25"/>',
+  chat: '<path class="s" d="M6.5 3.25h11a3.25 3.25 0 0 1 3.25 3.25v8a3.25 3.25 0 0 1-3.25 3.25h-7.25l-4 3.05A1.25 1.25 0 0 1 4.25 19.8v-2.4A2 2 0 0 1 3.25 15.6V6.5A3.25 3.25 0 0 1 6.5 3.25z"/>',
+  config: '<path d="M4 7.5h7M19 7.5h1M4 16.5h1M13 16.5h7"/><circle class="s" cx="15" cy="7.5" r="3.25"/><circle class="s" cx="9" cy="16.5" r="3.25"/>',
+  mais: '<circle class="s" cx="5.5" cy="12" r="2"/><circle class="s" cx="12" cy="12" r="2"/><circle class="s" cx="18.5" cy="12" r="2"/>',
 };
 const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
+/** Ícone de navegação: contorno e versão ativa sobrepostos (o CSS troca com um esmaecer curto). */
+const icNav = (n) => (IC_ATIVO[n] ? `<svg class="ic ic-nav" viewBox="0 0 24 24" aria-hidden="true"><g class="ic-o">${IC[n]}</g><g class="ic-a">${IC_ATIVO[n]}</g></svg>` : ic(n));
 
 /** Status: forma + texto (nunca só cor). */
 const ROTULO = {
@@ -324,8 +341,9 @@ function montarNav() {
   $('#nav').innerHTML = areasVisiveis().map((a) => {
     const subs = telasVisiveis(a);
     const sub = a.id === atual && subs.length > 1 ? `<div class="subs">${subs.map(([t, nome]) => `<a href="#${t}" class="${t === v || (t === 'projetos' && (v === 'quadro' || v === 'marca')) ? 'on' : ''}" ${t === v ? 'aria-current="page"' : ''}>${esc(nome)}${t === 'hoje' ? contador(CONT.hoje, 'cobranças') : ''}</a>`).join('')}</div>` : '';
-    return `<a href="#${subs[0][0]}" data-area="${a.id}" class="area ${a.id === atual ? 'on' : ''} ${areasBarra().includes(a) ? '' : 'extra'}" ${a.id === atual ? 'aria-current="true"' : ''}>${ic(a.ic)}<span>${esc(a.nome)}</span>${contArea(a)}</a>${sub}`;
-  }).join('') + `<button id="mais" type="button" aria-expanded="false" aria-controls="folha-mais" onclick="alternarMais()">${ic('mais')}<span>Mais</span></button>`;
+    return `<a href="#${subs[0][0]}" data-area="${a.id}" class="area ${a.id === atual ? 'on' : ''} ${areasBarra().includes(a) ? '' : 'extra'}" ${a.id === atual ? 'aria-current="true"' : ''}>${icNav(a.ic)}<span>${esc(a.nome)}</span>${contArea(a)}</a>${sub}`;
+  }).join('') + `<button id="mais" type="button" aria-expanded="false" aria-controls="folha-mais" onclick="alternarMais()">${icNav('mais')}<span>Mais</span></button>`;
+  numerosMudaram($('#nav'), 'a.area .cont', (el) => 'nav-' + el.parentElement.dataset.area);
   requestAnimationFrame(tilTudo);
   $('#eu-rodape').innerHTML = EU ? `<a href="#conta" class="eu">${avatar(EU)}<span><b>${esc(EU.nome)}</b><small>${esc({ admin: 'Admin', financeiro: 'Financeiro', membro: 'Membro' }[EU.papel])}</small></span></a>` : '';
 }
@@ -423,7 +441,7 @@ async function render(mesma = false) {
     const html = await views[v](...params); clearTimeout(t);
     if (seq !== renderSeq) return; // outra navegação começou
     m.innerHTML = (CHEIAS.has(v) ? '' : topoMobile() + subnavHtml(v)) + html; rotularTabelas(); aplicarMarca({}); pintarBotaoTema(); tilTudo();
-    views[v + 'Apos']?.(...params);
+    views[v + 'Apos']?.(...params); numerosMudaram(m, '.hoje-fin .fig-l b', (el, i) => 'fig-' + v + i);
     if (mesma !== true) { marcarEntrada(m); window.scrollTo(0, 0); } else window.scrollTo(0, y);
   } catch (e) {
     clearTimeout(t);
