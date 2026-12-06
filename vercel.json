@@ -15,8 +15,12 @@
       "destination": "/api/erp?p="
     },
     {
-      "source": "/app/:p*",
-      "destination": "/api/erp?p=:p*"
+      "source": "/app/",
+      "destination": "/api/erp?p="
+    },
+    {
+      "source": "/app/:p+",
+      "destination": "/api/erp?p=:p+"
     }
   ]
 }
