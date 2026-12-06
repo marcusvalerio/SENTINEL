@@ -403,7 +403,7 @@ function rotularTabelas() {
 const topoMobile = () => `<div class="topo"><a class="marca" href="#inicio"></a><button type="button" class="tema" onclick="alternarTema()" aria-label="Alternar tema claro/escuro"></button></div>`;
 function marcarEntrada(m) {
   if (semMovimento()) return;
-  [...m.children].forEach((el, i) => el.style.setProperty('--i', i));
+  [...m.children].filter((el) => !el.matches('.topo, .subnav')).forEach((el, i) => el.style.setProperty('--i', i));
   m.classList.add('entra');
   clearTimeout(m._e); m._e = setTimeout(() => m.classList.remove('entra'), 900);
 }
@@ -450,7 +450,7 @@ async function render(mesma = false) {
   m.classList.toggle('largo', LARGAS.has(v)); m.classList.toggle('cheio', CHEIAS.has(v));
   document.body.dataset.tela = v;
   montarNav();
-  const t = setTimeout(() => { if (seq === renderSeq) m.innerHTML = topoMobile() + subnavHtml(v) + ESQ; }, 150);
+  const t = setTimeout(() => { if (seq !== renderSeq) return; const sub = subnavHtml(v); m.innerHTML = (CHEIAS.has(v) ? '' : topoMobile() + sub) + ESQ; tilTudo(); }, 150);
   const y = mesma === true ? scrollY : 0;
   try {
     const html = await views[v](...params); clearTimeout(t);

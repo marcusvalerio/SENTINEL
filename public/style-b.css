@@ -298,7 +298,7 @@ html.vb {
   --til-curva: var(--mov-curva); --til-tempo: 280ms;
 }
 /* Troca de tela: esmaece e sobe 6px, cascata curta (máx. 6 passos de 30ms) */
-html.vb .entra > * { animation: vb-entra var(--d-lenta) var(--mov-curva) both; animation-delay: calc(min(var(--i, 0), 6) * 30ms) }
+html.vb .entra > :not(.topo, .subnav) { animation: vb-entra var(--d-lenta) var(--mov-curva) both; animation-delay: calc(min(var(--i, 0), 6) * 30ms) }
 @keyframes vb-entra { from { opacity: 0; transform: translateY(6px) } }
 /* Cartões e linhas de lista entram em cascata dentro da tela */
 html.vb .entra :is(.lista-simples, .tarefas, .projs, .lista) > :nth-child(-n+8) { animation: vb-entra var(--d-lenta) var(--mov-curva) both }
@@ -425,4 +425,99 @@ html.vb #nav a.on { --ic-corte: var(--superficie) }
 /* fallback sem backdrop-filter: doca quase opaca, véu só em degradê */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media (max-width: 760px) { html.vb #nav { background: color-mix(in oklab, var(--superficie) 96%, transparent) } }
+}
+
+/* =====================================================================
+   Auditoria Banca B (dez/2026): espaçamento, tracking, tablet, toque.
+   Regra de espaço: só a escala base 4 (--e-1…--e-12). Regra de tipo:
+   tracking nunca abaixo de -0.01em; texto ≤ 15px em 0.
+   ===================================================================== */
+html.vb {
+  --e-pagina: var(--e-5);          /* margem lateral no celular (20) */
+  --e-cab: var(--e-8);             /* cabeçalho → conteúdo (32) */
+  --e-secao: var(--e-10);          /* entre seções (40) */
+  --e-bloco: var(--e-6);           /* padding de superfície (24) */
+}
+/* Tipografia: letras soltas, nunca encostando */
+html.vb body { letter-spacing: 0 }
+html.vb h1, html.vb h2, html.vb h3, html.vb h4,
+html.vb .cab h1, html.vb .canais-cab h1, html.vb .login h1, html.vb .palco-ola .cab.ola h1 { letter-spacing: -.01em }
+html.vb .secao h2, html.vb .col-cab h2, html.vb .bloco > header h2, html.vb dialog h3, html.vb .feito h2, html.vb .mcl-vazia h2, html.vb .erro-view h2 { letter-spacing: 0 }
+html.vb :is(.num, td.n, .fig, time, .kpis b, .lead-fig .grande, .lead-fig .grande .cent, .fig-l b, .cobr .valor, .cobr .quem b, .dre-l.total b, .monograma, .marca .selo, .marca b, #nav .cont, .linha-bt .cont, .canal .cont),
+html.vb .hoje-fin .fig-l b, html.vb .palco .hoje-fin .fig-l b, html.vb .hoje-fin .fig-l:first-child b { letter-spacing: 0 !important }
+html.vb .hoje-fin .fig-l:first-child b, html.vb .lead-fig .grande, html.vb .dre-l.total b { letter-spacing: -.01em !important }
+html.vb .cab h1, html.vb .canais-cab h1 { line-height: 1.15 }
+
+/* Espaçamento em escala única */
+html.vb .cab { margin-bottom: var(--e-cab); gap: var(--e-4) }
+html.vb .cab .sub { margin-top: var(--e-2) }
+html.vb .secao { margin: var(--e-secao) 0 var(--e-3) }
+html.vb .duo > section > .secao:first-child { margin-top: var(--e-5) }
+html.vb .palco, html.vb .palco-ola { gap: var(--e-6) !important; margin: 0 0 var(--e-6) !important }
+html.vb .atalhos { gap: var(--e-2); margin: 0 0 var(--e-2) }
+html.vb .acoes-cab { display: flex; flex-wrap: wrap; gap: var(--e-2) }
+
+/* Linhas de lista: a coluna de texto ganha o espaço, data e valor não encolhem */
+html.vb .linha-bt > span.num { display: inline; flex: none; white-space: nowrap }
+html.vb .linha-bt > span:first-child { flex: 1 1 auto }
+html.vb .linha-bt b { overflow-wrap: anywhere }
+html.vb .t-tit { flex: 1 1 auto }
+
+/* Números do topo: nunca estouram a coluna */
+html.vb .hoje-fin, html.vb .palco .hoje-fin { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)) }
+html.vb .hoje-fin .fig-l { min-width: 0 }
+html.vb .hoje-fin .fig-l b { white-space: normal; overflow-wrap: break-word }
+html.vb .kpis > div, html.vb .fluxo-kpis > div { min-width: 0 }
+html.vb .kpis b { overflow-wrap: anywhere }
+
+/* Tablet e notebook estreito (761–1100): uma coluna, números 2×2 */
+@media (min-width: 761px) and (max-width: 1100px) {
+  html.vb main { padding: var(--e-10) var(--e-8) var(--e-12) }
+  html.vb .duo { grid-template-columns: minmax(0, 1fr); gap: var(--e-6) }
+  html.vb .hoje-fin, html.vb .palco .hoje-fin { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  html.vb .hoje-fin .fig-l, html.vb .palco .hoje-fin .fig-l { border-left: 0 !important; border-top: 1px solid var(--linha) !important }
+  html.vb .hoje-fin .fig-l:first-child { grid-column: 1 / -1; border-top: 0 !important }
+  html.vb .hoje-fin .fig-l:nth-child(3) { border-left: 1px solid var(--linha) !important }
+  html.vb .hoje-fin .fig-l:nth-child(4) { grid-column: 1 / -1 }
+  html.vb .atalhos { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  html.vb .kpis { grid-template-columns: minmax(0, 1fr) }
+  html.vb .kpis > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--linha) }
+}
+
+/* Celular: margem lateral da escala, cabeçalho mais perto */
+@media (max-width: 760px) {
+  html.vb main { padding: var(--e-3) var(--e-pagina) calc(112px + env(safe-area-inset-bottom)) }
+  html.vb .topo { margin: calc(-1 * var(--e-3)) calc(-1 * var(--e-pagina)) var(--e-4); padding-left: var(--e-pagina) }
+  html.vb .quadro { margin-inline: calc(-1 * var(--e-pagina)) }
+  html.vb .quadro-rolagem { padding-inline: var(--e-pagina); scroll-padding-inline: var(--e-pagina) }
+  html.vb .cab { margin-bottom: var(--e-6) }
+  html.vb .secao { margin-top: var(--e-8) }
+  html.vb .duo > section, html.vb .bloco { padding-left: var(--e-4); padding-right: var(--e-4) }
+  html.vb .tbl, html.vb .fila, html.vb .projs { padding: 0 var(--e-4) }
+}
+
+/* Topo e sub-abas não piscam nem pulam a cada troca de tela */
+html.vb .entra > :is(.topo, .subnav) { animation: none !important }
+
+/* Toque: tudo que se toca tem no mínimo 44px no celular/tablet */
+@media (pointer: coarse), (max-width: 1100px) {
+  html.vb .topo .tema, html.vb .topo .marca, html.vb .rodape .tema, html.vb .tema-sair, html.vb button.ico, html.vb button.sm.ico { min-width: 44px; min-height: 44px }
+  html.vb button.sm.ico, html.vb button.ico, html.vb .topo .tema, html.vb .rodape .tema, html.vb .tema-sair { width: 44px; height: 44px }
+  html.vb a.btn.ghost, html.vb a.btn { min-height: 44px }
+  html.vb .topo .marca { display: inline-flex; align-items: center }
+  html.vb button.sm, html.vb .btn.sm { min-height: 40px }
+  html.vb .secao a { display: inline-flex; align-items: center; min-height: 44px }
+  html.vb .seg button { min-height: 40px }
+}
+
+/* Folha "Mais": o véu embaçado da doca não cobre a folha */
+html.vb body:has(#folha-mais:not([hidden])) #app > aside::before { opacity: 0 }
+/* Doca: cinco itens sempre cabem, mesmo com texto ampliado (200%) */
+@media (max-width: 760px) {
+  html.vb #nav > a, html.vb #nav > #mais { flex: 1 1 0; min-width: 0 }
+  html.vb #nav > a > span:not(.cont), html.vb #mais > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+}
+@media (max-width: 300px) {
+  html.vb #nav > a > span:not(.cont), html.vb #mais > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+  html.vb #app > aside { padding-inline: var(--e-2) }
 }

@@ -25,6 +25,7 @@ Object.assign(views, {
   },
 
   async quadro(pid) {
+    if (!Number(pid)) { history.replaceState(null, '', '#projetos'); return views.projetos(); }
     const q = await api(`/projetos/${pid}/quadro`);
     views._quadro = q;
     return `<div class="bar quadro-topo"><a class="btn ghost" href="#projetos">${ic('voltar')}Projetos</a></div>` +
