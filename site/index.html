@@ -131,7 +131,9 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%}
 .mq{display:flex;width:max-content;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .mq-t{display:flex;gap:clamp(48px,8vw,120px);padding:0 clamp(24px,4vw,60px);margin:0;list-style:none;animation:mq 38s linear infinite}
 .mq:hover .mq-t{animation-play-state:paused}
-.mq-t li{display:flex;align-items:baseline;gap:.35em;white-space:nowrap;color:#0A0B1E}
+.mq-t li{display:flex;align-items:center;gap:14px;white-space:nowrap;color:#0A0B1E}.mq-t img{display:block;flex:none}.mq-t li>img:first-child{width:44px;height:44px}.lg-full{height:56px!important;width:auto!important}.lg-word{height:24px;width:auto}.lg-d{opacity:.45}
+.si-prints{display:grid;gap:22px;padding:0 22px;margin-top:70px}.si-prints figure{margin:0}.si-prints img{display:block;width:100%;height:auto;border-radius:14px;border:1.5px solid rgba(10,11,30,.12);box-shadow:0 24px 60px -30px rgba(10,11,30,.35)}.si-prints figcaption{margin-top:10px;font-size:.95rem;color:#4a4c63}.si-prints figcaption b{color:#0A0B1E}.si-cel img{max-width:240px}
+@media(min-width:960px){.si-prints{grid-template-columns:1.25fr 1.25fr .55fr;padding:0 7vw;align-items:end}.si-cel img{max-width:none}}
 .lg-n{font:700 clamp(2rem,4.4vw,3.4rem)/1 var(--fd);letter-spacing:-.05em}
 .lg-t{font:500 clamp(.8rem,1.2vw,1rem)/1 var(--fb,inherit);letter-spacing:.14em;text-transform:uppercase;color:#3355FF}
 @keyframes mq{to{transform:translateX(-100%)}}
@@ -353,8 +355,13 @@ footer nav a:hover{color:var(--sync)}
  <div class="si-top"><p class="eyebrow rv">Sistemas que criamos</p>
  <h2 id="si-h" class="rv" style="margin-top:14px">Produtos que saíram <em>daqui.</em></h2></div>
  <div class="mq" role="region" aria-label="Sistemas criados pelo estúdio">
-  <ul class="mq-t"><li><span class="lg-n">atlas</span><span class="lg-t">ERP</span></li><li><span class="lg-n">orion</span><span class="lg-t">WMS</span></li><li><span class="lg-n">pace</span><span class="lg-t">dieta</span></li><li><span class="lg-n">evofit</span></li><li><span class="lg-n">fluxo</span><span class="lg-t">finanças</span></li></ul>
-  <ul class="mq-t" aria-hidden="true"><li><span class="lg-n">atlas</span><span class="lg-t">ERP</span></li><li><span class="lg-n">orion</span><span class="lg-t">WMS</span></li><li><span class="lg-n">pace</span><span class="lg-t">dieta</span></li><li><span class="lg-n">evofit</span></li><li><span class="lg-n">fluxo</span><span class="lg-t">finanças</span></li></ul>
+  <ul class="mq-t"><li aria-label="Atlas ERP"><img src="sistemas/atlas-icone.svg" alt="" width="44" height="44" loading="lazy"><span class="lg-n">ATLAS<span class="lg-d">.ERP</span></span></li><li aria-label="Orion WMS"><img class="lg-full" src="sistemas/orion-logo.svg" alt="" height="56" loading="lazy"></li><li aria-label="Pace dieta"><img src="sistemas/pace-icone.svg" alt="" width="44" height="44" loading="lazy"><span class="lg-n">pace</span></li><li aria-label="Evofit"><img src="sistemas/evofit-icone.svg" alt="" width="44" height="44" loading="lazy"><img class="lg-word" src="sistemas/evofit-nome.svg" alt="" height="26" loading="lazy"></li><li aria-label="Fluxo finanças"><img src="sistemas/fluxo-icone.svg" alt="" width="44" height="44" loading="lazy"><span class="lg-n">fluxo</span></li></ul>
+  <ul class="mq-t" aria-hidden="true"><li aria-label="Atlas ERP"><img src="sistemas/atlas-icone.svg" alt="" width="44" height="44" loading="lazy"><span class="lg-n">ATLAS<span class="lg-d">.ERP</span></span></li><li aria-label="Orion WMS"><img class="lg-full" src="sistemas/orion-logo.svg" alt="" height="56" loading="lazy"></li><li aria-label="Pace dieta"><img src="sistemas/pace-icone.svg" alt="" width="44" height="44" loading="lazy"><span class="lg-n">pace</span></li><li aria-label="Evofit"><img src="sistemas/evofit-icone.svg" alt="" width="44" height="44" loading="lazy"><img class="lg-word" src="sistemas/evofit-nome.svg" alt="" height="26" loading="lazy"></li><li aria-label="Fluxo finanças"><img src="sistemas/fluxo-icone.svg" alt="" width="44" height="44" loading="lazy"><span class="lg-n">fluxo</span></li></ul>
+ </div>
+ <div class="si-prints">
+  <figure class="rv"><img src="sistemas/orion-print.webp" alt="Tela do Orion WMS: dashboard operacional do armazém" width="1400" height="875" loading="lazy"><figcaption><b>Orion WMS</b> · gestão de armazéns</figcaption></figure>
+  <figure class="rv"><img src="sistemas/atlas-print.webp" alt="Tela do Atlas ERP: início com receita, caixa e pedidos" width="1400" height="875" loading="lazy"><figcaption><b>Atlas ERP</b> · gestão da empresa</figcaption></figure>
+  <figure class="rv si-cel"><img src="sistemas/pace-print.webp" alt="Tela do Pace: plano de dieta do dia" width="390" height="844" loading="lazy"><figcaption><b>Pace</b> · dieta no celular</figcaption></figure>
  </div>
 </section>
 
