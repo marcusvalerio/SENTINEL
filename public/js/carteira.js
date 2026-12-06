@@ -107,6 +107,10 @@ Object.assign(views, {
     if (s.status === 'aguardando_qr' || views._conectando) views._wt = setTimeout(() => location.hash === '#whatsapp' && render(true), 3000);
     if (s.status === 'conectado') views._conectando = false;
     const conectado = s.status === 'conectado';
+    if (s.status === 'indisponivel') return cab('WhatsApp', 'O número que envia as cobranças automáticas.') + `<div class="wa"><div>
+      <div class="estado">${tag('indisponivel')}</div>
+      <p>${esc(s.motivo || 'O envio automático pelo WhatsApp não está disponível nesta hospedagem.')}</p>
+      <p>Enquanto isso, cobre à mão em <a href="#hoje">Cobrar hoje</a>: o Piatã monta o texto e abre o WhatsApp do seu celular.</p></div></div>`;
     return cab('WhatsApp', 'O número que envia as cobranças automáticas.') + `<div class="wa"><div>
       <div class="estado">${tag(s.status)} ${s.numero ? `<span>Número <b class="num">${tel(s.numero)}</b></span>` : ''}</div>
       ${conectado ? `<p>Tudo pronto. As cobranças da régua saem deste número no horário configurado.</p>

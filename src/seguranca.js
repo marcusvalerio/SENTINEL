@@ -47,6 +47,7 @@ let chave;
 function chaveMestra() {
   if (chave) return chave;
   if (process.env.PIATA_SECRET_KEY) return (chave = crypto.createHash('sha256').update(process.env.PIATA_SECRET_KEY).digest());
+  if (process.env.VERCEL) console.warn('[seguranca] PIATA_SECRET_KEY não definida na Vercel: a chave em /tmp some entre instâncias e o 2FA deixa de funcionar.');
   const arq = path.join(DATA_DIR, 'chave-secreta.key');
   if (!fs.existsSync(arq)) fs.writeFileSync(arq, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
   return (chave = Buffer.from(fs.readFileSync(arq, 'utf8').trim(), 'hex'));
@@ -116,10 +117,10 @@ export const TIPOS_ATIVIDADE = {
   comercial: ['proposta', 'lead'],
 };
 /** registrar(db, req, 'cliente_criado', 'cliente', 12, 'Café Aurora') — nunca derruba a requisição. */
-export function registrar(db, req, acao, entidade, entidadeId = null, resumo = null, usuarioId) {
+export async function registrar(db, req, acao, entidade, entidadeId = null, resumo = null, usuarioId) {
   try {
     const uid = usuarioId !== undefined ? usuarioId : (req?.user?.id || null);
-    db.prepare('INSERT INTO atividades (usuario_id, acao, entidade, entidade_id, resumo, ip) VALUES (?,?,?,?,?,?)')
+    await db.prepare('INSERT INTO atividades (usuario_id, acao, entidade, entidade_id, resumo, ip) VALUES (?,?,?,?,?,?)')
       .run(uid || null, acao, entidade, entidadeId == null ? null : Number(entidadeId), resumo ? String(resumo).slice(0, 200) : null, req?.ip || null);
   } catch (e) { console.error('[atividade]', e.message); }
 }

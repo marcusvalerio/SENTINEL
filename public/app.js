@@ -141,7 +141,7 @@ const icNav = (n) => (IC_ATIVO[n] ? `<svg class="ic ic-nav ${TOQUE.n === n && Da
 /** Status: forma + texto (nunca só cor). */
 const ROTULO = {
   pendente: 'Em aberto', vencida: 'Vencida', paga: 'Paga', cancelada: 'Cancelada', ativa: 'Ativo', pausada: 'Pausado', enviada: 'Enviada', erro: 'Erro', ok: 'OK',
-  conectado: 'Conectado', desconectado: 'Desconectado', aguardando_qr: 'Aguardando QR', conectando: 'Conectando',
+  conectado: 'Conectado', desconectado: 'Desconectado', aguardando_qr: 'Aguardando QR', conectando: 'Conectando', indisponivel: 'Indisponível',
 };
 const tag = (s, txt) => `<span class="tag ${esc(s)}">${esc(txt || ROTULO[s] || s)}</span>`;
 const GATILHO = (g) => ({ antes_3: 'Lembrete — 3 dias antes', no_dia: 'Vence hoje', depois_2: '2 dias de atraso', depois_7: '7 dias de atraso', manual: 'Manual' }[g] || g);
@@ -157,9 +157,11 @@ const seg = (opcoes, atual, aoEscolher, rotulo = 'Filtro') => `<div class="seg" 
 
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); }
 
+/** Prefixo onde o app está publicado ("" localmente, "/app" na Vercel). */
+const BASE = location.pathname.startsWith('/app') ? '/app' : '';
 /** Chamada à API com a sessão (cookie httpOnly). 401 → tela de acesso. */
 async function api(path, opts = {}) {
-  const r = await fetch('/api' + path, { ...opts, credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  const r = await fetch(BASE + '/api' + path, { ...opts, credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: opts.body ? JSON.stringify(opts.body) : undefined });
   if (r.status === 401 && !opts.silencioso) { if (EU) { EU = null; mostrarAcesso(); } throw new Error('Sessão expirada'); }
   const j = await r.json().catch(() => ({}));
   if (r.status === 403 && j.trocar_senha) { mostrarCriarSenha(); throw new Error(j.erro); }
@@ -171,7 +173,7 @@ async function api(path, opts = {}) {
 let MARCA = { nome: '', logo: '' };
 /** Logo: o da marca Piatã (brand/), com versão negativa no escuro; um logo enviado em "Agência" tem prioridade. */
 const marcaHtml = (m) => (m.logo ? `<img src="${esc(m.logo)}" alt="${esc(m.nome || 'Piatã')}">`
-  : `<img class="logo-pos" src="/brand/piata-horizontal.svg" alt="${esc(m.nome || 'Estúdio Piatã')}"><img class="logo-neg" src="/brand/piata-horizontal-negativo.svg" alt="${esc(m.nome || 'Estúdio Piatã')}">`);
+  : `<img class="logo-pos" src="brand/piata-horizontal.svg" alt="${esc(m.nome || 'Estúdio Piatã')}"><img class="logo-neg" src="brand/piata-horizontal-negativo.svg" alt="${esc(m.nome || 'Estúdio Piatã')}">`);
 function aplicarMarca(m) {
   MARCA = { ...MARCA, ...m };
   $$('.marca').forEach((el) => { el.innerHTML = marcaHtml(MARCA); });
@@ -287,8 +289,8 @@ const pode = (area) => !!EU && (area === 'todos' || !area || EU.papel === 'admin
 async function mostrarAcesso(estado) {
   fecharTempoReal();
   $('#app').classList.add('hidden'); $('#acesso').classList.remove('hidden');
-  fetch('/api/marca').then((r) => r.json()).then(aplicarMarca).catch(() => {});
-  const est = estado?.configurado !== undefined ? estado : await fetch('/api/auth/estado').then((r) => r.json()).catch(() => ({ configurado: true }));
+  fetch(BASE + '/api/marca').then((r) => r.json()).then(aplicarMarca).catch(() => {});
+  const est = estado?.configurado !== undefined ? estado : await fetch(BASE + '/api/auth/estado').then((r) => r.json()).catch(() => ({ configurado: true }));
   const f = $('#acesso-form');
   if (!est.configurado) {
     f.innerHTML = `<div class="marca marca-login"></div><h1>Vamos montar o estúdio</h1><p>Primeiro acesso: crie a conta de quem administra o Piatã. Depois você convida a equipe.</p>
@@ -480,25 +482,39 @@ Object.defineProperty(window, 'contHoje', { set(n) { CONT.hoje = n; montarNav();
 let FONTE = null;
 const OUVINTES = { mensagem: [], lida: [], presenca: [] };
 let ONLINE = new Set();
+let SISTEMA = { serverless: false };
+let tPoll = null, ultimoVisto = 0;
+/** Sem processo persistente (Vercel), o tempo real vira consulta periódica de mensagens novas. */
+async function consultarNovas() {
+  if (!EU) return;
+  try {
+    const r = await api('/chat/novas?desde=' + ultimoVisto, { silencioso: true });
+    if (ultimoVisto) for (const d of r.itens) despacharMensagem(d);
+    ultimoVisto = r.ultimo;
+    if (r.itens.length || !ultimoVisto) atualizarNaoLidas();
+  } catch {}
+  tPoll = setTimeout(consultarNovas, document.hidden ? 30000 : 8000);
+}
+function despacharMensagem(d) {
+  let tratado = false;
+  OUVINTES.mensagem.forEach((f) => { if (f(d)) tratado = true; });
+  if (!tratado && d.msg.usuario_id !== EU.id) {
+    const mencao = String(d.msg.mencoes || '').includes(`,${EU.id},`);
+    toast(`${mencao ? 'Você foi mencionado por' : 'Nova mensagem de'} ${primeiroNome(d.msg.autor)}`);
+  }
+  atualizarNaoLidas();
+}
 function abrirTempoReal() {
-  if (FONTE || !EU) return;
-  FONTE = new EventSource('/api/chat/stream');
+  if (FONTE || tPoll || !EU) return;
+  if (SISTEMA.serverless) { ultimoVisto = 0; consultarNovas(); return; }
+  FONTE = new EventSource(BASE + '/api/chat/stream');
   FONTE.addEventListener('pronto', (e) => { ONLINE = new Set(JSON.parse(e.data).online); atualizarNaoLidas(); });
   FONTE.addEventListener('presenca', (e) => { ONLINE = new Set(JSON.parse(e.data).online); OUVINTES.presenca.forEach((f) => f()); });
-  FONTE.addEventListener('mensagem', (e) => {
-    const d = JSON.parse(e.data);
-    let tratado = false;
-    OUVINTES.mensagem.forEach((f) => { if (f(d)) tratado = true; });
-    if (!tratado && d.msg.usuario_id !== EU.id) {
-      const mencao = String(d.msg.mencoes || '').includes(`,${EU.id},`);
-      toast(`${mencao ? 'Você foi mencionado por' : 'Nova mensagem de'} ${primeiroNome(d.msg.autor)}`);
-    }
-    atualizarNaoLidas();
-  });
+  FONTE.addEventListener('mensagem', (e) => despacharMensagem(JSON.parse(e.data)));
   FONTE.addEventListener('lida', () => atualizarNaoLidas());
   FONTE.onerror = () => { if (FONTE?.readyState === 2) { FONTE = null; setTimeout(abrirTempoReal, 5000); } };
 }
-function fecharTempoReal() { FONTE?.close(); FONTE = null; }
+function fecharTempoReal() { FONTE?.close(); FONTE = null; clearTimeout(tPoll); tPoll = null; }
 let tNaoLidas;
 function atualizarNaoLidas() {
   clearTimeout(tNaoLidas);
@@ -513,13 +529,14 @@ const views = {};
 async function iniciar() {
   $('#acesso').classList.add('hidden'); $('#app').classList.remove('hidden');
   try { aplicarMarca(await api('/marca')); } catch {}
+  SISTEMA = await api('/sistema', { silencioso: true }).catch(() => SISTEMA);
   EQUIPE = await api('/equipe').catch(() => []);
   render();
   abrirTempoReal();
 }
 async function boot() {
   pintarBotaoTema();
-  const s = await fetch('/api/auth/sessao').then((r) => r.json()).catch(() => ({}));
+  const s = await fetch(BASE + '/api/auth/sessao').then((r) => r.json()).catch(() => ({}));
   if (s.usuario) { EU = s.usuario; entrou(); } else mostrarAcesso(s);
 }
 document.addEventListener('DOMContentLoaded', boot);

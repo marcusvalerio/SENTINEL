@@ -10,9 +10,9 @@ const { criarChat, apelido } = await import('../src/routes/chat.js');
 const { hoje } = await import('../src/util.js');
 
 // ---------- cliente HTTP com cookie ----------
-let srv, base; const db = openDb(':memory:');
+let srv, base; const db = await openDb(':memory:');
 before(async () => { srv = criarApp(db, { apiKey: 'chave-teste' }).listen(0); await new Promise((r) => srv.once('listening', r)); base = `http://127.0.0.1:${srv.address().port}`; });
-after(() => srv.close());
+after(async () => { srv.closeAllConnections(); srv.close(); await db.close(); });
 function sessao() {
   let cookie = '';
   const f = async (metodo, path, body, extra = {}) => {
@@ -96,26 +96,26 @@ test('auth: configuração inicial, login, papéis e permissões no servidor', a
   assert.equal(pode({ papel: 'membro', setores: [] }, 'financeiro'), false);
 });
 
-test('financeiro: recorrência, fluxo de caixa e resultado do mês', () => {
-  const d = openDb(':memory:');
+test('financeiro: recorrência, fluxo de caixa e resultado do mês', async () => {
+  const d = await openDb(':memory:');
   const ref = '2026-12-15';
-  d.prepare(`UPDATE config SET valor='10000' WHERE chave='caixa_inicial'`).run();
-  d.prepare(`INSERT INTO clientes (nome, telefone) VALUES ('Café Aurora','5511999990000')`).run();
-  d.prepare(`INSERT INTO planos (nome, valor) VALUES ('Gestão de redes', 3000)`).run();
+  (await d.prepare(`UPDATE config SET valor='10000' WHERE chave='caixa_inicial'`).run());
+  (await d.prepare(`INSERT INTO clientes (nome, telefone) VALUES ('Café Aurora','5511999990000')`).run());
+  (await d.prepare(`INSERT INTO planos (nome, valor) VALUES ('Gestão de redes', 3000)`).run());
   // recebido em out e nov; dezembro em aberto
-  d.prepare(`INSERT INTO faturas (cliente_id, descricao, valor, vencimento, status, pago_em) VALUES (1,'Fee',3000,'2026-10-10','paga','2026-10-11'),(1,'Fee',3000,'2026-11-10','paga','2026-11-12'),(1,'Fee',3000,'2026-12-10','pendente',NULL)`).run();
+  (await d.prepare(`INSERT INTO faturas (cliente_id, descricao, valor, vencimento, status, pago_em) VALUES (1,'Fee',3000,'2026-10-10','paga','2026-10-11'),(1,'Fee',3000,'2026-11-10','paga','2026-11-12'),(1,'Fee',3000,'2026-12-10','pendente',NULL)`).run());
   // contrato ativo: projeta jan e fev
-  d.prepare(`INSERT INTO assinaturas (cliente_id, plano_id, valor, dia_vencimento, proximo_vencimento) VALUES (1,1,3000,10,'2027-01-10')`).run();
+  (await d.prepare(`INSERT INTO assinaturas (cliente_id, plano_id, valor, dia_vencimento, proximo_vencimento) VALUES (1,1,3000,10,'2027-01-10')`).run());
   // despesas: uma paga em nov; ferramenta recorrente desde out
-  d.prepare(`INSERT INTO contas_pagar (descricao, categoria, valor, vencimento, status, pago_em) VALUES ('Freela motion','freelas',1200,'2026-11-20','paga','2026-11-20')`).run();
-  const id = d.prepare(`INSERT INTO contas_pagar (descricao, categoria, valor, vencimento, recorrente, status, pago_em) VALUES ('Adobe CC','ferramentas',300,'2026-10-05',1,'paga','2026-10-05')`).run().lastInsertRowid;
-  d.prepare('UPDATE contas_pagar SET serie_id=id WHERE id=?').run(id);
+  (await d.prepare(`INSERT INTO contas_pagar (descricao, categoria, valor, vencimento, status, pago_em) VALUES ('Freela motion','freelas',1200,'2026-11-20','paga','2026-11-20')`).run());
+  const id = (await d.prepare(`INSERT INTO contas_pagar (descricao, categoria, valor, vencimento, recorrente, status, pago_em) VALUES ('Adobe CC','ferramentas',300,'2026-10-05',1,'paga','2026-10-05')`).run()).lastInsertRowid;
+  (await d.prepare('UPDATE contas_pagar SET serie_id=id WHERE id=?').run(id));
 
-  assert.equal(gerarRecorrencias(d, ref), 3, 'gera nov, dez e jan');
-  assert.equal(gerarRecorrencias(d, ref), 0, 'idempotente');
+  assert.equal(await gerarRecorrencias(d, ref), 3, 'gera nov, dez e jan');
+  assert.equal(await gerarRecorrencias(d, ref), 0, 'idempotente');
   assert.equal(somarMes('2026-12', 1), '2027-01');
 
-  const f = fluxoCaixa(d, { ref, passados: 3, futuros: 3 });
+  const f = await fluxoCaixa(d, { ref, passados: 3, futuros: 3 });
   assert.deepEqual(f.meses.map((m) => m.mes), ['2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03']);
   const [out, nov, dez, jan, fev] = f.meses;
   assert.equal(out.tipo, 'realizado'); assert.equal(out.entradas, 3000); assert.equal(out.saidas, 300);
@@ -128,42 +128,42 @@ test('financeiro: recorrência, fluxo de caixa e resultado do mês', () => {
   assert.equal(fev.saldo, jan.saldo + 3000 - 300);
   assert.equal(f.saldo_hoje, 10000 + 6000 - 300 - 1200);
 
-  const r = resultadoMes(d, '2026-11');
+  const r = await resultadoMes(d, '2026-11');
   assert.equal(r.receita, 3000); assert.equal(r.despesas, 1200); assert.equal(r.lucro, 1800);
   assert.equal(r.categorias[0].nome, 'Freelas'); assert.equal(Math.round(r.margem * 100), 60);
 });
 
-test('comercial: proposta ganha vira cliente + contratos + fatura + projeto', () => {
-  const d = openDb(':memory:');
-  d.prepare(`INSERT INTO planos (nome, valor) VALUES ('Gestão de redes', 3200)`).run();
-  const lead = d.prepare(`INSERT INTO leads (nome, contato, telefone, email, segmento, etapa) VALUES ('Bistrô Lume','Rafa Mota','11 98888-7777','rafa@lume.com','Gastronomia','negociacao')`).run().lastInsertRowid;
-  const p = d.prepare(`INSERT INTO propostas (lead_id, titulo, validade) VALUES (?, 'Redes + identidade', '2026-12-31')`).run(lead).lastInsertRowid;
-  d.prepare(`INSERT INTO proposta_itens (proposta_id, plano_id, descricao, quantidade, valor_unit, recorrente) VALUES (?,1,'Gestão de redes',1,3200,1),(?,NULL,'Tráfego pago',1,1500,1),(?,NULL,'Identidade visual',1,9000,0)`).run(p, p, p);
+test('comercial: proposta ganha vira cliente + contratos + fatura + projeto', async () => {
+  const d = await openDb(':memory:');
+  (await d.prepare(`INSERT INTO planos (nome, valor) VALUES ('Gestão de redes', 3200)`).run());
+  const lead = (await d.prepare(`INSERT INTO leads (nome, contato, telefone, email, segmento, etapa) VALUES ('Bistrô Lume','Rafa Mota','11 98888-7777','rafa@lume.com','Gastronomia','negociacao')`).run()).lastInsertRowid;
+  const p = (await d.prepare(`INSERT INTO propostas (lead_id, titulo, validade) VALUES (?, 'Redes + identidade', '2026-12-31')`).run(lead)).lastInsertRowid;
+  (await d.prepare(`INSERT INTO proposta_itens (proposta_id, plano_id, descricao, quantidade, valor_unit, recorrente) VALUES (?,1,'Gestão de redes',1,3200,1),(?,NULL,'Tráfego pago',1,1500,1),(?,NULL,'Identidade visual',1,9000,0)`).run(p, p, p));
 
-  const texto = textoProposta(d, d.prepare('SELECT * FROM propostas WHERE id=?').get(p), d.prepare('SELECT * FROM leads WHERE id=?').get(lead),
-    d.prepare('SELECT *, quantidade*valor_unit total FROM proposta_itens WHERE proposta_id=?').all(p));
+  const texto = await textoProposta(d, await d.prepare('SELECT * FROM propostas WHERE id=?').get(p), await d.prepare('SELECT * FROM leads WHERE id=?').get(lead),
+    await d.prepare('SELECT *, quantidade*valor_unit total FROM proposta_itens WHERE proposta_id=?').all(p));
   assert.match(texto, /Olá, Rafa!/); assert.match(texto, /Total mensal: \*R\$\s4\.700,00\*/); assert.match(texto, /Identidade visual — R\$\s9\.000,00/);
 
-  const r = converterProposta(d, p, { dia_vencimento: 15, criar_projeto: true });
-  const cli = d.prepare('SELECT * FROM clientes WHERE id=?').get(r.cliente_id);
+  const r = await converterProposta(d, p, { dia_vencimento: 15, criar_projeto: true });
+  const cli = (await d.prepare('SELECT * FROM clientes WHERE id=?').get(r.cliente_id));
   assert.equal(cli.nome, 'Bistrô Lume'); assert.equal(cli.telefone, '5511988887777'); assert.equal(cli.contato, 'Rafa Mota');
   assert.equal(r.contratos.length, 2); assert.equal(r.faturas.length, 1);
-  const subs = d.prepare('SELECT a.*, p.nome plano FROM assinaturas a JOIN planos p ON p.id=a.plano_id ORDER BY a.id').all();
+  const subs = (await d.prepare('SELECT a.*, p.nome plano FROM assinaturas a JOIN planos p ON p.id=a.plano_id ORDER BY a.id').all());
   assert.deepEqual(subs.map((s) => [s.plano, s.valor, s.dia_vencimento]), [['Gestão de redes', 3200, 15], ['Tráfego pago', 1500, 15]]);
-  assert.ok(d.prepare(`SELECT 1 FROM faturas WHERE descricao='Identidade visual' AND valor=9000`).get());
-  assert.equal(d.prepare('SELECT etapa FROM leads WHERE id=?').get(lead).etapa, 'ganho');
-  assert.equal(d.prepare('SELECT status FROM propostas WHERE id=?').get(p).status, 'ganha');
-  const proj = d.prepare('SELECT * FROM projetos WHERE id=?').get(r.projeto_id);
+  assert.ok(await d.prepare(`SELECT 1 FROM faturas WHERE descricao='Identidade visual' AND valor=9000`).get());
+  assert.equal((await d.prepare('SELECT etapa FROM leads WHERE id=?').get(lead)).etapa, 'ganho');
+  assert.equal((await d.prepare('SELECT status FROM propostas WHERE id=?').get(p)).status, 'ganha');
+  const proj = (await d.prepare('SELECT * FROM projetos WHERE id=?').get(r.projeto_id));
   assert.equal(proj.cliente_id, r.cliente_id);
-  assert.deepEqual(d.prepare('SELECT nome FROM colunas WHERE projeto_id=? ORDER BY ordem').all(proj.id).map((c) => c.nome), ['Briefing', 'Criação', 'Revisão', 'Aprovação do cliente', 'Entregue']);
-  assert.throws(() => converterProposta(d, p, {}), /já foi convertida/);
+  assert.deepEqual((await d.prepare('SELECT nome FROM colunas WHERE projeto_id=? ORDER BY ordem').all(proj.id)).map((c) => c.nome), ['Briefing', 'Criação', 'Revisão', 'Aprovação do cliente', 'Entregue']);
+  await assert.rejects(() => converterProposta(d, p, {}), /já foi convertida/);
   // sem telefone não converte (e nada é gravado)
-  const l2 = d.prepare(`INSERT INTO leads (nome) VALUES ('Sem Fone')`).run().lastInsertRowid;
-  const p2 = d.prepare(`INSERT INTO propostas (lead_id, titulo) VALUES (?, 'X')`).run(l2).lastInsertRowid;
-  d.prepare(`INSERT INTO proposta_itens (proposta_id, descricao, valor_unit) VALUES (?,'Post',100)`).run(p2);
-  const antes = d.prepare('SELECT COUNT(*) n FROM clientes').get().n;
-  assert.throws(() => converterProposta(d, p2, {}), /WhatsApp/);
-  assert.equal(d.prepare('SELECT COUNT(*) n FROM clientes').get().n, antes);
+  const l2 = (await d.prepare(`INSERT INTO leads (nome) VALUES ('Sem Fone')`).run()).lastInsertRowid;
+  const p2 = (await d.prepare(`INSERT INTO propostas (lead_id, titulo) VALUES (?, 'X')`).run(l2)).lastInsertRowid;
+  (await d.prepare(`INSERT INTO proposta_itens (proposta_id, descricao, valor_unit) VALUES (?,'Post',100)`).run(p2));
+  const antes = (await d.prepare('SELECT COUNT(*) n FROM clientes').get()).n;
+  await assert.rejects(() => converterProposta(d, p2, {}), /WhatsApp/);
+  assert.equal((await d.prepare('SELECT COUNT(*) n FROM clientes').get()).n, antes);
 });
 
 test('chat: canais por setor, DMs, menções, não lidas e tempo real (SSE)', async () => {
@@ -221,7 +221,7 @@ test('chat: canais por setor, DMs, menções, não lidas e tempo real (SSE)', as
   assert.ok((await edu('GET', '/chat/canais')).json.find((c) => c.nome === 'campanha-verao'));
   assert.ok(!(await dani('GET', '/chat/canais')).json.find((c) => c.nome === 'campanha-verao'));
   assert.equal(apelido('Lívia Ramos'), 'livia');
-  assert.ok(criarChat(db).mencoesEm('fala @todos').length >= 3);
+  assert.ok((await criarChat(db).mencoesEm('fala @todos')).length >= 3);
 });
 
 test('projetos: quadro, mover cartão e minhas tarefas', async () => {
@@ -274,7 +274,7 @@ test('marca do cliente: informações compartilhadas entre projetos e arquivos',
 // ---------- Acesso, 2 etapas, limite de tentativas e atividade ----------
 const S = await import('../src/seguranca.js');
 async function servidorNovo() {
-  const d = openDb(':memory:');
+  const d = await openDb(':memory:');
   const s = criarApp(d, { apiKey: 'k2' }).listen(0); await new Promise((r) => s.once('listening', r));
   const b = `http://127.0.0.1:${s.address().port}`;
   const cli = () => {
@@ -311,7 +311,7 @@ test('acesso provisório: criação, troca obrigatória, expiração, reset e de
     assert.equal(c.status, 201);
     const prov = c.json.senha_provisoria_texto;
     assert.match(prov, /^[a-z]+-[a-z]+-[a-z]+-\d{2}$/);
-    const row = d.prepare('SELECT senha_hash, senha_provisoria, provisoria_expira FROM usuarios WHERE id=?').get(c.json.id);
+    const row = (await d.prepare('SELECT senha_hash, senha_provisoria, provisoria_expira FROM usuarios WHERE id=?').get(c.json.id));
     assert.ok(!row.senha_hash.includes(prov) && row.senha_hash.startsWith('scrypt$'));
     assert.equal(row.senha_provisoria, 1); assert.ok(row.provisoria_expira > new Date().toISOString());
 
@@ -338,7 +338,7 @@ test('acesso provisório: criação, troca obrigatória, expiração, reset e de
     assert.equal((await bia('GET', '/eu')).status, 401); assert.equal((await outro('GET', '/eu')).status, 401);
     assert.equal((await bia('POST', '/auth/login', { email: 'bia@x.com', senha: 'outra-senha-1' })).status, 401, 'senha antiga não vale');
     // expirada
-    d.prepare(`UPDATE usuarios SET provisoria_expira='2000-01-01T00:00:00Z' WHERE id=?`).run(c.json.id);
+    (await d.prepare(`UPDATE usuarios SET provisoria_expira='2000-01-01T00:00:00Z' WHERE id=?`).run(c.json.id));
     const ex = await bia('POST', '/auth/login', { email: 'bia@x.com', senha: rs.json.senha_provisoria_texto });
     assert.equal(ex.status, 403); assert.match(ex.json.erro, /novo acesso ao administrador/);
 
@@ -358,7 +358,7 @@ test('acesso provisório: criação, troca obrigatória, expiração, reset e de
     assert.equal(ses.length, 2); assert.equal(ses.filter((x) => x.atual).length, 1); assert.match(ses[0].user_agent, /iPhone/);
     assert.equal((await admin('POST', '/eu/sessoes/encerrar-outras', {})).json.encerradas, 1);
     assert.equal((await a2('GET', '/eu')).status, 401);
-  } finally { s.close(); }
+  } finally { s.closeAllConnections(); s.close(); await d.close(); }
 });
 
 test('verificação em 2 etapas: ativação, desafio no login, código de recuperação de uso único', async () => {
@@ -369,12 +369,12 @@ test('verificação em 2 etapas: ativação, desafio no login, código de recupe
     const ini = (await admin('POST', '/eu/2fa/iniciar', { senha: 'senha-admin-1' })).json;
     assert.match(ini.uri, /^otpauth:\/\/totp\/.+secret=[A-Z2-7]+/);
     const seg = S.deBase32(ini.segredo);
-    const bruto = d.prepare('SELECT totp_pendente FROM usuarios WHERE id=1').get().totp_pendente;
+    const bruto = (await d.prepare('SELECT totp_pendente FROM usuarios WHERE id=1').get()).totp_pendente;
     assert.ok(!bruto.includes(ini.segredo.replace(/ /g, '')), 'segredo cifrado no banco');
     assert.equal((await admin('POST', '/eu/2fa/confirmar', { codigo: '000000' })).status, 400);
     const conf = (await admin('POST', '/eu/2fa/confirmar', { codigo: S.totp(seg) })).json;
     assert.equal(conf.codigos.length, 8);
-    assert.equal(d.prepare('SELECT COUNT(*) n FROM codigos_recuperacao WHERE usuario_id=1').get().n, 8);
+    assert.equal((await d.prepare('SELECT COUNT(*) n FROM codigos_recuperacao WHERE usuario_id=1').get()).n, 8);
 
     const c = cli();
     const l1 = await c('POST', '/auth/login', { email: 'ana@x.com', senha: 'senha-admin-1' });
@@ -395,7 +395,7 @@ test('verificação em 2 etapas: ativação, desafio no login, código de recupe
     assert.equal((await c('POST', '/eu/2fa/desligar', { senha: 'senha-admin-1', codigo: '123456' })).status, 400);
     assert.equal((await c('POST', '/eu/2fa/desligar', { senha: 'senha-admin-1', codigo: S.totp(seg) })).status, 200);
     assert.equal((await cli()('POST', '/auth/login', { email: 'ana@x.com', senha: 'senha-admin-1' })).json.precisa_2fa, undefined);
-  } finally { s.close(); }
+  } finally { s.closeAllConnections(); s.close(); await d.close(); }
 });
 
 test('limite de tentativas por conta (senha e código)', async () => {
@@ -408,7 +408,7 @@ test('limite de tentativas por conta (senha e código)', async () => {
     assert.equal(b.status, 429, 'bloqueia mesmo com a senha certa'); assert.match(b.json.erro, /Tente de novo em \d+ min/);
     S._zerarLimites();
     assert.equal((await c('POST', '/auth/login', { email: 'ana@x.com', senha: 'senha-admin-1' })).status, 200);
-  } finally { s.close(); S._zerarLimites(); }
+  } finally { s.closeAllConnections(); s.close(); S._zerarLimites(); }
 });
 
 test('atividade: registro das ações, filtros por pessoa, setor e tipo; só admin', async () => {
@@ -434,7 +434,7 @@ test('atividade: registro das ações, filtros por pessoa, setor e tipo; só adm
     for (const a of ['acesso_criado', 'login', 'cliente_criado', 'fatura_paga', 'projeto_criado', 'cartao_criado', 'login_falha']) assert.ok(acoes.includes(a), a);
     assert.match(tudo.find((a) => a.acao === 'fatura_paga').resumo, /Café Aurora/);
 
-    const caioId = d.prepare(`SELECT id FROM usuarios WHERE email='caio@x.com'`).get().id;
+    const caioId = (await d.prepare(`SELECT id FROM usuarios WHERE email='caio@x.com'`).get()).id;
     const porPessoa = (await admin('GET', '/atividades?usuario_id=' + caioId)).json.itens;
     assert.ok(porPessoa.length >= 3 && porPessoa.every((a) => a.usuario_id === caioId));
     const porSetor = (await admin('GET', '/atividades?setor_id=' + sid('Design'))).json.itens;
@@ -444,8 +444,8 @@ test('atividade: registro das ações, filtros por pessoa, setor e tipo; só adm
     assert.equal((await admin('GET', '/atividades?tipo=xyz')).status, 400);
 
     // retenção de 180 dias
-    d.prepare(`INSERT INTO atividades (acao, entidade, criado_em) VALUES ('login','sessao', datetime('now','localtime','-200 days'))`).run();
+    (await d.prepare(`INSERT INTO atividades (acao, entidade, criado_em) VALUES ('login','sessao', datetime('now','localtime','-200 days'))`).run());
     const { podarAtividades } = await import('../src/db.js');
-    assert.equal(podarAtividades(d), 1);
-  } finally { s.close(); }
+    assert.equal(await podarAtividades(d), 1);
+  } finally { s.closeAllConnections(); s.close(); await d.close(); }
 });

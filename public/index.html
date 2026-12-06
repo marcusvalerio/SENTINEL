@@ -2,15 +2,16 @@
 <html lang="pt-BR" class="marca-fixa vb">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>if (location.pathname === "/app") location.replace("/app/" + location.search + location.hash);</script>
 <meta name="theme-color" content="#F3F3F8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A0B1E" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <title>Piatã</title>
-<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/brand/fonts/InterTight-Var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/brand/fonts/FunnelDisplay-Var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="brand/fonts/InterTight-Var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="brand/fonts/FunnelDisplay-Var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="brand.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="style-b.css">
 <script>try { const t = localStorage.tema; if (t) { document.documentElement.dataset.tema = t; document.documentElement.dataset.theme = t === 'escuro' ? 'dark' : 'light'; } } catch {}</script>
@@ -29,7 +30,7 @@
 <div class="campo" id="campo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div id="acesso" class="login hidden">
   <form id="acesso-form" novalidate></form>
-  <div class="login-arte" aria-hidden="true"><img src="/brand/piata-simbolo.svg" alt=""></div>
+  <div class="login-arte" aria-hidden="true"><img src="brand/piata-simbolo.svg" alt=""></div>
 </div>
 <div id="app" class="hidden">
   <aside>

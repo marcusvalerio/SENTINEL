@@ -45,8 +45,8 @@ export const email = (v) => {
 export const h = (fn) => async (req, res, next) => {
   try { await fn(req, res, next); } catch (e) {
     if (e instanceof ErroEntrada) return res.status(e.status).json({ erro: e.message });
-    if (/UNIQUE constraint/.test(e.message)) return res.status(409).json({ erro: 'Já existe um registro com esses dados' });
-    if (/FOREIGN KEY/.test(e.message)) return res.status(400).json({ erro: 'Referência inválida' });
+    if (e.code === '23505' || /UNIQUE constraint/.test(e.message)) return res.status(409).json({ erro: 'Já existe um registro com esses dados' });
+    if (e.code === '23503' || /FOREIGN KEY/.test(e.message)) return res.status(400).json({ erro: 'Referência inválida' });
     next(e);
   }
 };

@@ -1,6 +1,6 @@
 /* Marca do cliente, dentro do projeto: briefing da empresa, cores, fontes, logos, manual e referências. */
 const TIPO_ARQ = { logo: 'Logos', manual: 'Manual da marca', referencia: 'Referências', outro: 'Outros arquivos' };
-function urlArq(a, baixar) { return `/api/marca/arquivos/${a.id}/conteudo${baixar ? '?baixar' : ''}`; }
+function urlArq(a, baixar) { return `${BASE}/api/marca/arquivos/${a.id}/conteudo${baixar ? '?baixar' : ''}`; }
 const ehImagem = (a) => a.mime.startsWith('image/');
 const tamanhoArq = (n) => (n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
 

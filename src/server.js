@@ -12,16 +12,17 @@ const { rodarCobranca } = await import('./cobranca.js');
 const { gerarRecorrencias } = await import('./financeiro.js');
 const W = await import('./whatsapp.js');
 
-const db = openDb();
+const db = await openDb();
+console.log(`[banco] ${db.tipo === 'neon' ? 'Neon (PIATA_DATABASE_URL)' : 'PGlite local em ' + (process.env.DATA_DIR || './data') + '/pglite'}`);
 const API_KEY = process.env.API_KEY;
 if (!API_KEY || API_KEY === 'troque-esta-chave') console.warn('[aviso] API_KEY não definida: integrações por x-api-key ficam desligadas (o painel usa login).');
 
 let tarefa;
-function reagendar() {
+async function reagendar() {
   tarefa?.stop();
-  const [h, m] = (getConfig(db, 'horario_envio') || '09:00').split(':').map(Number);
+  const [h, m] = (await getConfig(db, 'horario_envio') || '09:00').split(':').map(Number);
   tarefa = cron.schedule(`${m} ${h} * * *`, async () => {
-    gerarRecorrencias(db); podarAtividades(db);
+    await gerarRecorrencias(db); await podarAtividades(db);
     if (W.statusWhatsApp().status !== 'conectado') return console.warn('[cobrança] WhatsApp desconectado — envio do dia não realizado');
     const r = await rodarCobranca(db, W.enviarMensagem);
     console.log('[cobrança]', r);
@@ -33,5 +34,5 @@ const wa = { status: W.statusWhatsApp, conectar: W.conectarWhatsApp, desconectar
 const app = criarApp(db, { apiKey: API_KEY, wa });
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Piatã rodando em http://localhost:${PORT}`));
-reagendar();
+await reagendar();
 if (W.temSessaoSalva()) W.conectarWhatsApp();
