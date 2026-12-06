@@ -379,19 +379,51 @@ function alternarMais(forcar) {
       extras.map((a) => `<div class="folha-grupo"><h2>${ic(a.ic)}${esc(a.nome)}</h2>${telasVisiveis(a).map(([t, nome]) => `<a href="#${t}">${esc(nome)}</a>`).join('')}</div>`).join('') +
       (EU?.papel === 'admin' ? `<button type="button" class="linha" onclick="alternarMais(false);novoAcessoForm()">${ic('mais_')}Novo acesso</button>` : '') +
       `<button type="button" class="linha" onclick="sair()">${ic('sair')}Sair <span class="muted">· ${esc(EU?.nome || '')}</span></button>`;
-    f.hidden = false; f.classList.add('fora'); pintarBotaoTema();
+    f.hidden = false; f.scrollTop = 0; f.scrollLeft = 0; f.classList.add('fora'); pintarBotaoTema(); document.body.classList.add('folha-aberta'); arrastarFolha(f);
     const veu = document.createElement('div'); veu.className = 'folha-veu'; veu.onclick = () => alternarMais(false); f.before(veu);
     requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('fora')));
     $$('a', f).forEach((a) => { a.onclick = () => alternarMais(false); });
     $('a, button', f)?.focus({ preventScroll: true });
   } else {
-    $('.folha-veu')?.remove();
-    f.classList.add('fora');
+    $('.folha-veu')?.remove(); document.body.classList.remove('folha-aberta');
+    f.style.transform = ''; f.classList.remove('arrastando'); f.classList.add('fora');
     const fim = () => { f.hidden = true; f.classList.remove('fora'); };
     if (semMovimento()) fim(); else setTimeout(fim, 320);
   }
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#folha-mais').hidden) alternarMais(false); });
+/** Folha presa: só desce. Arrastar para baixo a partir do topo (rolagem em 0) fecha. */
+function arrastarFolha(f) {
+  if (f._arr) return; f._arr = true;
+  let y0 = null, dy = 0;
+  f.addEventListener('touchstart', (e) => { y0 = f.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  f.addEventListener('touchmove', (e) => {
+    if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0);
+    if (dy > 0) { e.preventDefault(); f.classList.add('arrastando'); f.style.transform = `translateY(${dy}px)`; }
+  }, { passive: false });
+  f.addEventListener('touchend', () => {
+    if (y0 == null) return; y0 = null; f.classList.remove('arrastando');
+    if (dy > 90) alternarMais(false); else f.style.transform = '';
+  });
+}
+/** Troca o conteúdo do main mantendo vivos o topo e a sub-navegação da mesma área (não piscam, não perdem a rolagem). */
+function trocarMain(m, html) {
+  const velhoSub = m.querySelector(':scope > .subnav'); const velhoTopo = m.querySelector(':scope > .topo');
+  const tpl = document.createElement('template'); tpl.innerHTML = html; const frag = tpl.content;
+  const novoSub = [...frag.children].find((e) => e.matches('.subnav')); const novoTopo = [...frag.children].find((e) => e.matches('.topo'));
+  const manterSub = velhoSub && novoSub && velhoSub.getAttribute('aria-label') === novoSub.getAttribute('aria-label') && velhoSub.querySelectorAll('a').length === novoSub.querySelectorAll('a').length;
+  const manterTopo = velhoTopo && novoTopo;
+  if (!manterSub && !manterTopo) { m.replaceChildren(frag); return; }
+  // não tira do DOM o que fica (tirar zera a rolagem horizontal das abas)
+  [...m.children].forEach((el) => { if (!((manterTopo && el === velhoTopo) || (manterSub && el === velhoSub))) el.remove(); });
+  if (manterTopo) novoTopo.remove(); else if (novoTopo) m.prepend(novoTopo);
+  if (manterSub) {
+    const nov = [...novoSub.querySelectorAll('a')];
+    velhoSub.querySelectorAll('a').forEach((a, i) => { a.className = nov[i].className; if (nov[i].hasAttribute('aria-current')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    novoSub.remove();
+  } else if (novoSub) (manterTopo ? velhoTopo : m.firstElementChild)?.after(novoSub);
+  m.append(frag);
+}
 
 /** Rótulo da coluna em cada célula (usado no celular, onde a tabela vira lista). */
 function rotularTabelas() {
@@ -421,7 +453,7 @@ function tilIndicador(grupo, chave, eixo = 'x') {
   const on = [...grupo.querySelectorAll(':scope > .on, :scope > a[aria-current]')].find((e) => e.offsetWidth); // no celular, área "extra" ativa → o "Mais" visível
   let ind = grupo.querySelector(':scope > .til-ind');
   if (!on || !on.offsetWidth) { ind?.remove(); return; }
-  if (eixo === 'x' && grupo.scrollWidth > grupo.clientWidth) grupo.scrollLeft = Math.max(0, on.offsetLeft - 24);
+  if (eixo === 'x' && grupo.scrollWidth > grupo.clientWidth) { const alvoX = Math.max(0, on.offsetLeft - (grupo.clientWidth - on.offsetWidth) / 2); if (Math.abs(grupo.scrollLeft - alvoX) > 2) grupo.scrollTo({ left: alvoX, behavior: semMovimento() ? 'auto' : 'smooth' }); }
   if (!ind) { ind = document.createElement('i'); ind.className = 'til-ind'; ind.setAttribute('aria-hidden', 'true'); grupo.prepend(ind); }
   const pos = () => eixo === 'y' ? `translate3d(0,${on.offsetTop}px,0)` : `translate3d(${on.offsetLeft + (on.offsetWidth - ind.offsetWidth) / 2}px,0,0)`;
   const alvo = pos(); const antes = TIL_POS[chave];
@@ -450,12 +482,12 @@ async function render(mesma = false) {
   m.classList.toggle('largo', LARGAS.has(v)); m.classList.toggle('cheio', CHEIAS.has(v));
   document.body.dataset.tela = v;
   montarNav();
-  const t = setTimeout(() => { if (seq !== renderSeq) return; const sub = subnavHtml(v); m.innerHTML = (CHEIAS.has(v) ? '' : topoMobile() + sub) + ESQ; tilTudo(); }, 150);
+  const t = setTimeout(() => { if (seq !== renderSeq) return; const sub = subnavHtml(v); trocarMain(m, (CHEIAS.has(v) ? '' : topoMobile() + sub) + ESQ); tilTudo(); }, 150);
   const y = mesma === true ? scrollY : 0;
   try {
     const html = await views[v](...params); clearTimeout(t);
     if (seq !== renderSeq) return; // outra navegação começou
-    m.innerHTML = (CHEIAS.has(v) ? '' : topoMobile() + subnavHtml(v)) + html; rotularTabelas(); aplicarMarca({}); pintarBotaoTema(); tilTudo();
+    trocarMain(m, (CHEIAS.has(v) ? '' : topoMobile() + subnavHtml(v)) + html); rotularTabelas(); aplicarMarca({}); pintarBotaoTema(); tilTudo();
     views[v + 'Apos']?.(...params); numerosMudaram(m, '.hoje-fin .fig-l b', (el, i) => 'fig-' + v + i);
     if (mesma !== true) { marcarEntrada(m); window.scrollTo(0, 0); } else window.scrollTo(0, y);
   } catch (e) {

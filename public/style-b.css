@@ -465,7 +465,7 @@ html.vb .linha-bt b { overflow-wrap: anywhere }
 html.vb .t-tit { flex: 1 1 auto }
 
 /* Números do topo: nunca estouram a coluna */
-html.vb .hoje-fin, html.vb .palco .hoje-fin { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)) }
+@media (min-width: 1101px) { html.vb .hoje-fin, html.vb .palco .hoje-fin { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)) } }
 html.vb .hoje-fin .fig-l { min-width: 0 }
 html.vb .hoje-fin .fig-l b { white-space: normal; overflow-wrap: break-word }
 html.vb .kpis > div, html.vb .fluxo-kpis > div { min-width: 0 }
@@ -544,3 +544,70 @@ html.vb .hoje-fin .fig-l:first-child b { white-space: normal }
 /* DRE: as linhas não encostam na borda da superfície */
 html.vb .dre { padding: var(--e-2) var(--e-5) var(--e-4) }
 @media (max-width: 760px) { html.vb .dre { padding-inline: var(--e-4) } html.vb #nav > a, html.vb #nav > #mais { padding-inline: 0 } }
+
+/* =====================================================================
+   Rodada 2 (prints do dono no iPhone, banco quase vazio)
+   ===================================================================== */
+/* Caixa no celular: grade simétrica 2 colunas, fios contínuos, rótulos numa linha */
+@media (max-width: 760px) {
+  html.vb .hoje-fin, html.vb .palco .hoje-fin { grid-template-columns: repeat(2, minmax(0, 1fr)) !important }
+  html.vb .hoje-fin .fig-l, html.vb .palco .hoje-fin .fig-l { padding: var(--e-4) !important; gap: var(--e-1); border-left: 0 !important; border-top: 1px solid var(--linha) !important }
+  html.vb .hoje-fin .fig-l:first-child { grid-column: 1 / -1; border-top: 0 !important; padding: var(--e-5) var(--e-4) !important }
+  html.vb .hoje-fin .fig-l:nth-child(3) { border-left: 1px solid var(--linha) !important }
+  html.vb .hoje-fin .fig-l:nth-child(4) { grid-column: 1 / -1 }
+  html.vb .hoje-fin .fig-l small, html.vb .hoje-fin .fig-l .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+}
+/* Toque não deixa "hover" preso (célula cinza depois de tocar) */
+@media (hover: none) {
+  html.vb .hoje-fin .fig-l:hover, html.vb .hoje-fin .fig-l:first-child:hover, html.vb .atalho:hover, html.vb tbody tr:hover { background: transparent !important }
+}
+
+/* Estado vazio: uma superfície igual às outras, respiro da escala, altura pelo conteúdo */
+html.vb .feito { border-top: 0; padding: var(--e-8) var(--e-6); gap: var(--e-2); justify-items: start; box-shadow: 0 0 0 1px var(--linha) }
+html.vb .feito h2 { font-size: var(--t-lg); font-weight: 650; line-height: 1.3 }
+html.vb .feito p { max-width: 46ch; line-height: 1.5 }
+html.vb .feito .btn, html.vb .feito button { margin-top: var(--e-3) !important }
+@media (max-width: 760px) { html.vb .feito { padding: var(--e-6) var(--e-5) } }
+/* Vazio dentro dos cartões do Início: sem o vão do antigo desenho */
+html.vb .vazio-l { padding: var(--e-2) 0 var(--e-4) !important; margin: 0; line-height: 1.5 }
+html.vb .vazio-l::before { content: none !important }
+/* Ritmo dos cartões do Início: cabeçalho → conteúdo sempre 12, entre blocos 32 */
+html.vb .duo > section { padding: var(--e-1) var(--e-5) var(--e-3) }
+html.vb .duo > section > .secao:first-child { margin-top: var(--e-4) }
+html.vb .duo > section > .secao { margin: var(--e-8) 0 var(--e-2) }
+html.vb .duo > section > :last-child { margin-bottom: var(--e-2) }
+@media (max-width: 760px) { html.vb .duo > section { padding: var(--e-1) var(--e-4) var(--e-2) } }
+html.vb .inicio-duo { gap: var(--e-4) }
+/* Aviso "Proteja a conta": respiro antes e depois */
+html.vb .rec-2fa { margin: var(--e-4) 0; border-bottom: 0 !important; padding: var(--e-3) var(--e-4) !important; border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--linha); background: var(--superficie) !important }
+
+/* Topo do celular: sólido, cobre a área da barra de status, sem conteúdo vazando por trás */
+@media (max-width: 760px) {
+  html.vb .topo { background: var(--fundo) !important; -webkit-backdrop-filter: none; backdrop-filter: none; z-index: 40 }
+  html.vb .topo::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 200px; background: var(--fundo) }
+  html.vb .subnav { z-index: 39 }
+}
+
+/* Sub-abas: rolam suave, bordas esmaecidas indicam que há mais */
+@media (max-width: 760px) {
+  html.vb .subnav { overflow-x: auto; overscroll-behavior-x: contain; scroll-behavior: smooth; scroll-snap-type: none;
+    -webkit-mask: linear-gradient(to right, transparent 0, #000 var(--e-4), #000 calc(100% - var(--e-6)), transparent 100%);
+    mask: linear-gradient(to right, transparent 0, #000 var(--e-4), #000 calc(100% - var(--e-6)), transparent 100%) }
+  html.vb .subnav a { flex: none; white-space: nowrap; padding-inline: var(--e-4) }
+  html.vb .subnav a.on { transition: background-color var(--d-base) var(--mov-curva), color var(--d-base) var(--mov-curva) }
+}
+
+/* Folha "Mais": presa, só rola na vertical, com alça e cabeçalho fixo */
+@media (max-width: 760px) {
+  html.vb .folha { left: 0; right: 0; width: 100%; max-width: 100vw; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+    touch-action: pan-y; max-height: min(78vh, calc(100dvh - 72px - env(safe-area-inset-top))); padding: 0 var(--e-5) calc(96px + env(safe-area-inset-bottom)) }
+  html.vb .folha::before { position: sticky; top: 0; z-index: 2; margin: 0 auto; width: 100%; height: 22px; background: linear-gradient(var(--linha-forte), var(--linha-forte)) center 10px / 36px 4px no-repeat, var(--superficie); border-radius: 0 }
+  html.vb .folha .marca-f { position: sticky; top: 22px; z-index: 2; background: var(--superficie); margin: 0 calc(-1 * var(--e-5)); padding: 0 var(--e-5) var(--e-3); border-bottom: 1px solid var(--linha) }
+  html.vb .folha *, html.vb .folha { min-width: 0 }
+  html.vb .folha a, html.vb .folha button.linha { max-width: 100%; padding-inline: 0; overflow: hidden }
+  html.vb .folha button.linha .muted { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left }
+  html.vb .folha-grupo h2 { padding-inline: 0 }
+  html.vb .folha.arrastando { transition: none }
+  html.vb body.folha-aberta { overflow: hidden; touch-action: none }
+  html.vb body.folha-aberta #main { pointer-events: none }
+}
