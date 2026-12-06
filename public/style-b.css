@@ -1,0 +1,241 @@
+/* =====================================================================
+   Piatã — VERSÃO B ("Grafite").
+   Carregada só quando ?versao=b (localStorage piata_versao = 'b'), por cima
+   de style.css. Tudo prefixado por html.vb para vencer a versão A.
+   Princípios: papel e grafite, uma cor só (o azul do til) e só para o
+   destaque da tela; superfícies sólidas, fios finos, nada de vidro,
+   manchas, pastéis chapados, listras ou enfeite.
+   ===================================================================== */
+
+/* ---------- Tokens: claro ---------- */
+html.vb {
+  --fundo: #F6F6F4; --superficie: #FFFFFF; --rebaixo: #EEEEEB;
+  --tinta: #121214; --tinta-2: #3D3D42; --tinta-3: #6B6B72;
+  --linha: #E3E3DF; --linha-forte: #C9C9C3;
+  --acento: #121214; --acento-tinta: #FFFFFF;          /* ação = grafite */
+  --acento-ui: #2C3FE6; --acento-texto: #2234C9; --acento-suave: #ECEEFE; /* o destaque = azul do til */
+  --foco: #2C3FE6; --perigo: #C0182F; --ok: #0D7A47; --atencao: #8A5600;
+  --til: #2C3FE6; --til-h: 0px;
+  --area-proj: var(--rebaixo); --area-fin: var(--rebaixo); --area-pessoas: var(--rebaixo); --flow: var(--rebaixo);
+  --sobre-pastel: var(--tinta); --atalho-tinta: var(--tinta);
+  --vidro: var(--fundo); --vidro-forte: var(--superficie); --vidro-solido: var(--superficie); --vidro-fin: transparent; --vidro-proj: var(--superficie);
+  --vidro-filtro: none; --vidro-grao: none; --vidro-luz: transparent; --vidro-contorno: transparent; --vidro-elev: 0 0 transparent;
+  --sombra-flutua: 0 1px 2px rgb(18 18 20 / .06), 0 12px 32px -8px rgb(18 18 20 / .18);
+  --chat-minha: #ECEEFE;
+  --f-ui: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --f-display: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --f-mono: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 16px;
+  --sidebar: 232px; --alvo: 40px;
+}
+/* ---------- Tokens: escuro ---------- */
+html.vb[data-theme="dark"] {
+  --fundo: #0D0D0F; --superficie: #161619; --rebaixo: #1E1E22;
+  --tinta: #EDEDEF; --tinta-2: #C2C2C8; --tinta-3: #8E8E96;
+  --linha: #26262B; --linha-forte: #3A3A40;
+  --acento: #EDEDEF; --acento-tinta: #0D0D0F;
+  --acento-ui: #7B88FF; --acento-texto: #9AA4FF; --acento-suave: #1D2147;
+  --foco: #7B88FF; --perigo: #FF6B7D; --ok: #4CC98A; --atencao: #F0B455; --til: #7B88FF;
+  --chat-minha: #1D2147;
+  --sombra-flutua: 0 0 0 1px #26262B, 0 16px 40px -10px rgb(0 0 0 / .7);
+}
+@media (prefers-color-scheme: dark) { html.vb:not([data-theme="light"]) {
+  --fundo: #0D0D0F; --superficie: #161619; --rebaixo: #1E1E22;
+  --tinta: #EDEDEF; --tinta-2: #C2C2C8; --tinta-3: #8E8E96;
+  --linha: #26262B; --linha-forte: #3A3A40;
+  --acento: #EDEDEF; --acento-tinta: #0D0D0F;
+  --acento-ui: #7B88FF; --acento-texto: #9AA4FF; --acento-suave: #1D2147;
+  --foco: #7B88FF; --perigo: #FF6B7D; --ok: #4CC98A; --atencao: #F0B455; --til: #7B88FF;
+  --chat-minha: #1D2147;
+  --sombra-flutua: 0 0 0 1px #26262B, 0 16px 40px -10px rgb(0 0 0 / .7);
+} }
+
+/* ---------- Base ---------- */
+html.vb body { font-family: var(--f-ui); font-size: 15px; letter-spacing: -.005em; font-feature-settings: "cv11", "ss03" }
+html.vb .campo { display: none !important }
+html.vb h1, html.vb h2, html.vb h3, html.vb h4 { font-family: var(--f-ui); font-weight: 650 }
+
+/* Sem vidro: tudo sólido, sem grão, sem brilho */
+html.vb #app > aside, html.vb .topo, html.vb .subnav, html.vb .seg, html.vb dialog, html.vb .folha, html.vb #toast, html.vb .menu,
+html.vb .vidro-destaque, html.vb .hoje-fin, html.vb .resumo-fila, html.vb .lead-fig, html.vb .fluxo-kpis {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-image: none !important; box-shadow: none
+}
+
+/* Sem enfeite: tis, barrinhas e listras desligados */
+html.vb .cab > div:first-child::after, html.vb .secao h2::before,
+html.vb .hoje-fin .fig-l small::before, html.vb .kpis small::before,
+html.vb .palco::before, html.vb .palco::after, html.vb .palco-ola::before, html.vb .login-arte::before,
+html.vb .quadro-topo + .cab::before { display: none !important; content: none !important }
+html.vb .hoje-fin .fig-l small, html.vb .kpis small { padding-top: 0 }
+
+/* ---------- Cabeçalho ---------- */
+html.vb .cab { margin-bottom: 28px; align-items: center }
+html.vb .cab h1, html.vb .canais-cab h1 { font-size: 30px; font-weight: 680; letter-spacing: -.03em; line-height: 1.1 }
+html.vb .cab .sub { font-size: 15px; color: var(--tinta-3); margin-top: 6px }
+html.vb .secao { border-bottom: 0; margin: 36px 0 10px; padding: 0 }
+html.vb .secao h2, html.vb .col-cab h2, html.vb .bloco > header h2 { font-family: var(--f-ui); font-size: 15px; font-weight: 650; letter-spacing: -.01em }
+html.vb .secao a, html.vb .secao .muted { color: var(--tinta-3); text-decoration: none; font-weight: 500 }
+html.vb .secao a:hover { color: var(--tinta) }
+
+/* ---------- Layout desktop ---------- */
+html.vb main { padding: 48px 56px 64px; max-width: 1180px; margin: 0 auto }
+html.vb #app > aside { background: var(--fundo); border-right: 1px solid var(--linha); padding: 28px 14px 16px; gap: 28px }
+html.vb #nav { gap: 2px }
+html.vb #nav a, html.vb #mais { min-height: 38px; border-radius: 10px; color: var(--tinta-3); font-weight: 550; padding: 0 10px; gap: 11px }
+html.vb #nav a .ic { width: 18px; height: 18px }
+html.vb #nav a:hover { background: var(--rebaixo); color: var(--tinta) }
+html.vb #nav a.on, html.vb #nav a.area.on { background: var(--superficie); color: var(--tinta); box-shadow: 0 0 0 1px var(--linha), 0 1px 2px rgb(0 0 0 / .04) }
+html.vb #nav a.on .ic, html.vb #nav a.area.on .ic { color: var(--tinta) }
+html.vb #nav a.on::before, html.vb #nav a.area.on::before { display: none }
+html.vb #nav .cont { background: var(--acento-ui); color: #fff; height: 18px; min-width: 18px; font-size: 11px; border-radius: 9px }
+html.vb #nav .sep { background: var(--linha) }
+html.vb #nav .subs a.on { background: var(--rebaixo); box-shadow: none; border-left-color: transparent }
+html.vb .rodape { border-top: 1px solid var(--linha) }
+
+/* ---------- Botões ---------- */
+html.vb button, html.vb .btn { border-radius: 10px; font-weight: 600; font-family: var(--f-ui); border-color: var(--linha-forte); background: var(--superficie) }
+html.vb button.pri { background: var(--acento); color: var(--acento-tinta); border-color: transparent }
+html.vb button.pri:hover { background: color-mix(in oklab, var(--acento) 86%, var(--fundo)) }
+html.vb button.ghost, html.vb .tema { background: transparent; border-color: transparent }
+html.vb button.ghost:hover, html.vb .tema:hover { background: var(--rebaixo) }
+
+/* ---------- Segmentado ---------- */
+html.vb .seg { background: var(--rebaixo); border-radius: 10px; padding: 3px; box-shadow: none }
+html.vb .seg button { border-radius: 8px; background: transparent; border: 0; color: var(--tinta-3); min-height: 32px }
+html.vb .seg button.on { background: var(--superficie); color: var(--tinta); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--linha) }
+
+/* ---------- Superfícies sólidas: um material só ---------- */
+html.vb .tbl, html.vb .fila, html.vb .projs, html.vb .lista-simples, html.vb .tarefas, html.vb .bloco, html.vb .ficha,
+html.vb .duo > section, html.vb .wa, html.vb .feito, html.vb .dre, html.vb .grafico-wrap, html.vb .figs {
+  background: var(--superficie); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--linha)
+}
+html.vb .duo > section > .secao:first-child { margin-top: 18px }
+html.vb th { color: var(--tinta-3); font-weight: 550; font-size: 12.5px; border-bottom: 1px solid var(--linha) }
+html.vb td { border-bottom: 1px solid var(--linha) }
+html.vb tbody tr:last-child td { border-bottom: 0 }
+html.vb tbody tr:hover { background: color-mix(in oklab, var(--rebaixo) 50%, transparent) }
+
+/* Etiquetas e chips: neutros, cor só no ponto */
+html.vb .chip { border-color: var(--linha); background: transparent; color: var(--tinta-3); border-radius: 999px; padding: 1px 8px }
+
+/* Formulários */
+html.vb input, html.vb select, html.vb textarea { border-radius: 10px; border-color: var(--linha-forte); background: var(--superficie) }
+html.vb input:focus, html.vb select:focus, html.vb textarea:focus { border-color: var(--acento-ui); box-shadow: 0 0 0 3px var(--acento-suave); outline: none }
+
+/* Diálogos, menus, toast */
+html.vb dialog, html.vb .menu, html.vb .folha { background: var(--superficie); box-shadow: var(--sombra-flutua) !important; border-radius: 16px }
+html.vb dialog::backdrop { background: rgb(10 10 12 / .38) }
+html.vb #toast { background: var(--tinta); color: var(--fundo); border-radius: 12px; box-shadow: var(--sombra-flutua) !important }
+
+/* ---------- Início: um destaque (o caixa), o resto em silêncio ---------- */
+html.vb .palco, html.vb .palco-ola { background: none !important; padding: 0 !important; min-height: 0 !important; box-shadow: none !important; border-radius: 0; overflow: visible; gap: 28px !important; margin: 0 0 28px !important }
+html.vb .palco-ola .cab.ola h1 { font-size: 40px !important; line-height: 1.05; letter-spacing: -.035em; max-width: none; font-weight: 680 }
+html.vb .palco-ola .cab.ola h1 br { display: none }
+html.vb .ola .sub { font-family: var(--f-ui); font-size: 14px; color: var(--tinta-3); order: -1 }
+html.vb .hoje-fin, html.vb .palco .hoje-fin { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 0 !important; padding: 0 !important; margin: 0;
+  background: var(--superficie) !important; border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--linha) !important; overflow: hidden }
+html.vb .hoje-fin .fig-l, html.vb .palco .hoje-fin .fig-l { background: transparent !important; box-shadow: none !important; border-radius: 0; border: 0 !important;
+  border-left: 1px solid var(--linha) !important; padding: 22px 24px !important; transform: none !important; display: flex; flex-direction: column; gap: 6px; justify-content: flex-start }
+html.vb .hoje-fin .fig-l:first-child { border-left: 0 !important; background: var(--acento-suave) !important }
+html.vb .hoje-fin .fig-l small { font-size: 13px; font-weight: 550; color: var(--tinta-3); margin: 0; letter-spacing: 0 }
+html.vb .hoje-fin .fig-l b, html.vb .palco .hoje-fin .fig-l b { font-family: var(--f-ui); font-weight: 650; font-size: 24px !important; letter-spacing: -.025em; font-variant-numeric: tabular-nums; color: var(--tinta) }
+html.vb .hoje-fin .fig-l:first-child b { font-size: 40px !important; letter-spacing: -.04em; color: var(--acento-texto) }
+html.vb .hoje-fin .fig-l.alerta b { color: var(--perigo) }
+html.vb .hoje-fin .fig-l.acao small::after { content: none }
+html.vb .hoje-fin .fig-l .sub { font-size: 13px; color: var(--tinta-3); line-height: 1.4 }
+html.vb .hoje-fin .fig-l:hover { background: var(--rebaixo) !important }
+html.vb .hoje-fin .fig-l:first-child:hover { background: color-mix(in oklab, var(--acento-suave) 80%, var(--acento-ui)) !important }
+html.vb .delta { font-family: var(--f-ui); vertical-align: middle; margin-left: 8px; border-radius: 999px; font-size: 12px }
+
+/* Atalhos: linha de botões discretos, sem blocos pastel */
+html.vb .atalhos { gap: 8px; margin: 0 0 8px }
+html.vb .atalho { grid-template-columns: 36px 1fr; min-height: 48px; border-radius: 12px; background: var(--superficie); box-shadow: 0 0 0 1px var(--linha); gap: 0; color: var(--tinta); font-weight: 600 }
+html.vb .atalho .a-ic { background: none !important; color: var(--tinta-3); padding-left: 10px }
+html.vb .atalho .a-ic .ic { width: 18px; height: 18px }
+html.vb .atalho .a-rot { background: none !important; color: var(--tinta); font-size: 14px; padding: 0 12px 0 6px }
+html.vb .atalho:hover { transform: none; background: var(--rebaixo) }
+
+/* ---------- Kanban ---------- */
+html.vb .quadro { background: none; box-shadow: none; gap: 14px }
+html.vb .quadro-topo + .cab { background: none !important; padding: 0 !important; margin-top: 8px }
+html.vb .coluna, html.vb .col { background: var(--rebaixo); border-radius: 14px; border: 0; box-shadow: none }
+html.vb .col-cab { border-bottom: 0 !important }
+html.vb .col-cab h2 { font-size: 13.5px; font-weight: 650 }
+html.vb .cartao { background: var(--superficie); border: 0; border-radius: 12px; box-shadow: 0 0 0 1px var(--linha), 0 1px 2px rgb(0 0 0 / .04) }
+html.vb .cartao:hover { box-shadow: 0 0 0 1px var(--linha-forte), 0 4px 12px -4px rgb(0 0 0 / .12) }
+html.vb .add-cartao { border: 1px dashed var(--linha-forte); background: transparent; border-radius: 12px; color: var(--tinta-3) }
+
+/* ---------- Abas internas ---------- */
+html.vb .abas-proj { border-bottom: 1px solid var(--linha) }
+
+/* ---------- Chat ---------- */
+html.vb .canais { background: var(--fundo) }
+html.vb .conversa { background: var(--superficie); border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--linha) }
+
+/* ---------- Login ---------- */
+html.vb .login-arte { background: var(--rebaixo) !important }
+
+/* ---------- Celular ---------- */
+@media (max-width: 760px) {
+  html.vb main { padding: 12px 18px 112px }
+  html.vb .topo { position: sticky; top: 0; margin: -12px -18px 16px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px 18px; border-radius: 0;
+    background: color-mix(in oklab, var(--fundo) 94%, transparent) !important; border-bottom: 1px solid var(--linha) }
+  html.vb .subnav { border-radius: 10px; background: var(--rebaixo) !important; padding: 3px; top: calc(60px + env(safe-area-inset-top)) }
+  html.vb .subnav a { border-radius: 8px; min-height: 36px; color: var(--tinta-3) }
+  html.vb .subnav a.on { background: var(--superficie); color: var(--tinta); box-shadow: 0 1px 2px rgb(0 0 0 / .08) }
+
+  /* Barra inferior: plana, fio no topo, ativo em tinta cheia */
+  html.vb #app > aside { background: var(--superficie) !important; border-radius: 0; border-top: 1px solid var(--linha); border-right: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) }
+  html.vb #nav a, html.vb #mais { color: var(--tinta-3); background: none !important; box-shadow: none !important; font-weight: 550 }
+  html.vb #nav a.on, html.vb #nav a.area.on, html.vb #mais.on { color: var(--tinta) }
+  html.vb #nav a.on .ic { color: var(--tinta); stroke-width: 2 }
+  html.vb #nav a.on::after { display: none }
+
+  html.vb .cab h1 { font-size: 26px }
+  html.vb .palco-ola .cab.ola h1 { font-size: 30px !important }
+  html.vb .hoje-fin, html.vb .palco .hoje-fin { grid-template-columns: 1fr 1fr }
+  html.vb .hoje-fin .fig-l, html.vb .palco .hoje-fin .fig-l { padding: 16px !important; border-left: 0 !important; border-top: 1px solid var(--linha) !important }
+  html.vb .hoje-fin .fig-l:nth-child(even) { border-left: 1px solid var(--linha) !important }
+  html.vb .hoje-fin .fig-l:first-child { grid-column: 1 / -1; border-top: 0 !important; padding: 20px !important }
+  html.vb .hoje-fin .fig-l:first-child + .fig-l { border-left: 0 !important }
+  html.vb .hoje-fin .fig-l:nth-child(3) { border-left: 1px solid var(--linha) !important }
+  html.vb .hoje-fin .fig-l:nth-child(4) { grid-column: 1 / -1; border-left: 0 !important }
+  html.vb .hoje-fin .fig-l b, html.vb .palco .hoje-fin .fig-l b { font-size: 20px !important }
+  html.vb .hoje-fin .fig-l:first-child b { font-size: 36px !important }
+  html.vb .atalhos { grid-template-columns: 1fr 1fr }
+  html.vb .tbl, html.vb .fila, html.vb .projs { padding: 0 14px }
+  html.vb .duo > section, html.vb .bloco { padding-left: 16px; padding-right: 16px }
+  html.vb dialog, html.vb .folha { border-radius: 20px 20px 0 0 }
+}
+
+/* Sem caixa dentro de caixa: listas dentro de seções ficam no papel da seção */
+html.vb .duo > section .tbl, html.vb .duo > section .lista-simples, html.vb .duo > section .tarefas, html.vb .duo > section .fila,
+html.vb .bloco .tbl, html.vb .bloco .lista-simples, html.vb .bloco .tarefas { background: none; box-shadow: none; border-radius: 0; padding-left: 0; padding-right: 0 }
+html.vb .rodape-l { gap: 4px; min-width: 0 }
+html.vb .wa-badge { min-width: 0; overflow: hidden }
+html.vb .wa-badge > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+
+/* Cartão de lead: anula a colisão com o bloco .lead do financeiro */
+html.vb .cartao.lead { grid-template-columns: 28px minmax(0, 1fr) 32px; gap: 0; padding-bottom: 0; align-items: start }
+@media (max-width: 760px) { html.vb .cartao.lead { grid-template-columns: 40px minmax(0, 1fr) 44px } }
+/* Quadros usam a largura toda do desktop */
+html.vb main:has(.quadro) { max-width: none; padding-right: 40px }
+/* Rodapé da lateral: status do WhatsApp não encosta no botão de tema */
+html.vb .rodape { flex-wrap: nowrap }
+html.vb .rodape-l { display: flex; align-items: center; flex: 1; min-width: 0 }
+html.vb .rodape-l .wa-badge { flex: 1 1 auto }
+
+/* Chat ocupa a tela inteira, sem barra grossa sob o título */
+html.vb main.cheio { max-width: none; padding: 0 !important; margin: 0 }
+html.vb .canais-cab { border-bottom: 1px solid var(--linha); padding-bottom: 14px }
+html.vb .canais-cab h1 { font-size: 24px }
+html.vb .conversa { border-radius: 0; box-shadow: none; border-left: 1px solid var(--linha) }
+/* Status: ponto + texto, sem pílula pastel */
+html.vb .tag { background: none !important; padding: 0 !important; color: var(--tinta-2) }
+html.vb .tag.vencida, html.vb .tag.erro { color: var(--perigo) }
+/* Subitens do menu: sem tracinhos */
+html.vb #nav .subs a::before { display: none }
+html.vb #nav .subs a { padding-left: 34px; color: var(--tinta-3) }
+html.vb #nav .subs a.on { background: transparent !important; color: var(--tinta); font-weight: 650 }
+/* WhatsApp no rodapé: só o ponto e o texto, sem cápsula */
+html.vb .wa-badge > * { background: none !important; padding: 0 !important; font-size: 13px }
