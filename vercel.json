@@ -4,11 +4,19 @@
   "buildCommand": "",
   "outputDirectory": "site",
   "functions": {
-    "api/**/*.js": { "maxDuration": 30 },
-    "api/erp.js": { "maxDuration": 30, "includeFiles": "{public,brand,src}/**" }
+    "api/**/*.js": {
+      "maxDuration": 30,
+      "includeFiles": "{public,src}/**"
+    }
   },
   "rewrites": [
-    { "source": "/app", "destination": "/api/erp?p=" },
-    { "source": "/app/:p*", "destination": "/api/erp?p=:p*" }
+    {
+      "source": "/app",
+      "destination": "/api/erp?p="
+    },
+    {
+      "source": "/app/:p*",
+      "destination": "/api/erp?p=:p*"
+    }
   ]
 }
